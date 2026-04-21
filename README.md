@@ -1,1 +1,5 @@
-[![Review Assignment Due Date](https://classroom.github.com/assets/deadline-readme-button-22041afd0340ce965d47ae6ef1cefeee28c7c493a6346c4f15d667ab976d596c.svg)](https://classroom.github.com/a/gCjJAe-P)
+﻿# LinguaPlay
+
+LinguaPlay is a fast-paced, gamified language-learning flashcard game where players are shown images and must quickly select the correct answer before time runs out.
+
+Each round presents a target language word or phrase and multiple image options on screen. Players earn points by tapping the correct image within a limited time window, with streaks and speed bonuses rewarding accuracy and quick thinking.
