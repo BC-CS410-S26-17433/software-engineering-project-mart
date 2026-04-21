@@ -1,0 +1,24 @@
+﻿{
+  "ProjectTitle": "",
+  "Author": "",
+  "Date": "",
+  "Version": "1.0",
+  "Status": "Draft",
+  "ProjectMetadata": {
+    "ProjectName": "",
+    "ProjectLead": "",
+    "Stakeholders": []
+  },
+  "UserRequirements": [],
+  "SystemRequirements": [],
+  "Features": [],
+  "DataModel": {},
+  "UISpecifications": [],
+  "APISpecifications": [],
+  "BusinessLogic": [],
+  "Integrations": [],
+  "PerformanceTargets": [],
+  "Security": [],
+  "Risks": [],
+  "Glossary": []
+}
