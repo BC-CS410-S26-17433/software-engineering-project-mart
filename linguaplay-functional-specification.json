@@ -313,6 +313,157 @@
       "Metric": "Separable modules with clear ownership"
     }
   ],
+  "Section3SpecificRequirements": {
+    "3.1ExternalInterfaceRequirements": {
+      "3.1.1UserInterfaces": {
+        "Description": "LinguaPlay provides a graphical web interface for desktop and mobile browsers. No command-line interface is required for MVP.",
+        "Interfaces": [
+          "Home screen with start action and concept summary",
+          "Game screen with target term, 4 image options, timer, score, streak, and immediate feedback",
+          "Results screen with final score, accuracy, best streak, and replay action",
+          "Vocabulary progress view showing mastered and review terms"
+        ],
+        "InputMethods": [
+          "Touch",
+          "Mouse",
+          "Keyboard"
+        ]
+      },
+      "3.1.2HardwareInterfaces": {
+        "Description": "MVP has no specialized hardware dependencies.",
+        "SupportedDevices": [
+          "Phones",
+          "Tablets",
+          "Laptops",
+          "Desktops"
+        ],
+        "SupportedPeripherals": [
+          "Touchscreen",
+          "Mouse",
+          "Keyboard"
+        ],
+        "NotRequiredForMVP": [
+          "Camera",
+          "Microphone",
+          "External sensors",
+          "Specialized controllers"
+        ],
+        "PostMVPOptional": [
+          "Camera-based image recognition support"
+        ]
+      },
+      "3.1.3SoftwareInterfaces": {
+        "Description": "The system uses standard web and data interfaces for interoperability.",
+        "FrontendRuntime": "React web client in modern browsers",
+        "DataFormats": [
+          "JSON for flashcard and session data"
+        ],
+        "PersistenceInterfaces": [
+          "Browser local storage for non-sensitive progress and settings"
+        ],
+        "OptionalIntegrationsPostMVP": [
+          "External image recognition API over HTTPS REST using JSON payloads",
+          "Optional backend persistence using SQLite or cloud API"
+        ]
+      },
+      "3.1.4CommunicationsInterfaces": {
+        "Description": "Network communication follows standard web protocols.",
+        "Protocols": [
+          "HTTPS for hosted deployments",
+          "HTTP or HTTPS for static asset delivery"
+        ],
+        "ApiStyle": "REST-style endpoints exchanging JSON",
+        "NotRequiredForMVP": [
+          "Real-time socket protocol"
+        ]
+      }
+    },
+    "3.2FunctionalRequirements": {
+      "3.2.1TemplateForFunctionalRequirements": {
+        "Fields": [
+          "PurposeOrDescription",
+          "Inputs",
+          "Processing",
+          "Outputs"
+        ],
+        "Usage": "Use this structure when writing or refining each functional requirement entry.",
+        "Example": {
+          "RequirementId": "FR-Template-01",
+          "PurposeOrDescription": "Allow user to start a playable session quickly.",
+          "Inputs": [
+            "User selects Start Game"
+          ],
+          "Processing": [
+            "Initialize session state",
+            "Set round, timer, score, and streak defaults",
+            "Load first round content"
+          ],
+          "Outputs": [
+            "Game screen rendered with target term and 4 options",
+            "Timer running and score visible"
+          ]
+        }
+      }
+    },
+    "3.3PerformanceRequirements": {
+      "Requirements": [
+        {
+          "Id": "PR-01",
+          "Requirement": "Initial page load should complete in under 2 seconds on standard broadband.",
+          "Metric": "< 2 seconds"
+        },
+        {
+          "Id": "PR-02",
+          "Requirement": "Round transition after answer or timeout should complete quickly.",
+          "Metric": "< 300 milliseconds"
+        },
+        {
+          "Id": "PR-03",
+          "Requirement": "Correct or incorrect feedback should appear immediately after selection.",
+          "Metric": "< 200 milliseconds"
+        },
+        {
+          "Id": "PR-04",
+          "Requirement": "Application should support smooth gameplay on typical mid-range mobile devices.",
+          "Metric": ">= 30 FPS during gameplay"
+        },
+        {
+          "Id": "PR-05",
+          "Requirement": "The system should handle at least 500 local flashcards without noticeable gameplay lag.",
+          "Metric": "No significant interaction delay in acceptance test"
+        }
+      ]
+    },
+    "3.4Security": {
+      "Requirements": [
+        "Use HTTPS in production deployments",
+        "Do not require sensitive personal data for MVP",
+        "Validate and sanitize user-supplied deck metadata and filenames",
+        "Restrict upload file types and size limits for custom deck features",
+        "Prevent script injection through output encoding and content security policy",
+        "Keep API keys and secrets out of client-side source"
+      ]
+    },
+    "3.5Usability": {
+      "Requirements": [
+        "Responsive experience from 320px mobile width to desktop",
+        "Core gameplay flow understandable for first-time users without a tutorial",
+        "Keyboard-accessible navigation and controls",
+        "Meaningful image alt text for learning and accessibility",
+        "Clear visual states for correct, incorrect, and timeout outcomes",
+        "Touch targets large enough for mobile interaction"
+      ]
+    },
+    "3.6OtherRequirements": {
+      "Requirements": [
+        "All images and vocabulary content must have valid usage rights",
+        "Target WCAG 2.1 AA accessibility level where feasible in MVP",
+        "Maintain modular boundaries across gameplay, scoring, content, and progress logic",
+        "Support static-web deployment environments",
+        "Keep requirement and content changes traceable through versioned artifacts"
+      ]
+    }
+  },
   "UISpecifications": [
     {
       "ScreenId": "UI-01",
