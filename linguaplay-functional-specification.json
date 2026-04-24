@@ -313,6 +313,191 @@
       "Metric": "Separable modules with clear ownership"
     }
   ],
+  "Section2ProductOverview": {
+    "2.1ProductContext": {
+      "Summary": "LinguaPlay operates in the educational technology and language-learning market as a game-based vocabulary tool. The product addresses low engagement in traditional flashcard practice by using timed rounds, scoring, and visual recognition.",
+      "IndustryOrMarket": [
+        "Educational technology",
+        "Language learning",
+        "Casual serious games"
+      ],
+      "ExistingSystemsAndTechnologies": [
+        "Browser-based flashcard learning tools",
+        "React web applications",
+        "Optional post-MVP AI image-recognition services"
+      ],
+      "Background": "The MVP is intentionally web-first and avoids mandatory external AI dependencies to reduce delivery risk while preserving expansion paths."
+    },
+    "2.2UserClassesAndCharacteristics": {
+      "UserClasses": [
+        {
+          "Class": "Primary End Users",
+          "Description": "Beginner and intermediate language learners who benefit from visual association and short sessions.",
+          "Needs": [
+            "Quick game start",
+            "Clear correctness feedback",
+            "Progress visibility"
+          ],
+          "Expectations": [
+            "Responsive interface",
+            "Simple navigation",
+            "Mobile support"
+          ]
+        },
+        {
+          "Class": "Secondary End Users",
+          "Description": "Casual players seeking short educational gameplay.",
+          "Needs": [
+            "Fast-paced sessions",
+            "Meaningful scoring",
+            "Replayability"
+          ],
+          "Expectations": [
+            "Low friction experience",
+            "Stable session flow"
+          ]
+        },
+        {
+          "Class": "Content Creators and Educators",
+          "Description": "Users curating vocabulary sets and optional custom decks.",
+          "Needs": [
+            "Structured content model",
+            "Custom deck support in later phases"
+          ],
+          "Expectations": [
+            "Clear data fields",
+            "Predictable behavior"
+          ]
+        },
+        {
+          "Class": "Project Stakeholders",
+          "Description": "Team members and instructor or client reviewing scope and delivery quality.",
+          "Needs": [
+            "Traceable requirements",
+            "Phased roadmap",
+            "Risk visibility"
+          ],
+          "Expectations": [
+            "Reviewable documentation",
+            "Measurable acceptance criteria"
+          ]
+        }
+      ]
+    },
+    "2.3OverviewOfFunctionalRequirements": {
+      "Summary": "The core product functionality covers session start, timed rounds, answer validation, scoring and streak logic, progress tracking, and end-of-session reporting.",
+      "KeyFunctionalAreas": [
+        "Home screen and start flow",
+        "Round presentation with one target and multiple image options",
+        "Configurable timer with timeout handling",
+        "Immediate correctness feedback",
+        "Score and streak calculation",
+        "Session completion and results summary",
+        "Vocabulary mastered and review lists",
+        "Structured content loading from local data"
+      ],
+      "Reference": "See FunctionalRequirements entries FR-01 through FR-13."
+    },
+    "2.4OverviewOfDataRequirements": {
+      "Summary": "The system uses structured flashcard content and runtime session data to support gameplay, scoring, and progress tracking.",
+      "DataDomains": [
+        "Flashcard content data",
+        "Session state data",
+        "Progress and settings data"
+      ],
+      "DataHandled": {
+        "Collected": [
+          "Answer selections",
+          "Response times",
+          "Session outcomes"
+        ],
+        "Stored": [
+          "Non-sensitive local progress",
+          "Configuration and preferences"
+        ],
+        "Processed": [
+          "Answer validation",
+          "Scoring and streak updates",
+          "Mastered and review list updates"
+        ],
+        "Transmitted": [
+          "None required for MVP beyond normal web asset delivery",
+          "Optional post-MVP API exchanges in JSON over HTTPS"
+        ]
+      },
+      "Reference": "See DataRequirements and BusinessRules sections."
+    },
+    "2.5OperatingEnvironment": {
+      "Platforms": [
+        "Modern mobile and desktop web browsers"
+      ],
+      "Hardware": [
+        "Phones",
+        "Tablets",
+        "Laptops",
+        "Desktops"
+      ],
+      "SoftwareDependencies": [
+        "React frontend stack",
+        "HTML, CSS, JavaScript runtime",
+        "Browser local storage"
+      ],
+      "Network": [
+        "Internet or local network access for hosted deployments",
+        "HTTPS recommended for all production traffic"
+      ],
+      "DeploymentProfile": "Static web deployment for MVP with optional future backend services."
+    },
+    "2.6GeneralConstraintsAssumptionsDependenciesGuidelines": {
+      "Constraints": [
+        "MVP excludes real-time multiplayer and social features",
+        "MVP excludes mandatory external AI integrations"
+      ],
+      "Assumptions": [
+        "A reviewed flashcard image set is available",
+        "No sensitive PII is required for core gameplay"
+      ],
+      "Dependencies": [
+        "Content quality and tagging consistency",
+        "Browser support for required web APIs",
+        "Team delivery of phased milestones"
+      ],
+      "Guidelines": [
+        "Prioritize web MVP delivery before advanced feature phases",
+        "Keep requirement traceability across stories, FRs, and acceptance criteria",
+        "Prefer modular design for gameplay, scoring, and progress logic"
+      ]
+    },
+    "2.7DesignAndImplementationConstraints": {
+      "TechnicalConstraints": [
+        "Web-first architecture for MVP",
+        "Local JSON content source for prototype phase",
+        "Local storage persistence for non-sensitive data"
+      ],
+      "CompatibilityConstraints": [
+        "Usable from 320px mobile width through desktop",
+        "Keyboard-accessible controls and alt text requirements"
+      ],
+      "ArchitecturalConstraints": [
+        "Maintain separable modules for content, gameplay loop, scoring, and progress",
+        "Do not couple MVP flow to optional post-MVP AI services"
+      ]
+    },
+    "2.8UserDocumentation": {
+      "PlannedDocumentation": [
+        "In-app onboarding cues on home and game screens",
+        "Quick-start instructions for first-time users",
+        "Gameplay rules and scoring explanation",
+        "FAQ for common user issues",
+        "Creator guidance for custom deck preparation in post-MVP phase"
+      ],
+      "DeliveryFormats": [
+        "In-app help text",
+        "Repository README and specification documents"
+      ],
+      "Maintenance": "Documentation will be versioned with product requirements and updated per milestone."
+    }
+  },
   "Section3SpecificRequirements": {
     "3.1ExternalInterfaceRequirements": {
       "3.1.1UserInterfaces": {
