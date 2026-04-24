@@ -1,479 +1,512 @@
 {
-  "ProjectTitle": "LinguaPlay - Functional Specification",
-  "Author": "Team",
-  "Date": "2026-04-21",
-  "Version": "1.0",
-  "Status": "Draft",
-  "ProjectMetadata": {
-    "ProjectName": "LinguaPlay",
-    "ProjectLead": "Development Team",
-    "Stakeholders": ["Team", "Instructors", "Players"]
-  },
-  "ExecutiveSummary": {
-    "ProjectOverview": "LinguaPlay is a fast-paced, gamified language-learning flashcard game where players are shown images and must quickly select the correct answer before time runs out. Each round presents a target language word or phrase and multiple image options on screen. Players earn points by tapping the correct image within a limited time window, with streaks and speed bonuses rewarding accuracy and quick thinking.",
-    "KeyObjectives": [
-      "Deliver a playable MVP in React that validates language-learning gameplay mechanics",
-      "Support 50 initial flashcards in one language pair (English-Spanish)",
-      "Implement core scoring system with streaks and speed bonuses",
-      "Ensure mobile-responsive gameplay experience"
+  "DocumentControl": {
+    "ProjectTitle": "LinguaPlay",
+    "DocumentType": "Functional Specification",
+    "Version": "0.1",
+    "Date": "2026-04-24",
+    "Status": "Draft",
+    "Author": "Team",
+    "Stakeholders": [
+      "Project Team",
+      "Instructor or Client",
+      "End Users (Language Learners)"
     ]
   },
-  "TechStack": {
-    "Frontend": "React + Vite",
-    "StateManagement": "React Context or Zustand",
-    "Routing": "React Router",
-    "Styling": "CSS modules or Tailwind CSS",
-    "Data": "Static JSON (50 flashcards)",
-    "Persistence": "localStorage for high scores and settings",
-    "Analytics": "Simple event logger abstraction (console/local JSON initially)"
+  "ExecutiveSummary": {
+    "ProjectOverview": "LinguaPlay is a fast-paced language-learning flashcard game. Players see a target word or phrase and quickly choose the correct image before time runs out. The product combines vocabulary practice with game mechanics such as timers, points, streaks, and progression feedback.",
+    "Purpose": "Define MVP scope and phased path to advanced features including custom deck creation and optional image-recognition support.",
+    "ProblemStatement": "Traditional vocabulary practice can feel repetitive and low-engagement. Learners need a game-like experience that improves recognition speed and recall while providing immediate feedback and motivation."
   },
-  "SharedContentModel": {
-    "Flashcard": {
-      "fields": [
-        {
-          "name": "id",
-          "type": "string",
-          "required": true,
-          "description": "Unique identifier for the flashcard"
-        },
-        {
-          "name": "sourceText",
-          "type": "string",
-          "required": true,
-          "description": "Target language word or phrase (e.g., 'dog')"
-        },
-        {
-          "name": "targetText",
-          "type": "string",
-          "required": true,
-          "description": "Translation (e.g., 'perro')"
-        },
-        {
-          "name": "imageUrl",
-          "type": "string",
-          "required": true,
-          "description": "URL to correct image"
-        },
-        {
-          "name": "category",
-          "type": "string",
-          "required": true,
-          "description": "Category (animals, food, household)"
-        },
-        {
-          "name": "difficulty",
-          "type": "number",
-          "required": true,
-          "description": "Difficulty level 1-5"
-        },
-        {
-          "name": "distractorIds",
-          "type": "array",
-          "required": true,
-          "description": "IDs of other flashcards to use as wrong options"
-        }
-      ]
+  "ProductGoals": [
+    "Deliver an engaging flashcard gameplay loop with timed image selection.",
+    "Improve vocabulary recall through repetition and immediate correctness feedback.",
+    "Motivate learners with points, streaks, and session summaries.",
+    "Provide a foundation for future AI/image-recognition and user-generated content features."
+  ],
+  "Scope": {
+    "InScopeMVP": [
+      "Home screen and start flow",
+      "Timed rounds with target word plus multiple image options",
+      "Correct or incorrect feedback",
+      "Score and streak tracking",
+      "End-of-session results summary",
+      "Vocabulary progress list (mastered vs needs review)",
+      "Mobile-responsive web experience"
+    ],
+    "OutOfScopeMVP": [
+      "Real-time multiplayer",
+      "Social feed or chat",
+      "Full production-grade AI model training",
+      "Advanced anti-cheat systems"
+    ]
+  },
+  "TargetUsers": {
+    "Primary": "Beginner and intermediate language learners who prefer visual learning",
+    "Secondary": "Casual players looking for quick educational sessions",
+    "Tertiary": "Educators or creators curating vocabulary sets"
+  },
+  "KeyFeatures": [
+    {
+      "Id": "KF-01",
+      "Name": "Image Recognition Learning",
+      "Description": "Learn new vocabulary based on images.",
+      "Phase": "Post-MVP"
     },
-    "RoundConfig": {
-      "fields": [
-        {
-          "name": "roundTimeSeconds",
-          "type": "number",
-          "required": true,
-          "description": "Time limit per round (default 10 seconds)"
-        },
-        {
-          "name": "optionCount",
-          "type": "number",
-          "required": true,
-          "description": "Number of image options to display (default 4)"
-        },
-        {
-          "name": "scoringRules",
-          "type": "object",
-          "required": true,
-          "description": "Points for correct answer, streak multiplier, speed bonus thresholds"
-        }
-      ]
+    {
+      "Id": "KF-02",
+      "Name": "Create Your Own Decks",
+      "Description": "Upload pictures and generate target-language flashcards.",
+      "Phase": "Post-MVP"
     },
-    "AnalyticsEvent": {
-      "fields": [
-        {
-          "name": "timestamp",
-          "type": "number",
-          "required": true,
-          "description": "Unix timestamp when event occurred"
-        },
-        {
-          "name": "eventName",
-          "type": "string",
-          "required": true,
-          "description": "Event type (round_start, answer_selected, round_end, game_end)"
-        },
-        {
-          "name": "roundId",
-          "type": "string",
-          "required": true,
-          "description": "ID of the round being played"
-        },
-        {
-          "name": "correctness",
-          "type": "boolean",
-          "required": true,
-          "description": "True if answer was correct"
-        },
-        {
-          "name": "responseMs",
-          "type": "number",
-          "required": true,
-          "description": "Response time in milliseconds"
-        },
-        {
-          "name": "streakCount",
-          "type": "number",
-          "required": true,
-          "description": "Current streak count at this event"
-        }
-      ]
+    {
+      "Id": "KF-03",
+      "Name": "Score and Streaks",
+      "Description": "Points, combos, and leaderboard-ready architecture.",
+      "Phase": "MVP"
+    },
+    {
+      "Id": "KF-04",
+      "Name": "Vocabulary Lists",
+      "Description": "Show mastered words and words that need review.",
+      "Phase": "MVP"
+    },
+    {
+      "Id": "KF-05",
+      "Name": "Timed Rounds",
+      "Description": "Fast decision-making gameplay with configurable round timer.",
+      "Phase": "MVP"
     }
-  },
-  "UserRequirements": [
+  ],
+  "UserStories": [
     {
-      "id": "US-01",
-      "priority": "Must",
-      "story": "As a player, I can start a game from a home screen so I can begin quickly.",
-      "acceptanceCriteria": [
-        "Start button launches game",
-        "Game mode is shown",
-        "No broken navigation"
+      "Id": "US-01",
+      "Priority": "Must",
+      "Story": "As a player, I want to start a game quickly from the home screen so I can begin learning immediately.",
+      "AcceptanceCriteria": [
+        "Start action is visible and launches a session",
+        "No broken navigation from home to game"
       ]
     },
     {
-      "id": "US-02",
-      "priority": "Must",
-      "story": "As a player, I see a target word/phrase and 4 image options each round so I can choose an answer.",
-      "acceptanceCriteria": [
-        "Target text is visible",
-        "Exactly 4 image options are displayed",
-        "One option is correct"
+      "Id": "US-02",
+      "Priority": "Must",
+      "Story": "As a player, I want to see one target word and multiple image options so I can choose the correct match.",
+      "AcceptanceCriteria": [
+        "Target word or phrase is clearly visible",
+        "Exactly 4 options are shown by default",
+        "Exactly one option is correct"
       ]
     },
     {
-      "id": "US-03",
-      "priority": "Must",
-      "story": "As a player, I get immediate correct/incorrect feedback after selecting an image so I can learn in real time.",
-      "acceptanceCriteria": [
-        "Visual feedback within 200ms of selection",
-        "Correct answer revealed on wrong picks",
-        "Feedback is clear and unambiguous"
+      "Id": "US-03",
+      "Priority": "Must",
+      "Story": "As a player, I want immediate feedback after each selection so I can learn from mistakes.",
+      "AcceptanceCriteria": [
+        "Feedback appears quickly after selection",
+        "Incorrect answers reveal the correct option"
       ]
     },
     {
-      "id": "US-04",
-      "priority": "Must",
-      "story": "As a player, each round has a countdown timer so gameplay feels fast-paced.",
-      "acceptanceCriteria": [
-        "Timer is visible during round",
-        "Round auto-resolves when timer reaches 0",
-        "Next round loads after resolution"
+      "Id": "US-04",
+      "Priority": "Must",
+      "Story": "As a player, I want a countdown timer each round so gameplay feels exciting and skill-based.",
+      "AcceptanceCriteria": [
+        "Timer is visible while round is active",
+        "Round auto-resolves on timeout"
       ]
     },
     {
-      "id": "US-05",
-      "priority": "Must",
-      "story": "As a player, I earn points for correct answers so progress is measurable.",
-      "acceptanceCriteria": [
-        "Score increments on correct answers",
-        "Score persists through entire session",
-        "Score calculation is correct"
+      "Id": "US-05",
+      "Priority": "Must",
+      "Story": "As a player, I want points and streak bonuses so I feel rewarded for speed and accuracy.",
+      "AcceptanceCriteria": [
+        "Correct answers increase score",
+        "Consecutive correct answers increase streak",
+        "Incorrect answers reset streak"
       ]
     },
     {
-      "id": "US-06",
-      "priority": "Must",
-      "story": "As a player, I can finish a session and see a results screen so I can review performance.",
-      "acceptanceCriteria": [
-        "Results screen displays total score",
-        "Correct answer count shown",
-        "Accuracy percentage calculated"
+      "Id": "US-06",
+      "Priority": "Must",
+      "Story": "As a player, I want a results screen at the end so I can review score and accuracy.",
+      "AcceptanceCriteria": [
+        "Results include final score and accuracy",
+        "User can start a new session"
       ]
     },
     {
-      "id": "US-07",
-      "priority": "Must",
-      "story": "As a content admin (developer), I can load 50 flashcards from JSON so content is easy to edit.",
-      "acceptanceCriteria": [
-        "Game loads all 50 flashcards",
-        "Invalid items are skipped with warning",
-        "Data loads without crashes"
+      "Id": "US-07",
+      "Priority": "Should",
+      "Story": "As a player, I want a vocabulary list showing mastered and review words so I can track progress.",
+      "AcceptanceCriteria": [
+        "Mastered list updates when terms are repeatedly correct",
+        "Review list updates when terms are missed"
       ]
     },
     {
-      "id": "US-08",
-      "priority": "Must",
-      "story": "As a player, I can play one language pair end-to-end so MVP is usable.",
-      "acceptanceCriteria": [
-        "Language pair (English-Spanish) is selectable or fixed",
-        "All rounds use same language pair consistently",
-        "Full game loop completes successfully"
+      "Id": "US-08",
+      "Priority": "Should",
+      "Story": "As a creator, I want to upload my own images and create custom flashcards.",
+      "AcceptanceCriteria": [
+        "Uploaded images can be linked to vocabulary entries",
+        "Custom deck persists locally"
+      ]
+    },
+    {
+      "Id": "US-09",
+      "Priority": "Could",
+      "Story": "As a player, I want leaderboard support to compare performance.",
+      "AcceptanceCriteria": [
+        "Scores can be ranked by session",
+        "Leaderboard view can be opened from results"
       ]
     }
   ],
-  "SystemRequirements": [
+  "FunctionalRequirements": [
     {
-      "id": "FR-001",
-      "requirement": "Game must display target word and 4 image options",
-      "priority": "High",
-      "relatedUserStories": ["US-02"]
+      "Id": "FR-01",
+      "Requirement": "System shall provide a home screen with game title, concept summary, and start action.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-01"
+      ]
     },
     {
-      "id": "FR-002",
-      "requirement": "System must provide immediate feedback (correct/incorrect) within 200ms",
-      "priority": "High",
-      "relatedUserStories": ["US-03"]
+      "Id": "FR-02",
+      "Requirement": "System shall present one target term per round.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-02"
+      ]
     },
     {
-      "id": "FR-003",
-      "requirement": "Each round must have a configurable countdown timer (default 10 seconds)",
-      "priority": "High",
-      "relatedUserStories": ["US-04"]
+      "Id": "FR-03",
+      "Requirement": "System shall display 4 selectable image options per round by default.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-02"
+      ]
     },
     {
-      "id": "FR-004",
-      "requirement": "System must calculate and persist player score throughout session",
-      "priority": "High",
-      "relatedUserStories": ["US-05"]
+      "Id": "FR-04",
+      "Requirement": "System shall enforce a configurable round timer with 10 seconds as default.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-04"
+      ]
     },
     {
-      "id": "FR-005",
-      "requirement": "Results screen must display total score, correct count, and accuracy percentage",
-      "priority": "High",
-      "relatedUserStories": ["US-06"]
+      "Id": "FR-05",
+      "Requirement": "System shall validate selected answer and display correctness feedback with low latency.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-03"
+      ]
     },
     {
-      "id": "NFR-001",
-      "category": "Performance",
-      "requirement": "Page load time must be under 2 seconds",
-      "metric": "< 2 seconds"
+      "Id": "FR-06",
+      "Requirement": "System shall calculate score using base points and streak or speed modifiers.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-05"
+      ]
     },
     {
-      "id": "NFR-002",
-      "category": "Responsiveness",
-      "requirement": "UI must be responsive and playable on mobile devices",
-      "metric": "Works on common mobile widths (320px - 768px)"
+      "Id": "FR-07",
+      "Requirement": "System shall maintain streak count and reset it on incorrect answer or timeout.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-05"
+      ]
+    },
+    {
+      "Id": "FR-08",
+      "Requirement": "System shall track words answered correctly or incorrectly for progress lists.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-07"
+      ]
+    },
+    {
+      "Id": "FR-09",
+      "Requirement": "System shall end session after configured rounds and display summary.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-06"
+      ]
+    },
+    {
+      "Id": "FR-10",
+      "Requirement": "System shall store non-sensitive local progress and settings.",
+      "Priority": "Medium",
+      "RelatedStories": [
+        "US-06",
+        "US-07"
+      ]
+    },
+    {
+      "Id": "FR-11",
+      "Requirement": "System shall load flashcard content from structured data source.",
+      "Priority": "High",
+      "RelatedStories": [
+        "US-02"
+      ]
+    },
+    {
+      "Id": "FR-12",
+      "Requirement": "System should support custom deck creation from user-uploaded images.",
+      "Priority": "Medium",
+      "RelatedStories": [
+        "US-08"
+      ]
+    },
+    {
+      "Id": "FR-13",
+      "Requirement": "System may integrate external image recognition API for term suggestion or classification.",
+      "Priority": "Low",
+      "RelatedStories": [
+        "US-08"
+      ]
     }
   ],
-  "Features": [
+  "NonFunctionalRequirements": [
     {
-      "id": "F-001",
-      "name": "Game Home Screen",
-      "description": "Landing page with start button and game mode selection",
-      "userStories": ["US-01"],
-      "priority": "High",
-      "estimatedEffort": "3 story points"
+      "Id": "NFR-01",
+      "Category": "Performance",
+      "Requirement": "Initial page load should be under 2 seconds on standard broadband.",
+      "Metric": "< 2 seconds"
     },
     {
-      "id": "F-002",
-      "name": "Round Display",
-      "description": "Display target word/phrase, 4 image options, and timer",
-      "userStories": ["US-02", "US-04"],
-      "priority": "High",
-      "estimatedEffort": "5 story points"
+      "Id": "NFR-02",
+      "Category": "Responsiveness",
+      "Requirement": "Application must remain usable from 320px mobile width to desktop.",
+      "Metric": "320px to desktop"
     },
     {
-      "id": "F-003",
-      "name": "Answer Selection & Feedback",
-      "description": "Handle user selection, validate answer, provide immediate feedback",
-      "userStories": ["US-03"],
-      "priority": "High",
-      "estimatedEffort": "5 story points"
+      "Id": "NFR-03",
+      "Category": "Reliability",
+      "Requirement": "No crash during complete game session with valid content.",
+      "Metric": "0 critical runtime failures in acceptance test"
     },
     {
-      "id": "F-004",
-      "name": "Scoring System",
-      "description": "Calculate points for correct answers, maintain session score",
-      "userStories": ["US-05"],
-      "priority": "High",
-      "estimatedEffort": "3 story points"
+      "Id": "NFR-04",
+      "Category": "Usability",
+      "Requirement": "Core actions should be understandable without tutorial for first-time user.",
+      "Metric": "First-time usability pass"
     },
     {
-      "id": "F-005",
-      "name": "Results Screen",
-      "description": "Display final score, accuracy, and option to restart",
-      "userStories": ["US-06"],
-      "priority": "High",
-      "estimatedEffort": "3 story points"
+      "Id": "NFR-05",
+      "Category": "Accessibility",
+      "Requirement": "Keyboard navigation and meaningful image alt text are required.",
+      "Metric": "Keyboard-only smoke test passes"
     },
     {
-      "id": "F-006",
-      "name": "Content Loading",
-      "description": "Load 50 flashcards from JSON data file",
-      "userStories": ["US-07"],
-      "priority": "High",
-      "estimatedEffort": "2 story points"
+      "Id": "NFR-06",
+      "Category": "Privacy",
+      "Requirement": "No sensitive personal data is required for MVP.",
+      "Metric": "No PII required in MVP"
+    },
+    {
+      "Id": "NFR-07",
+      "Category": "Maintainability",
+      "Requirement": "Gameplay, scoring, content, and progress logic should be modular.",
+      "Metric": "Separable modules with clear ownership"
     }
   ],
-  "DataModel": {
-    "Flashcards": {
-      "description": "Collection of 50 language flashcards with image associations",
-      "sourceFile": "data/flashcards.json",
-      "structure": "Array of flashcard objects with id, sourceText, targetText, imageUrl, category, difficulty, distractorIds"
-    },
-    "GameSession": {
-      "description": "Runtime game state and score tracking",
-      "inMemory": true,
-      "fields": {
-        "sessionId": "string",
-        "currentRound": "number",
-        "totalScore": "number",
-        "correctCount": "number",
-        "streakCount": "number",
-        "languagePair": "string"
-      }
-    }
-  },
   "UISpecifications": [
     {
-      "screenId": "UI-001",
-      "name": "Home Screen",
-      "purpose": "Game entry point and mode selection",
-      "components": [
-        {
-          "name": "Title",
-          "type": "text",
-          "content": "LinguaPlay"
-        },
-        {
-          "name": "Start Button",
-          "type": "button",
-          "behavior": "Launch game in Practice mode"
-        }
+      "ScreenId": "UI-01",
+      "Name": "Home Screen",
+      "Requirements": [
+        "Brand/title area",
+        "Concept summary card",
+        "Key features card",
+        "Prototype tech stack footer"
       ]
     },
     {
-      "screenId": "UI-002",
-      "name": "Game Screen",
-      "purpose": "Present flashcard challenge with image options",
-      "components": [
-        {
-          "name": "Target Text",
-          "type": "text",
-          "behavior": "Display source language word/phrase"
-        },
-        {
-          "name": "Timer",
-          "type": "progress bar",
-          "behavior": "Show countdown, reduce as time expires"
-        },
-        {
-          "name": "Image Options",
-          "type": "grid of 4 buttons",
-          "behavior": "Each button displays image; clickable to select"
-        }
+      "ScreenId": "UI-02",
+      "Name": "Game Screen",
+      "Requirements": [
+        "Target word or phrase",
+        "Countdown timer",
+        "Image option grid",
+        "Score and streak indicators",
+        "Immediate answer feedback state"
       ]
     },
     {
-      "screenId": "UI-003",
-      "name": "Results Screen",
-      "purpose": "Display session summary and replay option",
-      "components": [
-        {
-          "name": "Score Display",
-          "type": "text",
-          "content": "Total score and accuracy percentage"
-        },
-        {
-          "name": "Restart Button",
-          "type": "button",
-          "behavior": "Begin new game session"
-        }
+      "ScreenId": "UI-03",
+      "Name": "Results Screen",
+      "Requirements": [
+        "Final score",
+        "Accuracy percentage",
+        "Best streak",
+        "Restart action",
+        "Vocabulary review snapshot"
       ]
     }
   ],
-  "BusinessLogic": [
-    {
-      "id": "WF-001",
-      "name": "Game Round Flow",
-      "description": "Single round execution from target display to feedback",
-      "steps": [
+  "DataRequirements": {
+    "Flashcard": {
+      "Fields": [
         {
-          "stepNumber": 1,
-          "action": "Display target word/phrase and 4 shuffled image options",
-          "nextStep": 2
+          "Name": "id",
+          "Type": "string",
+          "Required": true
         },
         {
-          "stepNumber": 2,
-          "action": "Start countdown timer (10 seconds default)",
-          "nextStep": 3
+          "Name": "sourceText",
+          "Type": "string",
+          "Required": true
         },
         {
-          "stepNumber": 3,
-          "action": "Wait for player selection or timer expiration",
-          "condition": "If timer expires, treat as incorrect",
-          "nextStep": 4
+          "Name": "targetText",
+          "Type": "string",
+          "Required": true
         },
         {
-          "stepNumber": 4,
-          "action": "Validate answer and provide feedback",
-          "nextStep": 5
+          "Name": "imageUrl",
+          "Type": "string",
+          "Required": true
         },
         {
-          "stepNumber": 5,
-          "action": "Update score and advance to next round or end game",
-          "nextStep": 1
+          "Name": "category",
+          "Type": "string",
+          "Required": true
+        },
+        {
+          "Name": "difficulty",
+          "Type": "number",
+          "Required": true
+        },
+        {
+          "Name": "distractorIds",
+          "Type": "array",
+          "Required": true
         }
       ]
     },
-    {
-      "id": "BR-001",
-      "rule": "Score Calculation",
-      "conditions": ["Answer is correct", "Response time is recorded"],
-      "action": "Award 10 base points + streak bonus + speed bonus"
+    "Session": {
+      "Fields": [
+        "sessionId",
+        "currentRound",
+        "totalRounds",
+        "score",
+        "streak",
+        "correctCount",
+        "incorrectCount",
+        "responseTimes",
+        "masteredWords",
+        "reviewWords"
+      ]
     }
-  ],
-  "PerformanceTargets": [
+  },
+  "BusinessRules": [
     {
-      "metric": "Page Load Time",
-      "target": "< 2 seconds",
-      "measurementMethod": "Browser DevTools"
+      "Id": "BR-01",
+      "Rule": "Correct answer awards base points."
     },
     {
-      "metric": "Round Transition Time",
-      "target": "< 500ms",
-      "measurementMethod": "Event timing logs"
+      "Id": "BR-02",
+      "Rule": "Faster responses add speed bonus."
     },
     {
-      "metric": "Feedback Display Latency",
-      "target": "< 200ms",
-      "measurementMethod": "Event timing logs"
+      "Id": "BR-03",
+      "Rule": "Consecutive correct answers increase streak multiplier."
+    },
+    {
+      "Id": "BR-04",
+      "Rule": "Timeout is treated as incorrect answer."
+    },
+    {
+      "Id": "BR-05",
+      "Rule": "Incorrect or timeout terms are added to review list."
+    },
+    {
+      "Id": "BR-06",
+      "Rule": "Terms answered correctly multiple times can move to mastered list."
     }
   ],
-  "Security": [
-    "Client-side only; no backend authentication required for MVP",
-    "localStorage used for non-sensitive session data only",
-    "No personal data collection beyond gameplay metrics"
+  "RoundLifecycle": [
+    "Load target term and options",
+    "Start timer",
+    "Wait for selection or timeout",
+    "Validate response",
+    "Show feedback",
+    "Update score, streak, and progress",
+    "Advance to next round or finish session"
   ],
-  "Deliverables": [
+  "TechnicalApproach": {
+    "Frontend": "React with HTML/CSS/JavaScript",
+    "Persistence": "Browser local storage for non-sensitive data",
+    "PrototypeContentStore": "Local JSON",
+    "OptionalExpansion": "SQLite",
+    "FutureEnginePath": "Godot",
+    "FutureAIPath": "Image recognition API integration"
+  },
+  "DependenciesAndAssumptions": [
+    "Curated flashcard image set is available for initial release.",
+    "API keys and external AI budget are not assumed for MVP.",
+    "Team delivers web MVP first, then evaluates game-engine migration only if needed."
+  ],
+  "RisksAndMitigations": [
     {
-      "phase": "Phase 1: Core Gameplay",
-      "duration": "1 week",
-      "items": [
-        "Home screen component",
-        "Game round component with timer",
-        "Answer validation and feedback UI",
-        "Scoring system",
+      "Risk": "AI or image recognition introduces integration complexity.",
+      "Mitigation": "Keep AI work in post-MVP phase; MVP is fully playable without it."
+    },
+    {
+      "Risk": "Content quality may impact learning outcomes.",
+      "Mitigation": "Use reviewed vocabulary sets with category tagging."
+    },
+    {
+      "Risk": "Timer pressure may reduce accessibility.",
+      "Mitigation": "Add relaxed mode in a follow-up phase."
+    }
+  ],
+  "MVPAcceptanceCriteria": [
+    "User can start and complete a full session without runtime errors.",
+    "Each round shows one target and valid image options.",
+    "Correctness feedback is immediate and clear.",
+    "Score, streak, and final summary values are accurate.",
+    "Vocabulary review list updates according to play outcomes.",
+    "UI is usable on both mobile and desktop."
+  ],
+  "Milestones": [
+    {
+      "Phase": "Phase 1",
+      "Name": "Core Gameplay",
+      "Deliverables": [
+        "Home screen",
+        "Round loop with timer",
+        "Scoring and streak logic",
         "Results screen"
       ]
     },
     {
-      "phase": "Phase 2: Polish & Testing",
-      "duration": "1 week",
-      "items": [
-        "Mobile responsiveness",
-        "Bug fixes and edge case handling",
-        "Playtest feedback integration",
-        "Performance optimization"
+      "Phase": "Phase 2",
+      "Name": "Learning Features and Polish",
+      "Deliverables": [
+        "Vocabulary progress lists",
+        "Responsive improvements",
+        "Usability and bug-fix pass"
+      ]
+    },
+    {
+      "Phase": "Phase 3",
+      "Name": "Creator and AI Extensions",
+      "Deliverables": [
+        "Upload-based custom deck creation",
+        "Optional image recognition integration",
+        "Leaderboard support"
       ]
     }
+  ],
+  "OpenQuestions": [
+    "Which language pair ships first?",
+    "How many rounds should a default session include?",
+    "Should custom upload decks be MVP or post-MVP?",
+    "Will leaderboard be local-only or cloud-backed?",
+    "What accessibility standard is required for acceptance?"
   ]
 }
