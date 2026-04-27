@@ -269,17 +269,132 @@
   "Section3SpecificRequirements": {
     "3.1ExternalInterfaceRequirements": {
       "3.1.1UserInterfaces": {
-        "Description": "LinguaPlay provides a graphical web interface for desktop and mobile browsers. No command-line interface is required for MVP.",
-        "Interfaces": [
-          "Home screen with start action and concept summary",
-          "Game screen with target term, 4 image options, timer, score, streak, and immediate feedback",
-          "Results screen with final score, accuracy, best streak, and replay action",
-          "Vocabulary progress view showing mastered and review terms"
+        "Description": "LinguaPlay provides a graphical web interface for desktop and mobile browsers. No command-line interface is required for MVP. The primary user flow includes a game start screen, level select screen, gameplay screen, pause screen, and game over screen.",
+        "Screens": [
+          {
+            "ScreenName": "Game Start Screen",
+            "Purpose": "Introduce LinguaPlay and allow the user to begin a play session with minimal friction.",
+            "DisplayedElements": [
+              "LinguaPlay title or logo",
+              "Short description of the vocabulary image-matching game",
+              "Start Game button",
+              "Optional instructions or how-to-play summary",
+              "Optional progress or continue indicator if local progress exists"
+            ],
+            "UserActions": [
+              "Select Start Game to continue to level selection",
+              "View basic gameplay instructions before starting"
+            ],
+            "NavigationBehavior": [
+              "Start Game opens the Level Select Screen",
+              "The screen should be accessible from the Game Over Screen through a return-home option"
+            ]
+          },
+          {
+            "ScreenName": "Level Select Screen",
+            "Purpose": "Allow the user to choose a difficulty level or vocabulary set before gameplay begins.",
+            "DisplayedElements": [
+              "Available level or difficulty options",
+              "Brief description of each level, such as beginner, intermediate, or advanced",
+              "Optional vocabulary category or deck name",
+              "Back button to return to the Game Start Screen",
+              "Play or Confirm Selection button"
+            ],
+            "UserActions": [
+              "Select a level or vocabulary set",
+              "Confirm the selection to start the game",
+              "Return to the Game Start Screen"
+            ],
+            "NavigationBehavior": [
+              "Confirming a level opens the Gameplay Screen and initializes the selected session settings",
+              "Back returns the user to the Game Start Screen without starting a session"
+            ]
+          },
+          {
+            "ScreenName": "Gameplay Screen",
+            "Purpose": "Present active vocabulary rounds where the user matches a target term to the correct image under time pressure.",
+            "DisplayedElements": [
+              "Target vocabulary term or prompt",
+              "Two image answer choices",
+              "Countdown timer",
+              "Current score",
+              "Current streak",
+              "Round number or progress indicator",
+              "Immediate correct, incorrect, or timeout feedback",
+              "Pause button"
+            ],
+            "UserActions": [
+              "Select an image answer using touch, mouse, or keyboard",
+              "Pause the session",
+              "Continue through rounds after feedback is displayed"
+            ],
+            "NavigationBehavior": [
+              "Selecting an answer triggers validation and feedback before the next round loads",
+              "Timer expiration triggers timeout feedback and advances the session according to game rules",
+              "Pause opens the Pause Screen",
+              "Completing all rounds or losing the session opens the Game Over Screen"
+            ]
+          },
+          {
+            "ScreenName": "Pause Screen",
+            "Purpose": "Temporarily stop gameplay and give the user control over continuing or leaving the session.",
+            "DisplayedElements": [
+              "Paused status message",
+              "Resume button",
+              "Restart Level or Restart Game button",
+              "Return to Level Select button",
+              "Return to Start Screen button"
+            ],
+            "UserActions": [
+              "Resume the current session",
+              "Restart the current level or session",
+              "Exit to level selection or the start screen"
+            ],
+            "NavigationBehavior": [
+              "Resume returns to the Gameplay Screen with the current session state preserved",
+              "Restart resets score, streak, timer, and round state for the selected level",
+              "Return options discard or end the current active session after confirmation if needed"
+            ]
+          },
+          {
+            "ScreenName": "Game Over Screen",
+            "Purpose": "Summarize the completed session and provide replay or navigation options.",
+            "DisplayedElements": [
+              "Game Over or Session Complete message",
+              "Final score",
+              "Accuracy percentage",
+              "Best streak",
+              "Words mastered during the session",
+              "Words needing review",
+              "Replay button",
+              "Level Select button",
+              "Return to Start Screen button"
+            ],
+            "UserActions": [
+              "Replay the same level or deck",
+              "Choose a different level",
+              "Return to the start screen",
+              "Review session results"
+            ],
+            "NavigationBehavior": [
+              "Replay starts a new Gameplay Screen session using the same level settings",
+              "Level Select opens the Level Select Screen",
+              "Return to Start Screen opens the Game Start Screen",
+              "Session results update local progress data for mastered and review terms"
+            ]
+          }
         ],
         "InputMethods": [
           "Touch",
           "Mouse",
           "Keyboard"
+        ],
+        "GeneralInterfaceRequirements": [
+          "All primary controls must be visible and understandable on mobile and desktop layouts.",
+          "Interactive elements must support touch, mouse, and keyboard input where practical.",
+          "Screens must provide clear navigation paths so the user can start, pause, resume, restart, and end gameplay.",
+          "Visual feedback must clearly distinguish correct answers, incorrect answers, and timeouts.",
+          "UI text should be concise enough for quick gameplay while still supporting first-time users."
         ]
       },
       "3.1.2HardwareInterfaces": {
