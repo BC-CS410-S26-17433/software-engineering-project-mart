@@ -145,7 +145,7 @@ const versionHistory = [
 
 // ── Section 1: Introduction ──────────────────────────────────────────────────
 
-const intro = spec.Introduction;
+const intro = spec.Section1Introduction;
 
 const section1 = [
   h1("1. Introduction"),
@@ -274,10 +274,18 @@ const section3 = [
 
   h3("3.1.1 User Interfaces"),
   body(s3["3.1ExternalInterfaceRequirements"]["3.1.1UserInterfaces"].Description),
-  h3("Interfaces"),
-  ...s3["3.1ExternalInterfaceRequirements"]["3.1.1UserInterfaces"].Interfaces.map(bullet),
+  h3("Screens"),
+  ...s3["3.1ExternalInterfaceRequirements"]["3.1.1UserInterfaces"].Screens.flatMap(screen => [
+    subbullet("Screen", screen.ScreenName),
+    subbullet("Purpose", screen.Purpose),
+    ...screen.DisplayedElements.map(item => subbullet("Displayed Element", item)),
+    ...screen.UserActions.map(item => subbullet("User Action", item)),
+    ...screen.NavigationBehavior.map(item => subbullet("Navigation", item)),
+  ]),
   h3("Input Methods"),
   ...s3["3.1ExternalInterfaceRequirements"]["3.1.1UserInterfaces"].InputMethods.map(bullet),
+  h3("General Interface Requirements"),
+  ...s3["3.1ExternalInterfaceRequirements"]["3.1.1UserInterfaces"].GeneralInterfaceRequirements.map(bullet),
 
   h3("3.1.2 Hardware Interfaces"),
   body(s3["3.1ExternalInterfaceRequirements"]["3.1.2HardwareInterfaces"].Description),
