@@ -14,9 +14,74 @@
   },
   "Introduction": {
     "ProjectOverview": "LinguaPlay is a fast-paced language-learning flashcard game. Players see a target word or phrase and quickly choose the correct image before time runs out. The product combines vocabulary practice with game mechanics such as timers, points, streaks, and progression feedback.",
+    "Purpose": "Define MVP scope and phased path to advanced features including custom deck creation and optional image-recognition support.",
     "ProblemStatement": "Traditional vocabulary practice can feel repetitive and low-engagement. Learners need a game-like experience that improves recognition speed and recall while providing immediate feedback and motivation."
   },
-  "Purpose": "Define MVP scope and phased path to advanced features including custom deck creation and optional image-recognition support.",
+  "Section1Introduction": {
+    "1.1Purpose": {
+      "Description": "This document defines the functional behavior, data needs, constraints, and acceptance expectations for LinguaPlay. It supports design decisions, implementation planning, test-case development, and MVP acceptance review by providing a single source of truth for required product behavior."
+    },
+    "1.2Scope": {
+      "SystemBoundary": "LinguaPlay is a web-based language-learning flashcard game focused on timed image selection and vocabulary recall feedback.",
+      "InScope": [
+        "Home screen and session start flow",
+        "Timed rounds with one target term and image choices",
+        "Immediate correctness feedback",
+        "Score and streak tracking",
+        "Results summary and replay flow",
+        "Vocabulary progress tracking for mastered and review terms",
+        "Responsive web experience for mobile and desktop"
+      ],
+      "OutOfScope": [
+        "Real-time multiplayer and social chat",
+        "Mandatory cloud backend in MVP",
+        "Production-grade AI model training",
+        "Advanced anti-cheat systems"
+      ]
+    },
+    "1.3IntendedAudience": {
+      "ProductOrSponsor": "Uses this specification to confirm scope, priorities, and phased deliverables.",
+      "Developers": "Uses requirement IDs and functional descriptions to implement gameplay, UI, and data behavior.",
+      "QATesters": "Uses requirements, business rules, and acceptance criteria to design and execute validation tests.",
+      "InstructorsOrEvaluators": "Uses the document to assess completeness, traceability, and implementation quality.",
+      "EndUsersOrClientRepresentatives": "Uses summaries and UI expectations to validate that the product meets user learning needs."
+    },
+    "1.4DefinitionsAcronymsAndTerms": {
+      "MVP": "Minimum Viable Product; the smallest release that delivers core gameplay value.",
+      "FR": "Functional Requirement; a required system behavior (for example FR-01).",
+      "NFR": "Non-Functional Requirement; a quality attribute such as performance or usability.",
+      "PII": "Personally Identifiable Information; sensitive personal data not required for MVP.",
+      "Round": "One gameplay cycle where a target term is shown and the user selects from image options.",
+      "Streak": "Count of consecutive correct answers used for progression feedback and scoring effects.",
+      "MasteredWords": "Vocabulary terms consistently answered correctly.",
+      "ReviewWords": "Vocabulary terms missed or timed out and needing additional practice."
+    },
+    "1.5ReferenceDocuments": [
+      "Course-provided Functional Specification Template",
+      "Project user stories and acceptance criteria in this specification",
+      "Internal team planning notes and milestone breakdown",
+      "Applicable accessibility guidance (WCAG 2.1 AA target)"
+    ],
+    "1.6DocumentConventions": {
+      "RequirementKeywords": {
+        "MustOrShall": "Mandatory requirement",
+        "Should": "Strong recommendation unless justified otherwise",
+        "May": "Optional capability"
+      },
+      "IdentifierConventions": [
+        "User stories use US-XX",
+        "Functional requirements use FR-XX",
+        "Non-functional requirements use NFR-XX",
+        "Business rules use BR-XX"
+      ],
+      "PriorityScale": [
+        "High",
+        "Medium",
+        "Low"
+      ],
+      "Formatting": "Section keys use explicit numbering to preserve mapping to Word template headings."
+    }
+  },
   "ProductGoals": [
     "Deliver an engaging flashcard gameplay loop with timed image selection.",
     "Improve vocabulary recall through repetition and immediate correctness feedback.",
@@ -313,6 +378,342 @@
       "Metric": "Separable modules with clear ownership"
     }
   ],
+  "Section2ProductOverview": {
+    "2.1ProductContext": {
+      "Summary": "LinguaPlay operates in the educational technology and language-learning market as a game-based vocabulary tool. The product addresses low engagement in traditional flashcard practice by using timed rounds, scoring, and visual recognition.",
+      "IndustryOrMarket": [
+        "Educational technology",
+        "Language learning",
+        "Casual serious games"
+      ],
+      "ExistingSystemsAndTechnologies": [
+        "Browser-based flashcard learning tools",
+        "React web applications",
+        "Optional post-MVP AI image-recognition services"
+      ],
+      "Background": "The MVP is intentionally web-first and avoids mandatory external AI dependencies to reduce delivery risk while preserving expansion paths."
+    },
+    "2.2UserClassesAndCharacteristics": {
+      "UserClasses": [
+        {
+          "Class": "Primary End Users",
+          "Description": "Beginner and intermediate language learners who benefit from visual association and short sessions.",
+          "Needs": [
+            "Quick game start",
+            "Clear correctness feedback",
+            "Progress visibility"
+          ],
+          "Expectations": [
+            "Responsive interface",
+            "Simple navigation",
+            "Mobile support"
+          ]
+        },
+        {
+          "Class": "Secondary End Users",
+          "Description": "Casual players seeking short educational gameplay.",
+          "Needs": [
+            "Fast-paced sessions",
+            "Meaningful scoring",
+            "Replayability"
+          ],
+          "Expectations": [
+            "Low friction experience",
+            "Stable session flow"
+          ]
+        },
+        {
+          "Class": "Content Creators and Educators",
+          "Description": "Users curating vocabulary sets and optional custom decks.",
+          "Needs": [
+            "Structured content model",
+            "Custom deck support in later phases"
+          ],
+          "Expectations": [
+            "Clear data fields",
+            "Predictable behavior"
+          ]
+        },
+        {
+          "Class": "Project Stakeholders",
+          "Description": "Team members and instructor or client reviewing scope and delivery quality.",
+          "Needs": [
+            "Traceable requirements",
+            "Phased roadmap",
+            "Risk visibility"
+          ],
+          "Expectations": [
+            "Reviewable documentation",
+            "Measurable acceptance criteria"
+          ]
+        }
+      ]
+    },
+    "2.3OverviewOfFunctionalRequirements": {
+      "Summary": "The core product functionality covers session start, timed rounds, answer validation, scoring and streak logic, progress tracking, and end-of-session reporting.",
+      "KeyFunctionalAreas": [
+        "Home screen and start flow",
+        "Round presentation with one target and multiple image options",
+        "Configurable timer with timeout handling",
+        "Immediate correctness feedback",
+        "Score and streak calculation",
+        "Session completion and results summary",
+        "Vocabulary mastered and review lists",
+        "Structured content loading from local data"
+      ],
+      "Reference": "See FunctionalRequirements entries FR-01 through FR-13."
+    },
+    "2.4OverviewOfDataRequirements": {
+      "Summary": "The system uses structured flashcard content and runtime session data to support gameplay, scoring, and progress tracking.",
+      "DataDomains": [
+        "Flashcard content data",
+        "Session state data",
+        "Progress and settings data"
+      ],
+      "DataHandled": {
+        "Collected": [
+          "Answer selections",
+          "Response times",
+          "Session outcomes"
+        ],
+        "Stored": [
+          "Non-sensitive local progress",
+          "Configuration and preferences"
+        ],
+        "Processed": [
+          "Answer validation",
+          "Scoring and streak updates",
+          "Mastered and review list updates"
+        ],
+        "Transmitted": [
+          "None required for MVP beyond normal web asset delivery",
+          "Optional post-MVP API exchanges in JSON over HTTPS"
+        ]
+      },
+      "Reference": "See DataRequirements and BusinessRules sections."
+    },
+    "2.5OperatingEnvironment": {
+      "Platforms": [
+        "Modern mobile and desktop web browsers"
+      ],
+      "Hardware": [
+        "Phones",
+        "Tablets",
+        "Laptops",
+        "Desktops"
+      ],
+      "SoftwareDependencies": [
+        "React frontend stack",
+        "HTML, CSS, JavaScript runtime",
+        "Browser local storage"
+      ],
+      "Network": [
+        "Internet or local network access for hosted deployments",
+        "HTTPS recommended for all production traffic"
+      ],
+      "DeploymentProfile": "Static web deployment for MVP with optional future backend services."
+    },
+    "2.6GeneralConstraintsAssumptionsDependenciesGuidelines": {
+      "Constraints": [
+        "MVP excludes real-time multiplayer and social features",
+        "MVP excludes mandatory external AI integrations"
+      ],
+      "Assumptions": [
+        "A reviewed flashcard image set is available",
+        "No sensitive PII is required for core gameplay"
+      ],
+      "Dependencies": [
+        "Content quality and tagging consistency",
+        "Browser support for required web APIs",
+        "Team delivery of phased milestones"
+      ],
+      "Guidelines": [
+        "Prioritize web MVP delivery before advanced feature phases",
+        "Keep requirement traceability across stories, FRs, and acceptance criteria",
+        "Prefer modular design for gameplay, scoring, and progress logic"
+      ]
+    },
+    "2.7DesignAndImplementationConstraints": {
+      "TechnicalConstraints": [
+        "Web-first architecture for MVP",
+        "Local JSON content source for prototype phase",
+        "Local storage persistence for non-sensitive data"
+      ],
+      "CompatibilityConstraints": [
+        "Usable from 320px mobile width through desktop",
+        "Keyboard-accessible controls and alt text requirements"
+      ],
+      "ArchitecturalConstraints": [
+        "Maintain separable modules for content, gameplay loop, scoring, and progress",
+        "Do not couple MVP flow to optional post-MVP AI services"
+      ]
+    },
+    "2.8UserDocumentation": {
+      "PlannedDocumentation": [
+        "In-app onboarding cues on home and game screens",
+        "Quick-start instructions for first-time users",
+        "Gameplay rules and scoring explanation",
+        "FAQ for common user issues",
+        "Creator guidance for custom deck preparation in post-MVP phase"
+      ],
+      "DeliveryFormats": [
+        "In-app help text",
+        "Repository README and specification documents"
+      ],
+      "Maintenance": "Documentation will be versioned with product requirements and updated per milestone."
+    }
+  },
+  "Section3SpecificRequirements": {
+    "3.1ExternalInterfaceRequirements": {
+      "3.1.1UserInterfaces": {
+        "Description": "LinguaPlay provides a graphical web interface for desktop and mobile browsers. No command-line interface is required for MVP.",
+        "Interfaces": [
+          "Home screen with start action and concept summary",
+          "Game screen with target term, 4 image options, timer, score, streak, and immediate feedback",
+          "Results screen with final score, accuracy, best streak, and replay action",
+          "Vocabulary progress view showing mastered and review terms"
+        ],
+        "InputMethods": [
+          "Touch",
+          "Mouse",
+          "Keyboard"
+        ]
+      },
+      "3.1.2HardwareInterfaces": {
+        "Description": "MVP has no specialized hardware dependencies.",
+        "SupportedDevices": [
+          "Phones",
+          "Tablets",
+          "Laptops",
+          "Desktops"
+        ],
+        "SupportedPeripherals": [
+          "Touchscreen",
+          "Mouse",
+          "Keyboard"
+        ],
+        "NotRequiredForMVP": [
+          "Camera",
+          "Microphone",
+          "External sensors",
+          "Specialized controllers"
+        ],
+        "PostMVPOptional": [
+          "Camera-based image recognition support"
+        ]
+      },
+      "3.1.3SoftwareInterfaces": {
+        "Description": "The system uses standard web and data interfaces for interoperability.",
+        "FrontendRuntime": "React web client in modern browsers",
+        "DataFormats": [
+          "JSON for flashcard and session data"
+        ],
+        "PersistenceInterfaces": [
+          "Browser local storage for non-sensitive progress and settings"
+        ],
+        "OptionalIntegrationsPostMVP": [
+          "External image recognition API over HTTPS REST using JSON payloads",
+          "Optional backend persistence using SQLite or cloud API"
+        ]
+      },
+      "3.1.4CommunicationsInterfaces": {
+        "Description": "Network communication follows standard web protocols.",
+        "Protocols": [
+          "HTTPS for hosted deployments",
+          "HTTP or HTTPS for static asset delivery"
+        ],
+        "ApiStyle": "REST-style endpoints exchanging JSON",
+        "NotRequiredForMVP": [
+          "Real-time socket protocol"
+        ]
+      }
+    },
+    "3.2FunctionalRequirements": {
+      "3.2.1TemplateForFunctionalRequirements": {
+        "Fields": [
+          "PurposeOrDescription",
+          "Inputs",
+          "Processing",
+          "Outputs"
+        ],
+        "Usage": "Use this structure when writing or refining each functional requirement entry.",
+        "Example": {
+          "RequirementId": "FR-Template-01",
+          "PurposeOrDescription": "Allow user to start a playable session quickly.",
+          "Inputs": [
+            "User selects Start Game"
+          ],
+          "Processing": [
+            "Initialize session state",
+            "Set round, timer, score, and streak defaults",
+            "Load first round content"
+          ],
+          "Outputs": [
+            "Game screen rendered with target term and 4 options",
+            "Timer running and score visible"
+          ]
+        }
+      }
+    },
+    "3.3PerformanceRequirements": {
+      "Requirements": [
+        {
+          "Id": "PR-01",
+          "Requirement": "Initial page load should complete in under 2 seconds on standard broadband.",
+          "Metric": "< 2 seconds"
+        },
+        {
+          "Id": "PR-02",
+          "Requirement": "Round transition after answer or timeout should complete quickly.",
+          "Metric": "< 300 milliseconds"
+        },
+        {
+          "Id": "PR-03",
+          "Requirement": "Correct or incorrect feedback should appear immediately after selection.",
+          "Metric": "< 200 milliseconds"
+        },
+        {
+          "Id": "PR-04",
+          "Requirement": "Application should support smooth gameplay on typical mid-range mobile devices.",
+          "Metric": ">= 30 FPS during gameplay"
+        },
+        {
+          "Id": "PR-05",
+          "Requirement": "The system should handle at least 500 local flashcards without noticeable gameplay lag.",
+          "Metric": "No significant interaction delay in acceptance test"
+        }
+      ]
+    },
+    "3.4Security": {
+      "Requirements": [
+        "Use HTTPS in production deployments",
+        "Do not require sensitive personal data for MVP",
+        "Validate and sanitize user-supplied deck metadata and filenames",
+        "Restrict upload file types and size limits for custom deck features",
+        "Prevent script injection through output encoding and content security policy",
+        "Keep API keys and secrets out of client-side source"
+      ]
+    },
+    "3.5Usability": {
+      "Requirements": [
+        "Responsive experience from 320px mobile width to desktop",
+        "Core gameplay flow understandable for first-time users without a tutorial",
+        "Keyboard-accessible navigation and controls",
+        "Meaningful image alt text for learning and accessibility",
+        "Clear visual states for correct, incorrect, and timeout outcomes",
+        "Touch targets large enough for mobile interaction"
+      ]
+    },
+    "3.6OtherRequirements": {
+      "Requirements": [
+        "All images and vocabulary content must have valid usage rights",
+        "Target WCAG 2.1 AA accessibility level where feasible in MVP",
+        "Maintain modular boundaries across gameplay, scoring, content, and progress logic",
+        "Support static-web deployment environments",
+        "Keep requirement and content changes traceable through versioned artifacts"
+      ]
+    }
+  },
   "UISpecifications": [
     {
       "ScreenId": "UI-01",

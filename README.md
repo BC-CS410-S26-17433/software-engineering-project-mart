@@ -1,4 +1,4 @@
-﻿# LinguaPlay
+# LinguaPlay
 
 LinguaPlay is a fast-paced, gamified language-learning flashcard game where players are shown images and must quickly select the correct answer before time runs out.
 
