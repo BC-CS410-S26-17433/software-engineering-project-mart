@@ -416,5 +416,78 @@
         "Keep requirement and content changes traceable through versioned artifacts"
       ]
     }
+  },
+  "AppendixA": {
+    "Title": "Appendix A - Analysis Models",
+    "Purpose": "Provide high-level analysis models to inform design and implementation decisions.",
+    "UseCaseSummary": [
+      {
+        "Id": "UC-01",
+        "Name": "Start Session",
+        "Actors": ["End User"],
+        "Description": "User starts a game session from the home screen and progresses through timed rounds."
+      },
+      {
+        "Id": "UC-02",
+        "Name": "Select Answer",
+        "Actors": ["End User"],
+        "Description": "User selects one of the image options; system validates and provides feedback."
+      },
+      {
+        "Id": "UC-03",
+        "Name": "View Progress",
+        "Actors": ["End User"],
+        "Description": "User reviews mastered and review vocabulary lists after session completion."
+      }
+    ],
+    "DataModelSummary": {
+      "Entities": [
+        {
+          "Name": "Flashcard",
+          "Fields": ["id", "term", "imageUrl", "altText", "tags"]
+        },
+        {
+          "Name": "Session",
+          "Fields": ["id", "startTime", "rounds", "score", "streak"]
+        },
+        {
+          "Name": "Progress",
+          "Fields": ["userId", "masteredWords", "reviewWords", "lastUpdated"]
+        }
+      ]
+    },
+    "SequenceOverview": [
+      "User triggers Start -> App initializes Session -> App renders Round -> User selects option -> App validates -> App updates score/streak -> App proceeds to next Round or Results"
+    ]
+  },
+  "AppendixB": {
+    "Title": "Appendix B - Issues List",
+    "Purpose": "Capture known issues, open questions, and risks discovered during analysis and drafting.",
+    "Issues": [
+      {
+        "Id": "ISS-01",
+        "Description": "Image licensing for certain content items needs confirmation.",
+        "Severity": "High",
+        "Status": "Open"
+      },
+      {
+        "Id": "ISS-02",
+        "Description": "Accessibility review required to meet WCAG 2.1 AA for dynamic feedback states.",
+        "Severity": "Medium",
+        "Status": "Open"
+      },
+      {
+        "Id": "ISS-03",
+        "Description": "Define persistence strategy for cross-device progress post-MVP (local vs. backend).",
+        "Severity": "Medium",
+        "Status": "Open"
+      },
+      {
+        "Id": "ISS-04",
+        "Description": "Clarify timeout behavior and grace period for slow connections or accessibility accommodations.",
+        "Severity": "Low",
+        "Status": "Open"
+      }
+    ]
   }
 }
