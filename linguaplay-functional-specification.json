@@ -910,4 +910,50 @@
     "Will leaderboard be local-only or cloud-backed?",
     "What accessibility standard is required for acceptance?"
   ]
+,
+  "AppendixA_AnalysisModels": {
+    "DataModels": {
+      "Flashcard": "See DataRequirements.Flashcard fields for canonical schema.",
+      "Session": "See DataRequirements.Session fields for runtime session schema."
+    },
+    "StateMachines": [
+      {
+        "Name": "RoundLifecycle",
+        "Reference": "RoundLifecycle array (Load -> Start -> Wait -> Validate -> Feedback -> Update -> Advance)",
+        "Notes": "Explicit state diagram may be added here to support implementation and testing."
+      }
+    ],
+    "ScoringModel": {
+      "Description": "Base points plus optional speed and streak multipliers.",
+      "Example": "score += basePoints * streakMultiplier + speedBonus",
+      "Parameters": {
+        "basePoints": "number",
+        "streakMultiplier": "1 + 0.1 * (streakCount - 1)",
+        "speedBonus": "derived from remaining time percentage"
+      }
+    }
+  },
+  "AppendixB_IssuesList": [
+    {
+      "Id": "ISS-001",
+      "Title": "Timer accessibility concern",
+      "Status": "Open",
+      "Severity": "Medium",
+      "Notes": "Consider adding a relaxed or practice mode without strict timers for accessibility."
+    },
+    {
+      "Id": "ISS-002",
+      "Title": "Image licensing verification",
+      "Status": "Open",
+      "Severity": "High",
+      "Notes": "Ensure all images included in the initial dataset have clear usage rights."
+    },
+    {
+      "Id": "ISS-003",
+      "Title": "Local storage size limits",
+      "Status": "Backlog",
+      "Severity": "Low",
+      "Notes": "Validate behavior when many custom decks are stored in browser local storage."
+    }
+  ]
 }
