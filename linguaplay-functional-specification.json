@@ -17,6 +17,11 @@
     }
   ],
   "Introduction": {
+    "ProjectOverview": "LinguaPlay is a fast-paced language-learning flashcard game. Players see a target word or phrase and quickly choose the correct image before time runs out. The product combines vocabulary practice with game mechanics such as timers, points, streaks, and progression feedback.",
+    "Purpose": "Define MVP scope and ideate a path toward implementing advanced features including custom deck creation and optional image-recognition support(AI).",
+    "ProblemStatement": "Traditional vocabulary practice can feel repetitive and low-engagement. Learners need a game-like experience that improves recognition speed and recall while providing immediate feedback and motivation."
+  },
+  "Section1Introduction": {
     "1.1Purpose": {
       "Description": "This document defines the functional behavior, data needs, constraints, and acceptance expectations for LinguaPlay. It supports design decisions, implementation planning, test-case development, and MVP acceptance review by providing a single source of truth for required product behavior."
     },
@@ -34,8 +39,9 @@
       "OutOfScope": [
         "Real-time multiplayer and social chat",
         "Mandatory cloud backend in MVP",
-        "Production-grade AI model training",
-        "Advanced anti-cheat systems"
+        "AI image recoignition for creating flashcards (optional post-MVP)",
+        "Advanced anti-cheat systems",
+        "Achievments, badges, or other meta-game features"
       ]
     },
     "1.3IntendedAudience": {
@@ -59,7 +65,7 @@
       "Course-provided Functional Specification Template",
       "Project user stories and acceptance criteria in this specification",
       "Internal team planning notes and milestone breakdown",
-      "Applicable accessibility guidance (WCAG 2.1 AA target)"
+      "External resources on language learning and game design principles"
     ],
     "1.6DocumentConventions": {
       "RequirementKeywords": {
@@ -206,6 +212,7 @@
         "Desktops"
       ],
       "SoftwareDependencies": [
+        "Godot game engine",
         "React frontend stack",
         "HTML, CSS, JavaScript runtime",
         "Browser local storage"
