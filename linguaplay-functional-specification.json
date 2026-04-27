@@ -513,9 +513,7 @@
       "Requirements": [
         "Use HTTPS in production deployments",
         "Do not require sensitive personal data for MVP",
-        "Validate and sanitize user-supplied deck metadata and filenames",
-        "Restrict upload file types and size limits for custom deck features",
-        "Prevent script injection through output encoding and content security policy",
+        "Restrict upload file types and size limits for c features",
         "Keep API keys and secrets out of client-side source"
       ]
     },
