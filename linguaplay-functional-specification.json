@@ -12,11 +12,11 @@
       "End Users (Language Learners)"
     ]
   },
-  "ExecutiveSummary": {
+  "Introduction": {
     "ProjectOverview": "LinguaPlay is a fast-paced language-learning flashcard game. Players see a target word or phrase and quickly choose the correct image before time runs out. The product combines vocabulary practice with game mechanics such as timers, points, streaks, and progression feedback.",
-    "Purpose": "Define MVP scope and phased path to advanced features including custom deck creation and optional image-recognition support.",
     "ProblemStatement": "Traditional vocabulary practice can feel repetitive and low-engagement. Learners need a game-like experience that improves recognition speed and recall while providing immediate feedback and motivation."
   },
+  "Purpose": "Define MVP scope and phased path to advanced features including custom deck creation and optional image-recognition support.",
   "ProductGoals": [
     "Deliver an engaging flashcard gameplay loop with timed image selection.",
     "Improve vocabulary recall through repetition and immediate correctness feedback.",
