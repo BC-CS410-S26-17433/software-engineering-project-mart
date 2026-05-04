@@ -8,18 +8,17 @@
     "Version": "1.0",
     "Status": "Draft",
     "TemplateAlignment": "Structured to match the headings and intent of Design Doc Template.dotx",
-    "Purpose": "Define the proposed technical design for the LinguaPlay MVP, including architecture, components, data, interfaces, and testing approach for Spanish and Chinese vocabulary card gameplay.",
-    "ImplementationDecision": "The MVP implementation path is React plus Vite as a web-first application. Godot is not included in the MVP design baseline to avoid splitting architecture and development effort.",
+    "Purpose": "Define the proposed technical design for the LinguaPlay MVP, including architecture, components, data, interfaces, and testing approach for Spanish vocabulary card gameplay.",
+    "ImplementationDecision": "The MVP implementation path is React plus Vite as a web-first application.",
     "BuildReadinessStatus": "This revision adds implementation-specific rules, schemas, interfaces, and delivery details so the team can build directly from the document."
   },
   "Section1Introduction": {
     "Heading": "1. Introduction",
     "Overview": "LinguaPlay is a game-based language learning application where players quickly match a shown word to the correct image before time runs out. This design document describes how the MVP should be built using a web-first architecture and a reusable card-deck model.",
     "Purpose": "The purpose of this document is to translate the approved functional specification into an implementation-oriented design that the team can use during development, testing, and review.",
-    "Scope": "The design covers the MVP gameplay loop, Spanish and Chinese card decks, UI flow, client-side logic, local persistence, deployment, and testing. Optional future features such as custom deck creation, accounts, and AI-assisted content generation are excluded from the MVP design.",
+    "Scope": "The design covers the MVP gameplay loop, Spanish card deck, UI flow, client-side logic, local persistence, deployment, and testing. Optional future features such as custom deck creation, accounts, and AI-assisted content generation are excluded from the MVP design.",
     "OutOfScopeAndFutureConsiderations": {
       "OutOfScopeMVP": [
-        "Godot game engine integration",
         "Backend API and cloud persistence",
         "User accounts and authentication",
         "Real-time multiplayer",
@@ -28,15 +27,14 @@
         "Achievement systems or advanced gamification"
       ],
       "FutureEnhancementOpportunities": [
-        "Godot desktop/mobile app version post-MVP for team learning in a future project phase",
         "Cloud synchronization for learner progress across devices",
         "Instructor dashboard for managing classroom decks",
         "Mobile app wrapper using React Native",
         "Spaced repetition algorithm for review scheduling"
       ],
-      "JustificationForWebMVP": "The web-first React implementation allows the team to deliver core gameplay quickly, maintain a single codebase, and leverage existing team JavaScript skills. Godot is acknowledged as a valuable technology for future learning and can be explored post-MVP without compromising this course delivery."
+      "JustificationForWebMVP": "The web-first React implementation allows the team to deliver core gameplay quickly, maintain a single codebase, and leverage existing team JavaScript skills. This approach is ideal for the course timeline and MVP delivery."
     },
-    "TargetLearnerContext": "This design assumes American English speakers using the application to learn Spanish and Chinese vocabulary. UI text, instructions, and error messages are in English. Card transliterations (e.g., Spanish accent marks, Chinese pinyin) are provided to support English speakers with limited prior knowledge of these languages.",
+    "TargetLearnerContext": "This design assumes American English speakers using the application to learn Spanish vocabulary. UI text, instructions, and error messages are in English. Card transliterations (e.g., Spanish accent marks) are provided to support English speakers with limited prior knowledge of the language.",
     "IntendedAudience": [
       "Developers implementing the application",
       "Testers validating behavior and quality",
@@ -55,7 +53,7 @@
       "DataFormat": "JSON",
       "Hosting": "Static web hosting over HTTPS"
     },
-    "HighLevelDescription": "The system is designed as a lightweight browser application. The UI layer renders screens and collects user input. A gameplay engine manages rounds, timers, scoring, and streaks. A deck repository loads Spanish and Chinese vocabulary cards from JSON files. A persistence service stores non-sensitive progress data locally.",
+    "HighLevelDescription": "The system is designed as a lightweight browser application. The UI layer renders screens and collects user input. A gameplay engine manages rounds, timers, scoring, and streaks. A deck repository loads Spanish vocabulary cards from JSON files. A persistence service stores non-sensitive progress data locally.",
     "MajorComponents": [
       {
         "Name": "UI Layer",
@@ -78,7 +76,7 @@
       {
         "Name": "Deck Repository",
         "Responsibilities": [
-          "Load Spanish and Chinese card decks",
+          "Load Spanish vocabulary cards",
           "Validate deck structure",
           "Return cards by language, topic, or difficulty"
         ]
@@ -93,16 +91,16 @@
       }
     ],
     "ArchitectureDiagramDescription": "User input flows into the UI Layer. The UI Layer calls the Gameplay Engine. The Gameplay Engine reads vocabulary content from the Deck Repository and writes progress data to the Progress Service. The Progress Service uses browser local storage.",
-    "ArchitectureDiagramMermaid": "graph TD\n    A[User Input] -->|Touch/Mouse/Keyboard| B[UI Layer]\n    B -->|Render & Events| C[React Components]\n    B -->|Session Commands| D[Gameplay Engine]\n    D -->|Load Decks| E[Deck Repository]\n    E -->|Spanish/Chinese Decks| F[Deck JSON Files]\n    D -->|Save Progress| G[Progress Service]\n    G -->|Serialize| H[Browser Local Storage]\n    D -->|Feedback| B\n    B -->|Display| I[Browser Viewport]",
+    "ArchitectureDiagramMermaid": "graph TD\n    A[User Input] -->|Touch/Mouse/Keyboard| B[UI Layer]\n    B -->|Render & Events| C[React Components]\n    B -->|Session Commands| D[Gameplay Engine]\n    D -->|Load Decks| E[Deck Repository]\n    E -->|Spanish Deck| F[Deck JSON Files]\n    D -->|Save Progress| G[Progress Service]\n    G -->|Serialize| H[Browser Local Storage]\n    D -->|Feedback| B\n    B -->|Display| I[Browser Viewport]",
     "ProjectStructure": {
       "RootFolders": [
         "src/components for reusable UI pieces",
         "src/pages for Start, Deck Select, Gameplay, Pause, and Results screens",
         "src/engine for gameplay rules and session state logic",
-        "src/data for deck loaders, validators, and static deck metadata",
+        "src/data for deck loaders, validators, and Spanish deck metadata",
         "src/services for persistence and utility services",
         "public/images/cards for vocabulary images",
-        "public/decks for Spanish and Chinese deck JSON files"
+        "public/decks for Spanish deck JSON files"
       ],
       "SuggestedCoreFiles": [
         "src/App.jsx",
@@ -142,12 +140,7 @@
         "React components can be reused if a React Native mobile wrapper is added later."
       ],
       "EvaluatedAlternatives": [
-        {
-          "Option": "Godot Game Engine",
-          "Pros": ["Native desktop and mobile deployment", "Powerful 2D rendering and animation", "Built-in game-specific features"],
-          "Cons": ["Requires learning GDScript; team has no prior experience", "Longer onboarding and development cycle", "Static web hosting not straightforward", "Out of scope for the course timeline"],
-          "Decision": "Deferred to post-MVP for team learning and exploration."
-        },
+
         {
           "Option": "Vanilla JavaScript",
           "Pros": ["No framework overhead", "Minimal dependencies"],
@@ -201,7 +194,7 @@
       {
         "Stakeholder": "Future Content Maintainers",
         "Concerns": [
-          "Easy addition of new Spanish or Chinese cards",
+        "Easy addition of new Spanish vocabulary cards",
           "Consistent card schema",
           "Reliable image and text asset management"
         ]
@@ -237,11 +230,11 @@
       },
       {
         "Name": "Localization for English Speakers",
-        "DesignResponse": "Spanish cards include accent mark preservation. Chinese cards include pinyin transliteration in beginner/intermediate decks. All UI instructions are clear English for non-native language learners."
+        "DesignResponse": "Spanish cards include accent mark preservation. All UI instructions are clear English for non-native language learners."
       },
       {
         "Name": "Accessibility for Language Learning",
-        "DesignResponse": "Large, clear fonts for Spanish and Chinese characters. High contrast between text and background. Spoken pronunciation guidance via optional audio playback. Keyboard-only gameplay for users with mobility constraints."
+        "DesignResponse": "Large, clear fonts for Spanish characters. High contrast between text and background. Spoken pronunciation guidance via optional audio playback. Keyboard-only gameplay for users with mobility constraints."
       }
     ]
   },
@@ -252,7 +245,7 @@
       "Overview": "The UI Layer is responsible for rendering screens, capturing user actions, and presenting game feedback. It includes the Start Screen, Deck Select Screen, Gameplay Screen, Pause Screen, and Results Screen.",
       "DesignConsiderations": [
         "Keep screen components focused on presentation and interaction.",
-        "Display Spanish and Chinese deck options clearly.",
+        "Display Spanish deck options clearly.",
         "Make target words large and readable.",
         "Support responsive behavior on phones, tablets, and desktops."
       ],
@@ -267,34 +260,34 @@
         "Keep logic deterministic and testable.",
         "Use a single source of truth for session state.",
         "Handle correct, incorrect, and timeout results in one consistent ruleset.",
-        "Support deck-specific progress tracking for Spanish and Chinese."
+        "Support deck-specific progress tracking for Spanish vocabulary."
       ],
       "ClassDiagramDescription": "The engine works with session state, a score calculator, and the deck repository. It exposes functions such as initializeSession, submitAnswer, handleTimeout, pauseSession, and completeSession.",
       "RoundFlowDiagramMermaid": "stateDiagram-v2\n    [*] --> Idle\n    Idle -->|initializeSession| Active\n    Active -->|Timer Running| WaitingForInput\n    WaitingForInput -->|Player Selects| ValidateAnswer\n    ValidateAnswer -->|Correct| Correct\n    ValidateAnswer -->|Incorrect| Incorrect\n    WaitingForInput -->|Timer Expires| Timeout\n    Correct -->|Show Feedback| FeedbackDelay\n    Incorrect -->|Show Feedback| FeedbackDelay\n    Timeout -->|Show Feedback| FeedbackDelay\n    FeedbackDelay -->|More Rounds?| NextRound\n    FeedbackDelay -->|Session Done| Complete\n    NextRound -->|Load Next| WaitingForInput\n    Active -->|pauseSession| Paused\n    Paused -->|Resume| WaitingForInput\n    Complete --> [*]",
       "SequenceDiagramDescription": "During a round, the player selects a card, the engine validates the choice, calculates points, updates streak and progress data, and returns the result to the UI for feedback.",
       "GameplayRulesSpecification": {
         "DifficultyProfiles": [
-          {
-            "Difficulty": "Beginner",
-            "RoundCount": 10,
-            "TimePerRoundSeconds": 8,
-            "AnswerChoiceCount": 2,
-            "DeckFocus": "High-frequency vocabulary with concrete nouns"
-          },
-          {
-            "Difficulty": "Intermediate",
-            "RoundCount": 12,
-            "TimePerRoundSeconds": 6,
-            "AnswerChoiceCount": 2,
-            "DeckFocus": "Mixed nouns and action words"
-          },
-          {
-            "Difficulty": "Advanced",
-            "RoundCount": 15,
-            "TimePerRoundSeconds": 5,
-            "AnswerChoiceCount": 2,
-            "DeckFocus": "Less familiar vocabulary and faster pacing"
-          }
+      {
+        "Difficulty": "Beginner",
+        "RoundCount": 10,
+        "TimePerRoundSeconds": 8,
+        "AnswerChoiceCount": 2,
+        "DeckFocus": "High-frequency vocabulary with concrete nouns"
+      },
+      {
+        "Difficulty": "Intermediate",
+        "RoundCount": 12,
+        "TimePerRoundSeconds": 6,
+        "AnswerChoiceCount": 2,
+        "DeckFocus": "Mixed nouns and action words"
+      },
+      {
+        "Difficulty": "Advanced",
+        "RoundCount": 15,
+        "TimePerRoundSeconds": 5,
+        "AnswerChoiceCount": 2,
+        "DeckFocus": "Less familiar vocabulary and faster pacing"
+      }
         ],
         "ScoringRules": {
           "CorrectBasePoints": 100,
@@ -337,20 +330,18 @@
     },
     "5.3DeckRepository": {
       "ComponentName": "Deck Repository",
-      "Overview": "The Deck Repository loads static JSON files that define Spanish and Chinese cards. It provides cards to the Gameplay Engine based on selected language, difficulty, and topic.",
+      "Overview": "The Deck Repository loads static JSON files that define Spanish vocabulary cards. It provides cards to the Gameplay Engine based on selected difficulty and topic.",
       "DesignConsiderations": [
-        "Use one shared deck schema for all languages.",
-        "Support optional transliteration for Chinese cards.",
+        "Use one shared deck schema for Spanish cards.",
         "Validate required fields before a session begins.",
         "Avoid hard-coding card data in UI components."
       ],
       "ClassDiagramDescription": "The repository exposes functions for listing decks, loading a specific deck, validating data, and returning playable cards.",
-      "DeckLoadFlowDiagramMermaid": "graph LR\n    A[Player Selects Deck] -->|Spanish/Chinese| B[DeckRepository.loadDeck]\n    B -->|Fetch JSON| C[public/decks/spanish.json or chinese.json]\n    C -->|Parse| D{Valid Deck?}\n    D -->|Yes| E[Validate Cards]\n    E -->|Filter by Difficulty| F[Selected Cards Array]\n    F -->|Return| G[GameplayEngine]\n    D -->|No| H[Return Error]\n    H -->|UI Shows Message| I[Return to Deck Selection]",
+      "DeckLoadFlowDiagramMermaid": "graph LR\n    A[Player Selects Deck] -->|Spanish| B[DeckRepository.loadDeck]\n    B -->|Fetch JSON| C[public/decks/spanish.json]\n    C -->|Parse| D{Valid Deck?}\n    D -->|Yes| E[Validate Cards]\n    E -->|Filter by Difficulty| F[Selected Cards Array]\n    F -->|Return| G[GameplayEngine]\n    D -->|No| H[Return Error]\n    H -->|UI Shows Message| I[Return to Deck Selection]",
       "SequenceDiagramDescription": "When a player confirms a language selection, the Gameplay Engine requests deck data from the repository before the first round starts.",
       "ContentAuthoringStandard": {
         "LanguageDecks": [
-          "Spanish deck files use languageCode es",
-          "Chinese deck files use languageCode zh-CN and will use Simplified Chinese for MVP"
+          "Spanish deck files use languageCode es"
         ],
         "RequiredCardFields": [
           "id",
@@ -368,8 +359,7 @@
           "notes"
         ],
         "LanguageSpecificRules": [
-          "Chinese cards should include transliteration in pinyin for beginner and intermediate decks.",
-          "Spanish cards must preserve accent marks in stored text.",
+        "Spanish cards must preserve accent marks in stored text.",
           "All deck files must be UTF-8 encoded."
         ],
         "ImageStandards": {
@@ -385,23 +375,22 @@
       "ComponentName": "Progress Service",
       "Overview": "The Progress Service saves local, non-sensitive progress data such as mastered words, review words, high scores, and completed sessions.",
       "DesignConsiderations": [
-        "Separate Spanish and Chinese progress by deck or language identifier.",
+        "Separate Spanish progress by deck identifier.",
         "Handle missing or blocked local storage gracefully.",
         "Use a versioned storage structure for future updates."
       ],
       "ClassDiagramDescription": "The service includes functions to load progress, save progress, record round outcomes, and reset data for a selected deck.",
-      "ProgressPersistenceFlowDiagramMermaid": "graph TD\n    A[Session Completes] -->|Session Results| B[ProgressService.saveProgress]\n    B -->|Extract Mastered/Review| C[Update Progress Record]\n    C -->|Serialize to JSON| D[localStorage.setItem]\n    D -->|Store Under linguaplay.progress.es/zh-CN| E[Browser Local Storage]\n    E -->|Confirmation| F[UI Shows Results]\n    G[App Starts] -->|Load Progress| H[ProgressService.loadProgress]\n    H -->|Fetch from localStorage| E\n    E -->|Parse JSON| I[Progress Record Object]\n    I -->|Return| J[UI Displays Previous Stats]",
+      "ProgressPersistenceFlowDiagramMermaid": "graph TD\n    A[Session Completes] -->|Session Results| B[ProgressService.saveProgress]\n    B -->|Extract Mastered/Review| C[Update Progress Record]\n    C -->|Serialize to JSON| D[localStorage.setItem]\n    D -->|Store Under linguaplay.progress.es| E[Browser Local Storage]\n    E -->|Confirmation| F[UI Shows Results]\n    G[App Starts] -->|Load Progress| H[ProgressService.loadProgress]\n    H -->|Fetch from localStorage| E\n    E -->|Parse JSON| I[Progress Record Object]\n    I -->|Return| J[UI Displays Previous Stats]",
       "SequenceDiagramDescription": "At the end of a session, the Gameplay Engine sends session results to the Progress Service, which updates local storage and returns confirmation.",
       "StorageSchema": {
         "StorageVersion": "1",
         "StorageKeys": [
           "linguaplay.settings",
           "linguaplay.progress.es",
-          "linguaplay.progress.zh-CN",
           "linguaplay.stats.global"
         ],
         "SettingsShape": {
-          "preferredLanguage": "es or zh-CN",
+          "preferredLanguage": "es",
           "lastDifficulty": "beginner or intermediate or advanced",
           "audioEnabled": true
         },
@@ -492,15 +481,14 @@
     "Constraints": [
       "Each card must have a unique id.",
       "Each card must include a valid targetWord, imagePath, and altText.",
-      "Chinese cards should include transliteration when appropriate.",
-      "Spanish and Chinese decks should follow the same schema.",
+      "Spanish decks should follow the established schema.",
       "Difficulty values must be one of beginner, intermediate, or advanced.",
       "Topic values should come from a controlled list such as home, animals, food, school, or actions."
     ],
     "InterfaceShapes": {
       "Deck": {
         "id": "string",
-        "languageCode": "es or zh-CN",
+        "languageCode": "es",
         "languageName": "string",
         "title": "string",
         "difficultyLevels": ["string"],
@@ -543,7 +531,7 @@
       }
     },
     "SampleDeckData": {
-      "deckId": "starter-language-decks",
+      "deckId": "starter-spanish-deck",
       "cards": [
         {
           "id": "es-001",
@@ -551,17 +539,6 @@
           "targetWord": "casa",
           "translation": "house",
           "transliteration": "",
-          "imagePath": "/images/cards/house.png",
-          "altText": "A picture of a house",
-          "difficulty": "beginner",
-          "topic": "home"
-        },
-        {
-          "id": "zh-001",
-          "languageCode": "zh-CN",
-          "targetWord": "家",
-          "translation": "home",
-          "transliteration": "jia",
           "imagePath": "/images/cards/house.png",
           "altText": "A picture of a house",
           "difficulty": "beginner",
@@ -605,10 +582,8 @@
       },
       {
         "Screen": "Deck Select Screen",
-        "Purpose": "Allow the player to choose Spanish or Chinese cards and a difficulty level.",
+        "Purpose": "Allow the player to choose a difficulty level for the Spanish deck.",
         "Elements": [
-          "Spanish deck option",
-          "Chinese deck option",
           "Difficulty choices",
           "Confirm button",
           "Back button"
@@ -676,7 +651,6 @@
       "Use large answer targets for mobile interaction.",
       "Keep HUD placement consistent during gameplay.",
       "Use concise language so first-time users understand the flow quickly.",
-      "For Chinese cards, do not depend on small text rendering alone; maintain strong contrast and spacing for characters.",
       "For Spanish cards, preserve accented characters consistently in prompts and results summaries."
     ],
     "LocalizationForAmericanLearners": {
@@ -685,14 +659,6 @@
         "Example card: targetWord = 'búsqueda', translation = 'search', with correct accent rendering verified in browser.",
         "Font family must support Latin Extended-A to ensure accent marks display correctly.",
         "For English learners with zero Spanish knowledge, pronunciation guidance is optional but recommended."
-      ],
-      "ChineseCardStandards": [
-        "All Chinese cards use Simplified Chinese characters (not Traditional).",
-        "Beginner and Intermediate difficulty levels include pinyin transliteration below the character.",
-        "Advanced difficulty may omit pinyin to increase challenge.",
-        "Example card: targetWord = '家' with transliteration = 'jiā', translation = 'home'.",
-        "Font must support CJK Unified Ideographs (Unicode block 4E00-9FFF).",
-        "Pinyin is displayed in tone marks (ā, á, ǎ, à) to aid English speakers learning correct pronunciation."
       ],
       "UILanguageAndInstructions": [
         "All menu text, buttons, and instructions are in clear, simple English suitable for non-native English speakers.",
@@ -787,7 +753,7 @@
       "Upload built assets and public resources to the hosting target",
       "Verify deck loading, gameplay flow, and local persistence in the deployed environment"
     ],
-    "DeploymentDiagramMermaid": "graph LR\n    A[Developer Workstation] -->|npm run build| B[Build Pipeline]\n    B -->|Vite Bundler| C[dist/ folder]\n    C -->|HTML, CSS, JS| D[Static Assets]\n    C -->|public/decks| E[Spanish & Chinese JSON]\n    C -->|public/images| F[Card Images]\n    D & E & F -->|Upload via HTTPS| G[Static Web Host]\n    G -->|CDN/Cache| H[Browser Client]\n    H -->|Fetch App| I[React SPA]\n    H -->|Load Decks| E\n    H -->|Display Images| F\n    H -->|Read/Write| J[Local Storage]",
+    "DeploymentDiagramMermaid": "graph LR\n    A[Developer Workstation] -->|npm run build| B[Build Pipeline]\n    B -->|Vite Bundler| C[dist/ folder]\n    C -->|HTML, CSS, JS| D[Static Assets]\n    C -->|public/decks| E[Spanish JSON]\n    C -->|public/images| F[Card Images]\n    D & E & F -->|Upload via HTTPS| G[Static Web Host]\n    G -->|CDN/Cache| H[Browser Client]\n    H -->|Fetch App| I[React SPA]\n    H -->|Load Decks| E\n    H -->|Display Images| F\n    H -->|Read/Write| J[Local Storage]",
     
     "FutureExpansion": "A backend API can be added later for user accounts, cloud progress sync, or custom deck management without replacing the client-side gameplay design."
   },
@@ -798,7 +764,7 @@
         "Interface": "Deck Data Interface",
         "Type": "Internal static data",
         "Format": "JSON",
-        "Purpose": "Supply Spanish and Chinese card data to the game",
+        "Purpose": "Supply Spanish card data to the game",
         "Contract": {
           "Input": "deckId request from the gameplay engine",
           "Output": "validated deck object with playable card array"
@@ -844,7 +810,6 @@
       ],
       "AcceptanceTesting": [
         "Spanish deck selection works",
-        "Chinese deck selection works",
         "Gameplay and results align with functional requirements"
       ]
     },
@@ -855,7 +820,7 @@
       "Manual accessibility review"
     ],
     "AcceptanceCriteriaChecklist": [
-      "Player can start a session and choose either Spanish or Chinese deck.",
+      "Player can start a session and choose the difficulty level for Spanish vocabulary.",
       "Round timer behaves according to selected difficulty.",
       "Correct, incorrect, and timeout outcomes produce the expected score and review behavior.",
       "Results screen shows final score, best streak, mastered words, and review words.",
@@ -875,12 +840,6 @@
           "Impact": "Lost progress frustrates users and may prevent app use on return visits.",
           "TestCoverage": "Integration tests for save/load cycle; tests for quota exceeded, corrupted data, and browser privacy mode.",
           "TestCount": "Minimum 10 test cases."
-        },
-        {
-          "RiskArea": "Chinese character rendering and pinyin display",
-          "Impact": "Garbled characters make learning impossible.",
-          "TestCoverage": "Visual regression tests on mobile and desktop; manual verification on real devices.",
-          "TestCount": "Manual spot checks on 3+ device types."
         },
         {
           "RiskArea": "Deck loading and validation",
@@ -916,7 +875,7 @@
       ],
       "GitWorkflow": [
         "Main branch is production-ready and protected.",
-        "Feature branches: one per story or component (e.g., feature/gameplay-engine, feature/chinese-deck).",
+        "Feature branches: one per story or component (e.g., feature/gameplay-engine, feature/spanish-deck).",
         "Pull request requirement: at least one team member code review before merge.",
         "Commit messages follow convention: [COMPONENT] Short description. Example: [UI] Add pause button to gameplay screen.",
         "Merge strategy: squash commits for cleaner history."
@@ -925,7 +884,7 @@
         "Changes are isolated to one feature or component.",
         "Tests are included for new logic (unit or integration).",
         "No console.log() left in production code; use proper logging or debug flags.",
-        "Spanish and Chinese characters are preserved correctly in the code.",
+        "Spanish characters are preserved correctly in the code.",
         "No hardcoded asset paths; use constants from storageKeys or config files."
       ],
       "MeetingCadence": [
@@ -960,7 +919,7 @@
         "Browser local storage is available and not quota-full on target devices.",
         "Users have a modern browser (ES6+ JavaScript support).",
         "Internet connection is available only for initial app download, not during gameplay (offline-capable).",
-        "American English speakers are the target learners and are unfamiliar with Spanish/Chinese."
+        "American English speakers are the target learners and are unfamiliar with Spanish."
       ],
       "ConstraintsAndLimitations": [
         "MVP does not support user accounts or cross-device sync.",
@@ -971,27 +930,21 @@
       ],
       "SuccessCriteria": [
         "Team successfully builds and deploys the MVP in the allocated course time.",
-        "Spanish and Chinese card decks load without errors.",
+        "Spanish vocabulary card decks load without errors.",
         "Gameplay loop is playable from start to results.",
         "Local progress persists correctly.",
         "No critical bugs block basic user flows.",
         "Instructor is able to review the code and understand the design decisions."
       ]
     },
-    "PostMVPAndGodotLearning": {
-      "LearningOpportunities": [
-        "Explore Godot 4.x as a follow-up project for learning game engine fundamentals.",
-        "Port selected game logic from React to GDScript to compare paradigms.",
-        "Build a desktop or mobile version of LinguaPlay in Godot for performance comparison.",
-        "Study Godot's built-in UI system, signal system, and node tree architecture."
-      ],
-      "PostMVPEnhancements": [
+    "PostMVPEnhancements": {
+      "FutureFeatures": [
         "Instructor dashboard for managing classroom decks and viewing student progress.",
         "Cloud backend (Node.js + Express + MongoDB or Firebase) for persisting progress across devices.",
         "User accounts and authentication (OAuth2 or simple email-based).",
         "Advanced spaced-repetition algorithm for optimized review scheduling.",
         "Mobile app wrapper using React Native or Expo for iOS and Android.",
-        "Godot desktop app for faster performance and offline-capable deployment."
+        "Additional Spanish vocabulary decks covering more topics and difficulty levels."
       ]
     },
     "BuildAndRunCommands": {
@@ -1026,7 +979,7 @@
       },
       {
         "Term": "Transliteration",
-        "Definition": "A pronunciation guide written using another writing system, such as pinyin for Chinese."
+        "Definition": "A pronunciation guide written using another writing system, such as accent marks for Spanish."
       }
     ]
   },
