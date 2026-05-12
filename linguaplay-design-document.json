@@ -4,8 +4,8 @@
     "DocumentTitle": "LinguaPlay Design Document",
     "TeamName": "MART",
     "TeamMembers": ["Megan", "Andrew", "Ryan", "Tristan"],
-    "Date": "2026-05-01",
-    "Version": "1.0",
+    "Date": "2026-05-12",
+    "Version": "2.0",
     "Status": "Draft",
     "TemplateAlignment": "Structured to match the headings and intent of Design Doc Template.dotx",
     "Purpose": "Define the proposed technical design for the LinguaPlay MVP, including architecture, components, data, interfaces, and testing approach for Spanish vocabulary card gameplay.",
@@ -992,5 +992,407 @@
       "Project README.md",
       "Course assignment requirements"
     ]
+  },
+  "DetailedDesignAddendum": {
+    "Heading": "Detailed Design Addendum",
+    "AddendumVersion": "1.0",
+    "AddendumDate": "2026-05-12",
+    "Purpose": "This addendum extends the LinguaPlay design document with implementation-level detail needed to begin and validate development. It covers component interfaces, algorithms, sequence diagrams, sample data, test cases, visual tokens, and accessibility targets.",
+
+    "A1ComponentPropsAndState": {
+      "Heading": "A1. Component Props and State Specification",
+      "Overview": "Each React component is defined by its props (inputs from parent) and local state (internal data). Custom hooks encapsulate shared logic so screen components stay focused on presentation.",
+      "CustomHooks": [
+        {
+          "Hook": "useSession",
+          "Purpose": "Wraps sessionEngine to expose session state and action dispatchers to screen components.",
+          "Returns": [
+            "sessionState: SessionState",
+            "initSession(deckId, difficulty): void",
+            "submitAnswer(selectedCardId, remainingMs): RoundResult",
+            "handleTimeout(): RoundResult",
+            "pauseSession(): void",
+            "resumeSession(): void",
+            "completeSession(): SessionSummary"
+          ]
+        },
+        {
+          "Hook": "useDeck",
+          "Purpose": "Loads and validates a deck from the repository.",
+          "Returns": [
+            "deck: Deck | null",
+            "cards: Card[]",
+            "loading: boolean",
+            "error: string | null"
+          ]
+        },
+        {
+          "Hook": "useProgress",
+          "Purpose": "Reads and writes progress records for a given deckId.",
+          "Returns": [
+            "progress: ProgressRecord | null",
+            "saveProgress(summary: SessionSummary): void",
+            "resetProgress(deckId: string): void"
+          ]
+        }
+      ],
+      "Components": [
+        {
+          "Component": "App.jsx",
+          "Props": "none (root component)",
+          "State": [
+            "currentScreen: 'start' | 'deckSelect' | 'gameplay' | 'results'",
+            "selectedDeckId: string | null",
+            "selectedDifficulty: 'beginner' | 'intermediate' | 'advanced' | null",
+            "sessionSummary: SessionSummary | null"
+          ],
+          "Responsibilities": "Controls top-level routing and passes navigation callbacks down to screens."
+        },
+        {
+          "Component": "StartScreen.jsx",
+          "Props": [
+            "onStart(): void"
+          ],
+          "State": "none",
+          "Responsibilities": "Renders title, description, and Start Game button. Calls onStart when clicked."
+        },
+        {
+          "Component": "DeckSelectScreen.jsx",
+          "Props": [
+            "onConfirm(deckId: string, difficulty: string): void",
+            "onBack(): void"
+          ],
+          "State": [
+            "selectedDifficulty: string"
+          ],
+          "Responsibilities": "Renders difficulty choices. Confirms selection and passes deckId and difficulty to parent."
+        },
+        {
+          "Component": "GameplayScreen.jsx",
+          "Props": [
+            "deckId: string",
+            "difficulty: string",
+            "onSessionComplete(summary: SessionSummary): void",
+            "onExit(): void"
+          ],
+          "State": [
+            "sessionState: SessionState (via useSession)",
+            "currentCard: Card | null",
+            "distractorCard: Card | null",
+            "feedbackState: 'none' | 'correct' | 'incorrect' | 'timeout'",
+            "remainingMs: number"
+          ],
+          "Responsibilities": "Renders HUD, target word, two image choices, feedback overlay. Drives round lifecycle."
+        },
+        {
+          "Component": "HUD.jsx",
+          "Props": [
+            "score: number",
+            "streak: number",
+            "currentRound: number",
+            "totalRounds: number",
+            "remainingMs: number",
+            "timerTotalMs: number",
+            "onPause(): void"
+          ],
+          "State": "none",
+          "Responsibilities": "Displays live score, streak, round progress, countdown timer bar, and pause button."
+        },
+        {
+          "Component": "AnswerCard.jsx",
+          "Props": [
+            "card: Card",
+            "isDisabled: boolean",
+            "feedbackState: 'none' | 'selected-correct' | 'selected-incorrect' | 'reveal-correct'",
+            "onSelect(cardId: string): void"
+          ],
+          "State": "none",
+          "Responsibilities": "Renders one image choice. Applies visual feedback class based on feedbackState."
+        },
+        {
+          "Component": "PauseModal.jsx",
+          "Props": [
+            "onResume(): void",
+            "onRestart(): void",
+            "onExitToDeckSelect(): void",
+            "onExitToStart(): void"
+          ],
+          "State": "none",
+          "Responsibilities": "Rendered as modal overlay. Blocks input to gameplay while visible."
+        },
+        {
+          "Component": "ResultsScreen.jsx",
+          "Props": [
+            "summary: SessionSummary",
+            "progress: ProgressRecord",
+            "onReplay(): void",
+            "onDeckSelect(): void",
+            "onHome(): void"
+          ],
+          "State": "none",
+          "Responsibilities": "Displays final score, accuracy, best streak, mastered/review word lists, and navigation actions."
+        }
+      ]
+    },
+
+    "A2ScoringAlgorithm": {
+      "Heading": "A2. Exact Scoring Algorithm",
+      "Overview": "All scoring is deterministic and based on answer outcome, remaining time, and current streak at the moment of submission.",
+      "Formulas": {
+        "BasePoints": 100,
+        "SpeedBonusFormula": "speedBonus = floor(remainingMs / totalRoundMs * 50)",
+        "SpeedBonusMin": 0,
+        "SpeedBonusMax": 50,
+        "StreakBonusThreshold": 3,
+        "StreakBonusPoints": 25,
+        "StreakBonusCondition": "Applied when currentStreak % 3 === 0 after incrementing for a correct answer",
+        "WrongAnswerPenalty": 0,
+        "TimeoutPenalty": 0
+      },
+      "PointsAwardedByOutcome": {
+        "Correct": "basePoints + speedBonus + (streakBonus if threshold met)",
+        "Incorrect": 0,
+        "Timeout": 0
+      },
+      "Examples": [
+        {
+          "Scenario": "Correct answer, 5000ms remaining out of 8000ms total, streak = 3 (threshold met)",
+          "Calculation": "100 + floor(5000/8000 * 50) + 25 = 100 + 31 + 25 = 156 points"
+        },
+        {
+          "Scenario": "Correct answer, 7500ms remaining out of 8000ms total, streak = 1 (no bonus)",
+          "Calculation": "100 + floor(7500/8000 * 50) + 0 = 100 + 46 = 146 points"
+        },
+        {
+          "Scenario": "Incorrect answer",
+          "Calculation": "0 points, streak resets to 0"
+        },
+        {
+          "Scenario": "Timeout",
+          "Calculation": "0 points, streak resets to 0"
+        }
+      ],
+      "StreakTracking": [
+        "currentStreak increments by 1 on each correct answer.",
+        "currentStreak resets to 0 on incorrect or timeout.",
+        "bestStreak is updated whenever currentStreak exceeds the previous bestStreak."
+      ]
+    },
+
+    "A3RoundSelectionAndDistractorAlgorithm": {
+      "Heading": "A3. Round Selection and Distractor Algorithm",
+      "Overview": "Describes how cards are chosen for each session and how the single distractor (wrong answer image) is selected per round.",
+      "SessionCardSelection": {
+        "Steps": [
+          "1. Load all cards from the selected deck filtered by difficulty.",
+          "2. If the player has reviewWords from a prior session, shuffle those to the front of the candidate list.",
+          "3. Fill remaining round slots from the remaining cards in random order using a Fisher-Yates shuffle.",
+          "4. If the deck has fewer cards than the required round count, allow cards to repeat, prioritizing review words for repeats.",
+          "5. Slice the shuffled list to exactly roundCount cards."
+        ],
+        "ShuffleAlgorithm": "Fisher-Yates (Knuth) shuffle on the candidate array.",
+        "ReviewWordPriority": "Review words occupy the first min(reviewWords.length, roundCount) slots before shuffling the remainder."
+      },
+      "DistractorSelection": {
+        "Steps": [
+          "1. From all deck cards, exclude the current round's correct card.",
+          "2. Prefer distractors in the same topic as the correct card.",
+          "3. If no same-topic distractors exist, fall back to any card in the same difficulty.",
+          "4. If still none, fall back to any card in the deck.",
+          "5. Select one distractor at random from the filtered pool using Math.random().",
+          "6. Never reuse the same distractor card in consecutive rounds within the same session."
+        ],
+        "AnswerPositionRandomization": "The correct card and distractor are assigned to left/right positions randomly each round (50/50 coin flip using Math.random() < 0.5)."
+      }
+    },
+
+    "A4SequenceDiagrams": {
+      "Heading": "A4. Detailed Sequence Diagrams",
+      "SessionInitSequence": {
+        "Description": "Sequence from player confirming deck selection through the first round rendering.",
+        "MermaidSequenceDiagram": "sequenceDiagram\n    participant Player\n    participant DeckSelectScreen\n    participant App\n    participant GameplayScreen\n    participant useSession\n    participant SessionEngine\n    participant DeckRepository\n\n    Player->>DeckSelectScreen: Selects difficulty, clicks Confirm\n    DeckSelectScreen->>App: onConfirm(deckId, difficulty)\n    App->>App: Set currentScreen = 'gameplay'\n    App->>GameplayScreen: Render with deckId, difficulty\n    GameplayScreen->>useSession: initSession(deckId, difficulty)\n    useSession->>SessionEngine: initializeSession(deckId, difficulty)\n    SessionEngine->>DeckRepository: loadDeck(deckId)\n    DeckRepository-->>SessionEngine: Deck + Cards[]\n    SessionEngine->>SessionEngine: selectRounds(cards, difficulty)\n    SessionEngine->>SessionEngine: buildSessionState()\n    SessionEngine-->>useSession: SessionState\n    useSession-->>GameplayScreen: sessionState, currentCard, distractorCard\n    GameplayScreen->>GameplayScreen: Start countdown timer\n    GameplayScreen-->>Player: Render round 1"
+      },
+      "RoundPlaySequence": {
+        "Description": "Sequence from player tapping an answer through score update and next round load.",
+        "MermaidSequenceDiagram": "sequenceDiagram\n    participant Player\n    participant GameplayScreen\n    participant AnswerCard\n    participant useSession\n    participant SessionEngine\n    participant useProgress\n    participant ProgressService\n\n    Player->>AnswerCard: Tap image choice\n    AnswerCard->>GameplayScreen: onSelect(selectedCardId)\n    GameplayScreen->>GameplayScreen: Stop timer, disable input\n    GameplayScreen->>useSession: submitAnswer(selectedCardId, remainingMs)\n    useSession->>SessionEngine: submitAnswer(selectedCardId, remainingMs)\n    SessionEngine->>SessionEngine: validateAnswer()\n    SessionEngine->>SessionEngine: calculatePoints(outcome, remainingMs, streak)\n    SessionEngine->>SessionEngine: updateStreak(outcome)\n    SessionEngine->>SessionEngine: updateProgress(outcome, cardId)\n    SessionEngine-->>useSession: RoundResult + updated SessionState\n    useSession-->>GameplayScreen: roundResult, sessionState\n    GameplayScreen->>GameplayScreen: Show feedback overlay (800-1000ms)\n    alt More rounds remain\n        GameplayScreen->>useSession: Advance to next round\n        useSession->>SessionEngine: nextRound()\n        SessionEngine-->>useSession: updated SessionState, newCard, newDistractor\n        useSession-->>GameplayScreen: sessionState, currentCard, distractorCard\n        GameplayScreen->>GameplayScreen: Start next countdown timer\n        GameplayScreen-->>Player: Render next round\n    else Session complete\n        GameplayScreen->>useSession: completeSession()\n        useSession->>SessionEngine: completeSession()\n        SessionEngine-->>useSession: SessionSummary\n        GameplayScreen->>useProgress: saveProgress(summary)\n        useProgress->>ProgressService: saveProgress(summary)\n        ProgressService->>ProgressService: Update masteredWords, reviewWords, highScore\n        ProgressService-->>useProgress: saved\n        GameplayScreen->>App: onSessionComplete(summary)\n        App->>App: Set currentScreen = 'results'\n    end"
+      },
+      "TimeoutSequence": {
+        "Description": "Sequence when the countdown timer expires before the player selects an answer.",
+        "MermaidSequenceDiagram": "sequenceDiagram\n    participant Timer\n    participant GameplayScreen\n    participant useSession\n    participant SessionEngine\n\n    Timer->>GameplayScreen: onTimerExpired()\n    GameplayScreen->>GameplayScreen: Disable input\n    GameplayScreen->>useSession: handleTimeout()\n    useSession->>SessionEngine: handleTimeout(currentRoundId)\n    SessionEngine->>SessionEngine: Mark card as reviewWord\n    SessionEngine->>SessionEngine: Reset streak to 0\n    SessionEngine-->>useSession: timeout RoundResult + updated SessionState\n    useSession-->>GameplayScreen: roundResult (outcome=timeout)\n    GameplayScreen->>GameplayScreen: Show timeout feedback (1000ms)\n    GameplayScreen->>useSession: Advance to next round or complete"
+      }
+    },
+
+    "A5SampleSpanishDeck": {
+      "Heading": "A5. Full Sample Spanish Deck",
+      "Overview": "A complete playable sample deck covering all three difficulty levels and four topics. Minimum 20 cards to support all difficulty profiles without card repetition.",
+      "DeckMetadata": {
+        "id": "starter-spanish-deck",
+        "languageCode": "es",
+        "languageName": "Spanish",
+        "title": "Spanish Starter Deck",
+        "difficultyLevels": ["beginner", "intermediate", "advanced"],
+        "topics": ["home", "animals", "food", "actions"],
+        "version": "1.0"
+      },
+      "Cards": [
+        { "id": "es-001", "languageCode": "es", "targetWord": "casa", "translation": "house", "transliteration": "KAH-sah", "imagePath": "/images/cards/house.png", "altText": "A picture of a house", "difficulty": "beginner", "topic": "home" },
+        { "id": "es-002", "languageCode": "es", "targetWord": "perro", "translation": "dog", "transliteration": "PEH-rroh", "imagePath": "/images/cards/dog.png", "altText": "A picture of a dog", "difficulty": "beginner", "topic": "animals" },
+        { "id": "es-003", "languageCode": "es", "targetWord": "gato", "translation": "cat", "transliteration": "GAH-toh", "imagePath": "/images/cards/cat.png", "altText": "A picture of a cat", "difficulty": "beginner", "topic": "animals" },
+        { "id": "es-004", "languageCode": "es", "targetWord": "pan", "translation": "bread", "transliteration": "pahn", "imagePath": "/images/cards/bread.png", "altText": "A picture of a loaf of bread", "difficulty": "beginner", "topic": "food" },
+        { "id": "es-005", "languageCode": "es", "targetWord": "agua", "translation": "water", "transliteration": "AH-gwah", "imagePath": "/images/cards/water.png", "altText": "A picture of a glass of water", "difficulty": "beginner", "topic": "food" },
+        { "id": "es-006", "languageCode": "es", "targetWord": "silla", "translation": "chair", "transliteration": "SEE-yah", "imagePath": "/images/cards/chair.png", "altText": "A picture of a chair", "difficulty": "beginner", "topic": "home" },
+        { "id": "es-007", "languageCode": "es", "targetWord": "mesa", "translation": "table", "transliteration": "MEH-sah", "imagePath": "/images/cards/table.png", "altText": "A picture of a table", "difficulty": "beginner", "topic": "home" },
+        { "id": "es-008", "languageCode": "es", "targetWord": "libro", "translation": "book", "transliteration": "LEE-broh", "imagePath": "/images/cards/book.png", "altText": "A picture of a book", "difficulty": "beginner", "topic": "home" },
+        { "id": "es-009", "languageCode": "es", "targetWord": "comer", "translation": "to eat", "transliteration": "koh-MEHR", "imagePath": "/images/cards/eating.png", "altText": "A picture of someone eating", "difficulty": "intermediate", "topic": "actions" },
+        { "id": "es-010", "languageCode": "es", "targetWord": "correr", "translation": "to run", "transliteration": "koh-REHR", "imagePath": "/images/cards/running.png", "altText": "A picture of someone running", "difficulty": "intermediate", "topic": "actions" },
+        { "id": "es-011", "languageCode": "es", "targetWord": "beber", "translation": "to drink", "transliteration": "beh-BEHR", "imagePath": "/images/cards/drinking.png", "altText": "A picture of someone drinking", "difficulty": "intermediate", "topic": "actions" },
+        { "id": "es-012", "languageCode": "es", "targetWord": "pájaro", "translation": "bird", "transliteration": "PAH-hah-roh", "imagePath": "/images/cards/bird.png", "altText": "A picture of a bird", "difficulty": "intermediate", "topic": "animals" },
+        { "id": "es-013", "languageCode": "es", "targetWord": "pescado", "translation": "fish (food)", "transliteration": "peh-SKAH-doh", "imagePath": "/images/cards/fish-food.png", "altText": "A picture of cooked fish on a plate", "difficulty": "intermediate", "topic": "food" },
+        { "id": "es-014", "languageCode": "es", "targetWord": "ventana", "translation": "window", "transliteration": "ben-TAH-nah", "imagePath": "/images/cards/window.png", "altText": "A picture of a window", "difficulty": "intermediate", "topic": "home" },
+        { "id": "es-015", "languageCode": "es", "targetWord": "dormitorio", "translation": "bedroom", "transliteration": "dor-mee-TOH-ryoh", "imagePath": "/images/cards/bedroom.png", "altText": "A picture of a bedroom", "difficulty": "intermediate", "topic": "home" },
+        { "id": "es-016", "languageCode": "es", "targetWord": "mariposa", "translation": "butterfly", "transliteration": "mah-ree-POH-sah", "imagePath": "/images/cards/butterfly.png", "altText": "A picture of a butterfly", "difficulty": "advanced", "topic": "animals" },
+        { "id": "es-017", "languageCode": "es", "targetWord": "búsqueda", "translation": "search", "transliteration": "BOOS-keh-dah", "imagePath": "/images/cards/search.png", "altText": "A picture of a magnifying glass", "difficulty": "advanced", "topic": "actions" },
+        { "id": "es-018", "languageCode": "es", "targetWord": "estrella", "translation": "star", "transliteration": "eh-STREH-yah", "imagePath": "/images/cards/star.png", "altText": "A picture of a star", "difficulty": "advanced", "topic": "home" },
+        { "id": "es-019", "languageCode": "es", "targetWord": "murciélago", "translation": "bat (animal)", "transliteration": "moor-SYEH-lah-goh", "imagePath": "/images/cards/bat.png", "altText": "A picture of a bat", "difficulty": "advanced", "topic": "animals" },
+        { "id": "es-020", "languageCode": "es", "targetWord": "fresa", "translation": "strawberry", "transliteration": "FREH-sah", "imagePath": "/images/cards/strawberry.png", "altText": "A picture of a strawberry", "difficulty": "advanced", "topic": "food" }
+      ]
+    },
+
+    "A6TestCaseTable": {
+      "Heading": "A6. Detailed Test Case Table",
+      "Overview": "Each test case maps to a functional requirement from the specification. Priority levels are High, Medium, or Low.",
+      "TestCases": [
+        { "TestID": "TC-01", "FR": "FR-01", "Description": "Start screen loads and Start button is visible", "Input": "App loads in browser", "ExpectedOutput": "Start Screen renders with title and Start Game button", "Priority": "High" },
+        { "TestID": "TC-02", "FR": "FR-02", "Description": "Clicking Start navigates to Deck Select screen", "Input": "Click Start Game button", "ExpectedOutput": "DeckSelectScreen renders with difficulty options", "Priority": "High" },
+        { "TestID": "TC-03", "FR": "FR-03", "Description": "Selecting Beginner and confirming loads gameplay", "Input": "Select Beginner, click Confirm", "ExpectedOutput": "GameplayScreen renders with round 1 card and 2-choice layout", "Priority": "High" },
+        { "TestID": "TC-04", "FR": "FR-04", "Description": "Correct answer awards base + speed bonus points", "Input": "Submit correct answer with 5000ms of 8000ms remaining", "ExpectedOutput": "Score increases by 131 (100 + 31 speed bonus), streak increments by 1", "Priority": "High" },
+        { "TestID": "TC-05", "FR": "FR-04", "Description": "Streak bonus fires at every third consecutive correct answer", "Input": "Submit 3 consecutive correct answers", "ExpectedOutput": "Third answer awards extra 25 streak bonus points", "Priority": "High" },
+        { "TestID": "TC-06", "FR": "FR-05", "Description": "Incorrect answer awards zero points and resets streak", "Input": "Select the wrong image card", "ExpectedOutput": "Score unchanged, streak resets to 0, correct image briefly revealed", "Priority": "High" },
+        { "TestID": "TC-07", "FR": "FR-06", "Description": "Timer expiry triggers timeout outcome", "Input": "Allow countdown to reach 0 without selecting", "ExpectedOutput": "Round marked timeout, card added to reviewWords, streak resets, 0 points", "Priority": "High" },
+        { "TestID": "TC-08", "FR": "FR-07", "Description": "Pause button freezes timer and disables input", "Input": "Click Pause during active round", "ExpectedOutput": "Timer stops, AnswerCard clicks ignored, PauseModal renders", "Priority": "High" },
+        { "TestID": "TC-09", "FR": "FR-07", "Description": "Resume restores timer from paused value", "Input": "Click Resume in PauseModal", "ExpectedOutput": "Timer resumes from same remaining value, input re-enabled", "Priority": "High" },
+        { "TestID": "TC-10", "FR": "FR-08", "Description": "Session ends after configured round count", "Input": "Complete all rounds in a Beginner session (10 rounds)", "ExpectedOutput": "Results screen renders with final score summary", "Priority": "High" },
+        { "TestID": "TC-11", "FR": "FR-09", "Description": "Results screen shows correct accuracy percentage", "Input": "Session with 8 correct out of 10 rounds", "ExpectedOutput": "Accuracy displayed as 80%", "Priority": "Medium" },
+        { "TestID": "TC-12", "FR": "FR-10", "Description": "Progress is saved to localStorage after session", "Input": "Complete a session", "ExpectedOutput": "localStorage key linguaplay.progress.es contains updated masteredWords, reviewWords, highScore", "Priority": "High" },
+        { "TestID": "TC-13", "FR": "FR-10", "Description": "Previous progress loads correctly on app restart", "Input": "Reload app after completing a session", "ExpectedOutput": "Results screen (if returned to) or DeckSelect shows prior high score", "Priority": "Medium" },
+        { "TestID": "TC-14", "FR": "FR-11", "Description": "Deck with missing required field is rejected", "Input": "Load deck JSON missing the imagePath field on a card", "ExpectedOutput": "DECK_LOAD_FAILED error shown, player returned to deck selection", "Priority": "Medium" },
+        { "TestID": "TC-15", "FR": "FR-12", "Description": "Missing image shows placeholder without crash", "Input": "Card imagePath points to a non-existent file", "ExpectedOutput": "Placeholder image shown, card still selectable, game continues", "Priority": "Medium" },
+        { "TestID": "TC-16", "FR": "FR-13", "Description": "Keyboard Tab navigates between answer choices", "Input": "Tab key from target word area", "ExpectedOutput": "Focus moves to first AnswerCard, then second AnswerCard", "Priority": "Medium" },
+        { "TestID": "TC-17", "FR": "FR-13", "Description": "Enter key selects focused answer card", "Input": "Tab to AnswerCard, press Enter", "ExpectedOutput": "Same result as clicking that card", "Priority": "Medium" },
+        { "TestID": "TC-18", "FR": "NFR-01", "Description": "App loads within 3 seconds on simulated 3G", "Input": "Open app with browser throttled to Fast 3G", "ExpectedOutput": "App is interactive within 3000ms", "Priority": "Medium" },
+        { "TestID": "TC-19", "FR": "NFR-02", "Description": "Spanish accent marks render correctly", "Input": "Load card with targetWord murciélago", "ExpectedOutput": "ó and é characters display without mojibake on all tested browsers", "Priority": "High" },
+        { "TestID": "TC-20", "FR": "NFR-03", "Description": "Replay button starts a new session with same settings", "Input": "Click Replay on Results screen", "ExpectedOutput": "New session starts with same deckId and difficulty, round 1 loads", "Priority": "Medium" }
+      ]
+    },
+
+    "A7VisualDesignTokens": {
+      "Heading": "A7. CSS Design Tokens and Visual Specification",
+      "Overview": "Defines the base design tokens for color, typography, spacing, and breakpoints. These should be declared as CSS custom properties in a tokens.css or root variable block.",
+      "ColorPalette": {
+        "Brand": "#4A90D9",
+        "BrandDark": "#2C6FAD",
+        "SuccessGreen": "#2ECC71",
+        "ErrorRed": "#E74C3C",
+        "TimeoutAmber": "#F39C12",
+        "NeutralBackground": "#F5F6FA",
+        "SurfaceWhite": "#FFFFFF",
+        "TextPrimary": "#1A1A2E",
+        "TextSecondary": "#555770",
+        "BorderLight": "#DDDEE6",
+        "OverlayDark": "rgba(0, 0, 0, 0.55)"
+      },
+      "ContrastRequirements": [
+        "TextPrimary on NeutralBackground must meet WCAG AA contrast ratio of at least 4.5:1.",
+        "Feedback colors (SuccessGreen, ErrorRed) must not be the only indicator; pair with icon or text label."
+      ],
+      "Typography": {
+        "FontFamily": "system-ui, -apple-system, 'Segoe UI', sans-serif",
+        "FontFamilyLanguageSupport": "Must include Latin Extended-A to render Spanish accent marks correctly.",
+        "TargetWordSize": "2rem, font-weight: 700",
+        "AnswerLabelSize": "1.25rem, font-weight: 600",
+        "HUDLabelSize": "1rem, font-weight: 500",
+        "ButtonSize": "1rem, font-weight: 600",
+        "BodySize": "1rem, font-weight: 400"
+      },
+      "Spacing": {
+        "BaseUnit": "8px",
+        "SmallGap": "8px",
+        "MediumGap": "16px",
+        "LargeGap": "24px",
+        "PagePadding": "16px (mobile), 32px (desktop)"
+      },
+      "Breakpoints": {
+        "Mobile": "max-width: 599px",
+        "Tablet": "600px to 1023px",
+        "Desktop": "min-width: 1024px"
+      },
+      "LayoutNotes": [
+        "Answer choices are displayed side-by-side on tablet and desktop, stacked vertically on mobile.",
+        "HUD is pinned to the top of the viewport during gameplay.",
+        "Answer images are square (1:1 aspect ratio enforced via CSS).",
+        "Minimum tap target size is 48x48px per WCAG touch guidance."
+      ]
+    },
+
+    "A8AccessibilitySpecification": {
+      "Heading": "A8. Accessibility Specification",
+      "ComplianceTarget": "WCAG 2.1 Level AA",
+      "KeyboardNavigationMap": [
+        { "Context": "Start Screen", "Key": "Tab", "Action": "Focus Start Game button" },
+        { "Context": "Start Screen", "Key": "Enter or Space", "Action": "Activate Start Game" },
+        { "Context": "Deck Select Screen", "Key": "Tab", "Action": "Move focus through difficulty radio buttons then Confirm and Back buttons" },
+        { "Context": "Deck Select Screen", "Key": "Arrow keys", "Action": "Select between difficulty options" },
+        { "Context": "Deck Select Screen", "Key": "Enter", "Action": "Confirm selection" },
+        { "Context": "Gameplay Screen", "Key": "Tab", "Action": "Move focus from left AnswerCard to right AnswerCard" },
+        { "Context": "Gameplay Screen", "Key": "Enter or Space", "Action": "Select the focused AnswerCard" },
+        { "Context": "Gameplay Screen", "Key": "Escape", "Action": "Pause the session and open PauseModal" },
+        { "Context": "Pause Modal", "Key": "Tab", "Action": "Cycle through Resume, Restart, Deck Select, Home buttons" },
+        { "Context": "Pause Modal", "Key": "Enter", "Action": "Activate focused button" },
+        { "Context": "Results Screen", "Key": "Tab", "Action": "Cycle through Replay, Deck Select, Home buttons" },
+        { "Context": "Results Screen", "Key": "Enter", "Action": "Activate focused button" }
+      ],
+      "ARIARequirements": [
+        "GameplayScreen must have a live region (aria-live='polite') that announces the outcome of each round ('Correct!', 'Incorrect. The answer was [word].', 'Time is up.').",
+        "Countdown timer element must have aria-label='Time remaining' and update its visible text each second.",
+        "AnswerCard images must have descriptive alt text matching the card's altText field.",
+        "PauseModal must use role='dialog' with aria-modal='true' and trap focus within it while open.",
+        "HUD score and streak values should use aria-label to provide context (e.g., aria-label='Score: 350').",
+        "Focus must return to the first AnswerCard at the start of each new round."
+      ],
+      "ColorAndFeedbackRules": [
+        "Correct feedback: green border on card AND checkmark icon AND aria-live announcement.",
+        "Incorrect feedback: red border on card AND X icon AND aria-live announcement revealing correct answer.",
+        "Timeout feedback: amber border AND clock icon AND aria-live announcement.",
+        "Never rely on color alone for any state indicator."
+      ],
+      "MotionAndAnimation": [
+        "Feedback animations (flash, scale) must respect prefers-reduced-motion media query.",
+        "If reduced motion is preferred, skip animation and show the final feedback state immediately."
+      ]
+    },
+
+    "A9AnswerAuthorityRecommendation": {
+      "Heading": "A9. Answer Authority and Storage Recommendation",
+      "Question": "Should the correct answer live on the server or client?",
+      "Recommendation": "For the MVP, the correct answer should live on the client inside the bundled deck data, and answer validation should also happen on the client. This matches the current web-first, no-backend architecture and keeps gameplay fast and usable offline. If the project later adds accounts, cloud progress, or anti-cheat needs, the validation and answer key can move to a server-backed API without changing the UI flow.",
+      "Rationale": [
+        "The current design is explicitly static and client-side, so a server dependency would add complexity without improving the MVP user experience.",
+        "Client-side validation gives immediate feedback, which is important for the timed gameplay loop and mobile responsiveness.",
+        "The app already avoids sensitive data and uses local persistence, so keeping answer data in the client is consistent with the rest of the architecture.",
+        "An offline-capable experience is easier to support when the answer key ships with the app bundle."
+      ],
+      "ImplementationDecision": {
+        "AnswerKeyLocation": "public/decks or bundled JSON loaded by the Deck Repository",
+        "ValidationLocation": "Gameplay Engine in the client",
+        "ProgressStorageLocation": "Browser localStorage via Progress Service",
+        "ServerRole": "None for MVP beyond static hosting"
+      },
+      "Tradeoffs": [
+        "Client-side answer keys are easier to ship but can be inspected by users, so they are not suitable for anti-cheat enforcement.",
+        "Server-side validation would improve authority but would require a backend, API design, authentication decisions, and network failure handling that are out of scope for the MVP.",
+        "A hybrid approach is the best future path: keep instant client feedback, but optionally verify or log results on a server later."
+      ],
+      "SuggestedDesignDocWording": "The correct answer for each round is stored in the client-side deck data and validated in the client-side gameplay engine for MVP. This preserves a fast, offline-capable experience and avoids introducing a backend that is not otherwise required by the current scope."
+    }
   }
 }
