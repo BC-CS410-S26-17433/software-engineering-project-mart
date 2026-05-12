@@ -38,7 +38,6 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
             }}
           >
             <div>{deck.name}</div>
-            <div style={{ fontSize: '14px', marginTop: '5px' }}>{deck.cards.length} cards</div>
           </button>
         ))}
       </div>

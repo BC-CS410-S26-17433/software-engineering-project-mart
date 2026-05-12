@@ -4,7 +4,7 @@ import { Deck } from '../types';
 export const spanishDeck: Deck = {
   id: 'spanish-beginner-001',
   name: 'Spanish Beginner Vocabulary',
-  description: 'Essential Spanish words for beginners',
+  description: 'Beginner level: everyday words',
   language: 'Spanish',
   cards: [
     {
@@ -14,6 +14,8 @@ export const spanishDeck: Deck = {
       answers: ['house', 'car', 'tree', 'book'],
       difficulty: 'beginner',
       topic: 'home',
+      imageUrl: '/images/words/es-001-primary.jpg',
+      secondaryImageUrl: '/images/words/es-001-secondary.jpg',
     },
     {
       id: 'es-002',
@@ -22,6 +24,8 @@ export const spanishDeck: Deck = {
       answers: ['cat', 'dog', 'bird', 'fish'],
       difficulty: 'beginner',
       topic: 'animals',
+      imageUrl: '/images/words/es-002-primary.jpg',
+      secondaryImageUrl: '/images/words/es-002-secondary.jpg',
     },
     {
       id: 'es-003',
@@ -30,6 +34,8 @@ export const spanishDeck: Deck = {
       answers: ['dog', 'cat', 'horse', 'rabbit'],
       difficulty: 'beginner',
       topic: 'animals',
+      imageUrl: '/images/words/es-003-primary.jpg',
+      secondaryImageUrl: '/images/words/es-003-secondary.jpg',
     },
     {
       id: 'es-004',
@@ -38,6 +44,8 @@ export const spanishDeck: Deck = {
       answers: ['apple', 'orange', 'banana', 'grape'],
       difficulty: 'beginner',
       topic: 'food',
+      imageUrl: '/images/words/es-004-primary.jpg',
+      secondaryImageUrl: '/images/words/es-004-secondary.jpg',
     },
     {
       id: 'es-005',
@@ -46,6 +54,8 @@ export const spanishDeck: Deck = {
       answers: ['water', 'juice', 'milk', 'coffee'],
       difficulty: 'beginner',
       topic: 'food',
+      imageUrl: '/images/words/es-005-primary.jpg',
+      secondaryImageUrl: '/images/words/es-005-secondary.jpg',
     },
     {
       id: 'es-006',
@@ -54,6 +64,8 @@ export const spanishDeck: Deck = {
       answers: ['walk', 'run', 'jump', 'sit'],
       difficulty: 'intermediate',
       topic: 'actions',
+      imageUrl: '/images/words/es-006-primary.jpg',
+      secondaryImageUrl: '/images/words/es-006-secondary.jpg',
     },
     {
       id: 'es-007',
@@ -62,6 +74,8 @@ export const spanishDeck: Deck = {
       answers: ['speak', 'listen', 'write', 'read'],
       difficulty: 'intermediate',
       topic: 'actions',
+      imageUrl: '/images/words/es-007-primary.jpg',
+      secondaryImageUrl: '/images/words/es-007-secondary.jpg',
     },
     {
       id: 'es-008',
@@ -70,6 +84,8 @@ export const spanishDeck: Deck = {
       answers: ['door', 'window', 'wall', 'floor'],
       difficulty: 'beginner',
       topic: 'home',
+      imageUrl: '/images/words/es-008-primary.jpg',
+      secondaryImageUrl: '/images/words/es-008-secondary.jpg',
     },
     {
       id: 'es-009',
@@ -78,6 +94,8 @@ export const spanishDeck: Deck = {
       answers: ['table', 'chair', 'bed', 'desk'],
       difficulty: 'beginner',
       topic: 'home',
+      imageUrl: '/images/words/es-009-primary.jpg',
+      secondaryImageUrl: '/images/words/es-009-secondary.jpg',
     },
     {
       id: 'es-010',
@@ -86,8 +104,95 @@ export const spanishDeck: Deck = {
       answers: ['book', 'pen', 'paper', 'pencil'],
       difficulty: 'beginner',
       topic: 'school',
+      imageUrl: '/images/words/es-010-primary.jpg',
+      secondaryImageUrl: '/images/words/es-010-secondary.jpg',
+    },
+    {
+      id: 'es-011',
+      targetWord: 'escribir',
+      targetPronunciation: 'ehs-kree-BEER',
+      answers: ['write', 'draw', 'erase', 'count'],
+      difficulty: 'intermediate',
+      topic: 'actions',
+      imageUrl: '/images/words/es-011-primary.jpg',
+      secondaryImageUrl: '/images/words/es-011-secondary.jpg',
+    },
+    {
+      id: 'es-012',
+      targetWord: 'correr',
+      targetPronunciation: 'koh-RER',
+      answers: ['run', 'walk', 'sleep', 'cook'],
+      difficulty: 'intermediate',
+      topic: 'actions',
+      imageUrl: '/images/words/es-012-primary.jpg',
+      secondaryImageUrl: '/images/words/es-012-secondary.jpg',
+    },
+    {
+      id: 'es-013',
+      targetWord: 'escuchar',
+      targetPronunciation: 'ehs-koo-CHAR',
+      answers: ['listen', 'speak', 'read', 'jump'],
+      difficulty: 'intermediate',
+      topic: 'actions',
+      imageUrl: '/images/words/es-013-primary.jpg',
+      secondaryImageUrl: '/images/words/es-013-secondary.jpg',
+    },
+    {
+      id: 'es-014',
+      targetWord: 'desarrollar',
+      targetPronunciation: 'deh-sah-rroh-YAHR',
+      answers: ['develop', 'destroy', 'forget', 'ignore'],
+      difficulty: 'advanced',
+      topic: 'work',
+      imageUrl: '/images/words/es-014-primary.jpg',
+      secondaryImageUrl: '/images/words/es-014-secondary.jpg',
+    },
+    {
+      id: 'es-015',
+      targetWord: 'analizar',
+      targetPronunciation: 'ah-nah-lee-SAHR',
+      answers: ['analyze', 'assemble', 'arrive', 'admire'],
+      difficulty: 'advanced',
+      topic: 'work',
+      imageUrl: '/images/words/es-015-primary.jpg',
+      secondaryImageUrl: '/images/words/es-015-secondary.jpg',
+    },
+    {
+      id: 'es-016',
+      targetWord: 'investigar',
+      targetPronunciation: 'een-behs-tee-GAHR',
+      answers: ['research', 'repair', 'predict', 'measure'],
+      difficulty: 'advanced',
+      topic: 'study',
+      imageUrl: '/images/words/es-016-primary.jpg',
+      secondaryImageUrl: '/images/words/es-016-secondary.jpg',
     },
   ],
 };
 
-export const availableDecks: Deck[] = [spanishDeck];
+const beginnerDeck: Deck = {
+  id: 'spanish-beginner',
+  name: 'Spanish Beginner',
+  description: 'Beginner level: common home, food, and animal words',
+  language: 'Spanish',
+  cards: spanishDeck.cards.filter((card) => card.difficulty === 'beginner'),
+};
+
+const intermediateDeck: Deck = {
+  id: 'spanish-intermediate',
+  name: 'Spanish Intermediate',
+  description: 'Intermediate level: practical action and communication verbs',
+  language: 'Spanish',
+  cards: spanishDeck.cards.filter((card) => card.difficulty === 'intermediate'),
+};
+
+const advancedDeck: Deck = {
+  id: 'spanish-advanced',
+  name: 'Spanish Advanced',
+  description: 'Advanced level: academic and professional vocabulary',
+  language: 'Spanish',
+  cards: spanishDeck.cards.filter((card) => card.difficulty === 'advanced'),
+};
+
+export const availableDecks: Deck[] = [beginnerDeck, intermediateDeck, advancedDeck];
+
