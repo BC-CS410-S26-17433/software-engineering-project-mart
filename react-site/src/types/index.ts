@@ -6,6 +6,7 @@ export interface Card {
   difficulty: 'beginner' | 'intermediate' | 'advanced';
   topic: string;
   imageUrl?: string;
+  secondaryImageUrl?: string;
   audioUrl?: string;
 }
 
@@ -22,6 +23,7 @@ export interface Round {
   targetWord: string;
   targetPronunciation: string;
   shuffledAnswers: string[];
+  answerImageUrls: string[];
   correctAnswerIndex: number;
   timeLimit: number;
 }

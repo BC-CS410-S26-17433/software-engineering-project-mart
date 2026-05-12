@@ -19,7 +19,6 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart }) => {
       }}
     >
       <h1 style={{ fontSize: '48px', marginBottom: '20px' }}>🎓 LinguaPlay</h1>
-      <p style={{ fontSize: '20px', marginBottom: '30px' }}>Learn Spanish Vocabulary</p>
       <button
         onClick={onStart}
         style={{

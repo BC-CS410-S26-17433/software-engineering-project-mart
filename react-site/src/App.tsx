@@ -31,8 +31,9 @@ export const App: React.FC = () => {
   };
 
   const handleNextRound = () => {
+    const isLastRound = sessionState.currentRoundIndex >= sessionState.rounds.length - 1;
     nextRound();
-    if (sessionState.completed) {
+    if (isLastRound) {
       setCurrentScreen('results');
     }
   };

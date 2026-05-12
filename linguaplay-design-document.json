@@ -53,7 +53,7 @@
       "DataFormat": "JSON",
       "Hosting": "Static web hosting over HTTPS"
     },
-    "HighLevelDescription": "The system is designed as a lightweight browser application. The UI layer renders screens and collects user input. A gameplay engine manages rounds, timers, scoring, and streaks. A deck repository loads Spanish vocabulary cards from JSON files. A persistence service stores non-sensitive progress data locally.",
+    "HighLevelDescription": "The system is designed as a lightweight browser application. The UI layer renders screens and collects user input. A gameplay engine manages rounds, timers, scoring, and streaks. A deck repository loads Spanish vocabulary cards from JSON files. A persistence service stores non-sensitive progress data locally so the MVP can remember scores, mastered words, and preferences across refreshes without requiring a backend.",
     "MajorComponents": [
       {
         "Name": "UI Layer",
@@ -86,7 +86,8 @@
         "Responsibilities": [
           "Store mastered and review words locally",
           "Save high scores and preferences",
-          "Load prior progress on startup"
+          "Load prior progress on startup",
+          "Use browser local storage so the prototype works offline and persists state between sessions"
         ]
       }
     ],
