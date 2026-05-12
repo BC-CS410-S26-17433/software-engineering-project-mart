@@ -1,0 +1,58 @@
+# LinguaPlay React Prototype
+
+Interactive prototype for the LinguaPlay Spanish vocabulary learning game built with React + Vite.
+
+## Features
+
+- **Start Screen**: Welcome page with launch button
+- **Deck Selection**: Choose from available Spanish vocabulary decks
+- **Gameplay**: Interactive card-based learning with:
+  - Multiple choice answers
+  - 30-second timer per question
+  - Real-time scoring with speed bonuses
+  - Visual feedback (correct/incorrect)
+- **Results Screen**: Final score with accuracy percentage
+
+## Quick Start
+
+```bash
+npm install
+npm run dev
+```
+
+Visit `http://localhost:5173` to see the prototype in action.
+
+## Architecture
+
+Based on the LinguaPlay Design Document v2.0:
+
+- **Components** (5 screens + UI):
+  - StartScreen, DeckSelectScreen, GameplayScreen, ResultsScreen
+  - HUD (heads-up display with timer), AnswerCard
+
+- **Hooks** (state management):
+  - useSession: Manages game session state
+  - useProgress: Tracks mastered/review cards
+
+- **Utilities**:
+  - `scoring.ts`: Scoring algorithm (base points + speed bonus + streak bonus)
+  - `spanishDeck.ts`: Sample 10-card Spanish vocabulary deck
+
+## Sample Deck
+
+10 beginner/intermediate Spanish words:
+- casa (house), gato (cat), perro (dog), manzana (apple), agua (water)
+- caminar (walk), hablar (speak), puerta (door), mesa (table), libro (book)
+
+## Scoring Algorithm
+
+- **Base Points**: 100 for correct, 0 for incorrect
+- **Speed Bonus**: Up to 50 points (faster = more bonus)
+- **Streak Bonus**: +25 points at 3x correct streak
+
+## Technologies
+
+- **React 18**: UI framework
+- **Vite**: Build tool (fast HMR)
+- **TypeScript**: Type-safe implementation
+- **CSS-in-JS**: Inline styles for simplicity
