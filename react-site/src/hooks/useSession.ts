@@ -1,6 +1,13 @@
 import { useState } from 'react';
 import { SessionState, Deck, Round } from '../types';
 import { shuffleArray, findCorrectAnswerIndex } from '../utils/scoring';
+import {
+  buildImageLibrary,
+  getImageForWord,
+  pickConfuserWord,
+} from '../utils/imageLibrary';
+
+const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
 
 export function useSession() {
   const [sessionState, setSessionState] = useState<SessionState>({
@@ -13,8 +20,25 @@ export function useSession() {
   });
 
   const startSession = (deck: Deck) => {
+    const imageLibrary = buildImageLibrary(deck);
+
     const rounds: Round[] = shuffleArray(deck.cards).slice(0, 10).map((card) => {
-      const shuffledAnswers = shuffleArray(card.answers);
+      const correctWord = card.answers[0];
+      const distractorWord = card.answers[1] ?? pickConfuserWord(card, deck);
+
+      const pairs = shuffleArray([
+        {
+          word: correctWord,
+          imageUrl: getImageForWord(correctWord, imageLibrary) ?? FALLBACK_IMAGE,
+        },
+        {
+          word: distractorWord,
+          imageUrl: getImageForWord(distractorWord, imageLibrary) ?? FALLBACK_IMAGE,
+        },
+      ]);
+
+      const shuffledAnswers = pairs.map((p) => p.word);
+      const answerImageUrls = pairs.map((p) => p.imageUrl);
       const correctAnswerIndex = findCorrectAnswerIndex(
         card.answers,
         shuffledAnswers
@@ -25,6 +49,7 @@ export function useSession() {
         targetWord: card.targetWord,
         targetPronunciation: card.targetPronunciation,
         shuffledAnswers,
+        answerImageUrls,
         correctAnswerIndex,
         timeLimit: 30,
       };
