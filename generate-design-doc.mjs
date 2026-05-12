@@ -73,6 +73,13 @@ function spacer() {
   return new Paragraph({ text: "", spacing: { before: 60, after: 60 } });
 }
 
+function codeBlock(text) {
+  return text.split("\n").map(line => new Paragraph({
+    children: [new TextRun({ text: line, size: 18, font: "Courier New" })],
+    spacing: { before: 0, after: 0 },
+  }));
+}
+
 function tableHeaderCell(text) {
   return new TableCell({
     children: [new Paragraph({
@@ -692,6 +699,158 @@ const section16 = [
   ...s16.References.map(ref => bullet(ref)),
 ];
 
+// ── Section 17: Detailed Design Addendum ────────────────────────────────────
+
+const add = design.DetailedDesignAddendum;
+
+const section17 = [
+  new Paragraph({ children: [new PageBreak()] }),
+  h1("17. Detailed Design Addendum"),
+  body(add.Purpose),
+
+  h2("17.1 Answer Authority Recommendation"),
+  labelValue("Question", add.A9AnswerAuthorityRecommendation.Question),
+  body(add.A9AnswerAuthorityRecommendation.Recommendation),
+  h3("Rationale"),
+  ...add.A9AnswerAuthorityRecommendation.Rationale.map(item => bullet(item)),
+  h3("Implementation Decision"),
+  ...Object.entries(add.A9AnswerAuthorityRecommendation.ImplementationDecision).map(([key, value]) => labelValue(key, value)),
+  h3("Tradeoffs"),
+  ...add.A9AnswerAuthorityRecommendation.Tradeoffs.map(item => bullet(item)),
+  body(add.A9AnswerAuthorityRecommendation.SuggestedDesignDocWording),
+
+  h2("17.2 Component Props and State Specification"),
+  body(add.A1ComponentPropsAndState.Overview),
+  h3("Custom Hooks"),
+  ...add.A1ComponentPropsAndState.CustomHooks.flatMap(hook => [
+    h3(hook.Hook),
+    body(hook.Purpose),
+    ...hook.Returns.map(item => bullet(item)),
+  ]),
+  h3("Components"),
+  ...add.A1ComponentPropsAndState.Components.flatMap(component => [
+    h3(component.Component),
+    body(`Props: ${Array.isArray(component.Props) ? component.Props.join("; ") : component.Props}`),
+    body(`State: ${Array.isArray(component.State) ? component.State.join("; ") : component.State}`),
+    body(component.Responsibilities),
+  ]),
+
+  h2("17.3 Exact Scoring Algorithm"),
+  body(add.A2ScoringAlgorithm.Overview),
+  ...Object.entries(add.A2ScoringAlgorithm.Formulas).map(([key, value]) => labelValue(key, value)),
+  h3("Points Awarded By Outcome"),
+  ...Object.entries(add.A2ScoringAlgorithm.PointsAwardedByOutcome).map(([key, value]) => labelValue(key, value)),
+  h3("Examples"),
+  ...add.A2ScoringAlgorithm.Examples.map(example => bullet(`${example.Scenario} - ${example.Calculation}`)),
+  h3("Streak Tracking"),
+  ...add.A2ScoringAlgorithm.StreakTracking.map(item => bullet(item)),
+
+  h2("17.4 Round Selection and Distractor Algorithm"),
+  body(add.A3RoundSelectionAndDistractorAlgorithm.Overview),
+  h3("Session Card Selection"),
+  labelValue("Shuffle Algorithm", add.A3RoundSelectionAndDistractorAlgorithm.SessionCardSelection.ShuffleAlgorithm),
+  labelValue("Review Word Priority", add.A3RoundSelectionAndDistractorAlgorithm.SessionCardSelection.ReviewWordPriority),
+  ...add.A3RoundSelectionAndDistractorAlgorithm.SessionCardSelection.Steps.map(step => bullet(step)),
+  h3("Distractor Selection"),
+  labelValue("Answer Position Randomization", add.A3RoundSelectionAndDistractorAlgorithm.DistractorSelection.AnswerPositionRandomization),
+  ...add.A3RoundSelectionAndDistractorAlgorithm.DistractorSelection.Steps.map(step => bullet(step)),
+
+  h2("17.5 Detailed Sequence Diagrams"),
+  h3("Session Init Sequence"),
+  body(add.A4SequenceDiagrams.SessionInitSequence.Description),
+  ...codeBlock(add.A4SequenceDiagrams.SessionInitSequence.MermaidSequenceDiagram),
+  h3("Round Play Sequence"),
+  body(add.A4SequenceDiagrams.RoundPlaySequence.Description),
+  ...codeBlock(add.A4SequenceDiagrams.RoundPlaySequence.MermaidSequenceDiagram),
+  h3("Timeout Sequence"),
+  body(add.A4SequenceDiagrams.TimeoutSequence.Description),
+  ...codeBlock(add.A4SequenceDiagrams.TimeoutSequence.MermaidSequenceDiagram),
+
+  h2("17.6 Full Sample Spanish Deck"),
+  body(add.A5SampleSpanishDeck.Overview),
+  h3("Deck Metadata"),
+  ...Object.entries(add.A5SampleSpanishDeck.DeckMetadata).map(([key, value]) => Array.isArray(value) ? labelValue(key, value.join(", ")) : labelValue(key, value)),
+  new Table({
+    rows: [
+      new TableRow({
+        children: [
+          tableHeaderCell("ID"),
+          tableHeaderCell("Word"),
+          tableHeaderCell("Translation"),
+          tableHeaderCell("Difficulty"),
+          tableHeaderCell("Topic"),
+        ],
+        tableHeader: true,
+      }),
+      ...add.A5SampleSpanishDeck.Cards.map(card => new TableRow({
+        children: [
+          tableCell(card.id),
+          tableCell(card.targetWord),
+          tableCell(card.translation),
+          tableCell(card.difficulty),
+          tableCell(card.topic),
+        ],
+      })),
+    ],
+    width: { size: 100, type: WidthType.PERCENTAGE },
+  }),
+
+  h2("17.7 Detailed Test Case Table"),
+  body(add.A6TestCaseTable.Overview),
+  new Table({
+    rows: [
+      new TableRow({
+        children: [
+          tableHeaderCell("Test ID"),
+          tableHeaderCell("FR"),
+          tableHeaderCell("Description"),
+          tableHeaderCell("Input"),
+          tableHeaderCell("Expected Output"),
+          tableHeaderCell("Priority"),
+        ],
+        tableHeader: true,
+      }),
+      ...add.A6TestCaseTable.TestCases.map(test => new TableRow({
+        children: [
+          tableCell(test.TestID),
+          tableCell(test.FR),
+          tableCell(test.Description),
+          tableCell(test.Input),
+          tableCell(test.ExpectedOutput),
+          tableCell(test.Priority),
+        ],
+      })),
+    ],
+    width: { size: 100, type: WidthType.PERCENTAGE },
+  }),
+
+  h2("17.8 CSS Design Tokens and Visual Specification"),
+  body(add.A7VisualDesignTokens.Overview),
+  h3("Color Palette"),
+  ...Object.entries(add.A7VisualDesignTokens.ColorPalette).map(([key, value]) => labelValue(key, value)),
+  h3("Contrast Requirements"),
+  ...add.A7VisualDesignTokens.ContrastRequirements.map(item => bullet(item)),
+  h3("Typography"),
+  ...Object.entries(add.A7VisualDesignTokens.Typography).map(([key, value]) => labelValue(key, value)),
+  h3("Spacing"),
+  ...Object.entries(add.A7VisualDesignTokens.Spacing).map(([key, value]) => labelValue(key, value)),
+  h3("Breakpoints"),
+  ...Object.entries(add.A7VisualDesignTokens.Breakpoints).map(([key, value]) => labelValue(key, value)),
+  h3("Layout Notes"),
+  ...add.A7VisualDesignTokens.LayoutNotes.map(item => bullet(item)),
+
+  h2("17.9 Accessibility Specification"),
+  labelValue("Compliance Target", add.A8AccessibilitySpecification.ComplianceTarget),
+  h3("Keyboard Navigation Map"),
+  ...add.A8AccessibilitySpecification.KeyboardNavigationMap.map(item => bullet(`${item.Context} - ${item.Key}: ${item.Action}`)),
+  h3("ARIA Requirements"),
+  ...add.A8AccessibilitySpecification.ARIARequirements.map(item => bullet(item)),
+  h3("Color and Feedback Rules"),
+  ...add.A8AccessibilitySpecification.ColorAndFeedbackRules.map(item => bullet(item)),
+  h3("Motion and Animation"),
+  ...add.A8AccessibilitySpecification.MotionAndAnimation.map(item => bullet(item)),
+];
+
 // ── Assemble & Write ─────────────────────────────────────────────────────────
 
 const doc = new Document({
@@ -761,11 +920,12 @@ const doc = new Document({
         ...section14,
         ...section15,
         ...section16,
+        ...section17,
       ],
     },
   ],
 });
 
 const buffer = await Packer.toBuffer(doc);
-writeFileSync("linguaplay-design-document.docx", buffer);
-console.log("✅ Generated: linguaplay-design-document.docx");
+writeFileSync("linguaplay-design-document-v2.docx", buffer);
+console.log("✅ Generated: linguaplay-design-document-v2.docx");
