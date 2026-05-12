@@ -22,6 +22,16 @@ npm run dev
 
 Visit `http://localhost:5173` to see the prototype in action.
 
+## Quality Checks
+
+```bash
+npm run lint
+npm run test
+npm run build
+```
+
+Use `npm run test:watch` for local development and `npm run test:coverage` to generate a coverage report.
+
 ## Architecture
 
 Based on the LinguaPlay Design Document v2.0:
