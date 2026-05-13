@@ -30,10 +30,29 @@ function createDeckResponse() {
   } as Response;
 }
 
+function createManifestResponse() {
+  return {
+    ok: true,
+    status: 200,
+    json: async () => ({
+      decks: [{ id: 'spanish-beginner' }],
+    }),
+  } as Response;
+}
+
 describe('App', () => {
   it('navigates from the start screen to deck selection', async () => {
     const user = userEvent.setup();
-    const fetchMock = vi.fn().mockResolvedValue(createDeckResponse());
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/decks/manifest.json')) {
+        return Promise.resolve(createManifestResponse());
+      }
+      if (url.includes('/decks/spanish-beginner.json')) {
+        return Promise.resolve(createDeckResponse());
+      }
+      return Promise.resolve({ ok: false, status: 404, json: async () => ({}) } as Response);
+    });
     vi.stubGlobal('fetch', fetchMock);
 
     render(<App />);

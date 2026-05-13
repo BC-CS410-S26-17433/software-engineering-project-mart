@@ -1,7 +1,20 @@
 import { Deck } from '../types';
 import { DeckValidationError, validateDeck } from './deckSchema';
 
-export type DeckRepositoryErrorCode = 'NOT_FOUND' | 'NETWORK' | 'INVALID_JSON' | 'INVALID_SCHEMA';
+export type DeckRepositoryErrorCode =
+  | 'NOT_FOUND'
+  | 'NETWORK'
+  | 'INVALID_JSON'
+  | 'INVALID_SCHEMA'
+  | 'INVALID_MANIFEST';
+
+export interface DeckManifestEntry {
+  id: string;
+}
+
+interface DeckManifestPayload {
+  decks: DeckManifestEntry[];
+}
 
 export class DeckRepositoryError extends Error {
   code: DeckRepositoryErrorCode;
@@ -20,7 +33,86 @@ export async function loadDeckById(deckId: string): Promise<Deck> {
   return validateDeckPayload(deckId, payload);
 }
 
-export async function loadDecks(deckIds: string[]): Promise<Deck[]> {
+export async function loadDecks(deckIds: string[] = []): Promise<Deck[]> {
+  const idsToLoad = deckIds.length > 0 ? deckIds : await loadDeckIdsFromManifest();
+  const uniqueDeckIds = Array.from(new Set(idsToLoad));
+  return Promise.all(uniqueDeckIds.map((deckId) => loadDeckById(deckId)));
+}
+
+export async function loadDeckIdsFromManifest(
+  manifestPath: string = '/decks/manifest.json'
+): Promise<string[]> {
+  const payload = await fetchManifestPayload(manifestPath);
+  const manifest = validateManifest(payload);
+  return manifest.decks.map((entry) => entry.id);
+}
+
+async function fetchManifestPayload(manifestPath: string): Promise<unknown> {
+  let response: Response;
+
+  try {
+    response = await fetch(manifestPath);
+  } catch {
+    throw new DeckRepositoryError('NETWORK', 'Network error while loading deck manifest');
+  }
+
+  if (!response.ok) {
+    if (response.status === 404) {
+      throw new DeckRepositoryError('NOT_FOUND', `Deck manifest was not found at ${manifestPath}`);
+    }
+
+    throw new DeckRepositoryError(
+      'NETWORK',
+      `Failed to load deck manifest (HTTP ${response.status})`
+    );
+  }
+
+  try {
+    return await response.json();
+  } catch {
+    throw new DeckRepositoryError('INVALID_JSON', 'Deck manifest contains invalid JSON');
+  }
+}
+
+function validateManifest(payload: unknown): DeckManifestPayload {
+  if (typeof payload !== 'object' || payload === null) {
+    throw new DeckRepositoryError('INVALID_MANIFEST', 'Deck manifest must be an object');
+  }
+
+  const manifest = payload as { decks?: unknown };
+  if (!Array.isArray(manifest.decks) || manifest.decks.length === 0) {
+    throw new DeckRepositoryError('INVALID_MANIFEST', 'Deck manifest must include a non-empty decks array');
+  }
+
+  const invalidEntry = manifest.decks.find(
+    (entry) =>
+      typeof entry !== 'object' ||
+      entry === null ||
+      typeof (entry as { id?: unknown }).id !== 'string' ||
+      (entry as { id: string }).id.trim().length === 0
+  );
+
+  if (invalidEntry) {
+    throw new DeckRepositoryError('INVALID_MANIFEST', 'Each manifest deck entry requires a non-empty id');
+  }
+
+  const decks = manifest.decks.map((entry) => ({ id: (entry as { id: string }).id.trim() }));
+
+  const duplicateIds = decks
+    .map((entry) => entry.id)
+    .filter((id, index, allIds) => allIds.indexOf(id) !== index);
+  if (duplicateIds.length > 0) {
+    throw new DeckRepositoryError(
+      'INVALID_MANIFEST',
+      `Deck manifest includes duplicate ids: ${Array.from(new Set(duplicateIds)).join(', ')}`
+    );
+  }
+
+  return { decks };
+}
+
+export async function loadDecksFromManifest(manifestPath?: string): Promise<Deck[]> {
+  const deckIds = await loadDeckIdsFromManifest(manifestPath);
   const uniqueDeckIds = Array.from(new Set(deckIds));
   return Promise.all(uniqueDeckIds.map((deckId) => loadDeckById(deckId)));
 }

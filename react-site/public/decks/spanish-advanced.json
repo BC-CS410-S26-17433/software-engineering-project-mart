@@ -1,0 +1,38 @@
+{
+  "id": "spanish-advanced",
+  "name": "Spanish Advanced",
+  "description": "Advanced level: academic and professional vocabulary",
+  "language": "Spanish",
+  "cards": [
+    {
+      "id": "es-014",
+      "targetWord": "desarrollar",
+      "targetPronunciation": "deh-sah-rroh-YAHR",
+      "answers": ["develop", "destroy", "forget", "ignore"],
+      "difficulty": "advanced",
+      "topic": "work",
+      "imageUrl": "/images/words/es-014-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-014-secondary.jpg"
+    },
+    {
+      "id": "es-015",
+      "targetWord": "analizar",
+      "targetPronunciation": "ah-nah-lee-SAHR",
+      "answers": ["analyze", "assemble", "arrive", "admire"],
+      "difficulty": "advanced",
+      "topic": "work",
+      "imageUrl": "/images/words/es-015-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-015-secondary.jpg"
+    },
+    {
+      "id": "es-016",
+      "targetWord": "investigar",
+      "targetPronunciation": "een-behs-tee-GAHR",
+      "answers": ["research", "repair", "predict", "measure"],
+      "difficulty": "advanced",
+      "topic": "study",
+      "imageUrl": "/images/words/es-016-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-016-secondary.jpg"
+    }
+  ]
+}

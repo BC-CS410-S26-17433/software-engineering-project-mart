@@ -13,29 +13,26 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: react-site
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 24
           cache: npm
           cache-dependency-path: react-site/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --prefix react-site
 
       - name: Run lint
-        run: npm run lint
+        run: npm run lint --prefix react-site
 
       - name: Run tests
-        run: npm run test
+        run: npm run test --prefix react-site
 
       - name: Build app
-        run: npm run build
+        run: npm run build --prefix react-site

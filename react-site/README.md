@@ -53,6 +53,12 @@ Based on the LinguaPlay Design Document v2.0:
 ## Deck JSON Format
 
 Decks are loaded from `public/decks/*.json`.
+The deck list is driven by `public/decks/manifest.json`.
+
+Manifest format:
+- `decks` is a non-empty array
+- each entry requires a non-empty `id`
+- each `id` maps to `public/decks/{id}.json`
 
 Required top-level fields:
 - `id`, `name`, `description`, `language` as non-empty strings
@@ -65,6 +71,11 @@ Required card fields:
 
 Optional card fields:
 - `imageUrl`, `secondaryImageUrl`, `audioUrl`
+
+Included MVP deck assets:
+- `spanish-beginner`
+- `spanish-intermediate`
+- `spanish-advanced`
 
 ## Sample Deck
 
