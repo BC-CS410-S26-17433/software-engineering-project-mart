@@ -1,0 +1,88 @@
+{
+  "id": "spanish-beginner",
+  "name": "Spanish Beginner",
+  "description": "Beginner level: common home, food, and animal words",
+  "language": "Spanish",
+  "cards": [
+    {
+      "id": "es-001",
+      "targetWord": "casa",
+      "targetPronunciation": "KAH-sah",
+      "answers": ["house", "car", "tree", "book"],
+      "difficulty": "beginner",
+      "topic": "home",
+      "imageUrl": "/images/words/es-001-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-001-secondary.jpg"
+    },
+    {
+      "id": "es-002",
+      "targetWord": "gato",
+      "targetPronunciation": "GAH-toh",
+      "answers": ["cat", "dog", "bird", "fish"],
+      "difficulty": "beginner",
+      "topic": "animals",
+      "imageUrl": "/images/words/es-002-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-002-secondary.jpg"
+    },
+    {
+      "id": "es-003",
+      "targetWord": "perro",
+      "targetPronunciation": "PEH-rroh",
+      "answers": ["dog", "cat", "horse", "rabbit"],
+      "difficulty": "beginner",
+      "topic": "animals",
+      "imageUrl": "/images/words/es-003-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-003-secondary.jpg"
+    },
+    {
+      "id": "es-004",
+      "targetWord": "manzana",
+      "targetPronunciation": "mahn-ZAH-nah",
+      "answers": ["apple", "orange", "banana", "grape"],
+      "difficulty": "beginner",
+      "topic": "food",
+      "imageUrl": "/images/words/es-004-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-004-secondary.jpg"
+    },
+    {
+      "id": "es-005",
+      "targetWord": "agua",
+      "targetPronunciation": "AH-gwah",
+      "answers": ["water", "juice", "milk", "coffee"],
+      "difficulty": "beginner",
+      "topic": "food",
+      "imageUrl": "/images/words/es-005-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-005-secondary.jpg"
+    },
+    {
+      "id": "es-008",
+      "targetWord": "puerta",
+      "targetPronunciation": "PWEHR-tah",
+      "answers": ["door", "window", "wall", "floor"],
+      "difficulty": "beginner",
+      "topic": "home",
+      "imageUrl": "/images/words/es-008-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-008-secondary.jpg"
+    },
+    {
+      "id": "es-009",
+      "targetWord": "mesa",
+      "targetPronunciation": "MEH-sah",
+      "answers": ["table", "chair", "bed", "desk"],
+      "difficulty": "beginner",
+      "topic": "home",
+      "imageUrl": "/images/words/es-009-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-009-secondary.jpg"
+    },
+    {
+      "id": "es-010",
+      "targetWord": "libro",
+      "targetPronunciation": "LEE-broh",
+      "answers": ["book", "pen", "paper", "pencil"],
+      "difficulty": "beginner",
+      "topic": "school",
+      "imageUrl": "/images/words/es-010-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-010-secondary.jpg"
+    }
+  ]
+}
