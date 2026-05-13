@@ -47,6 +47,24 @@ Based on the LinguaPlay Design Document v2.0:
 - **Utilities**:
   - `scoring.ts`: Scoring algorithm (base points + speed bonus + streak bonus)
   - `spanishDeck.ts`: Sample 10-card Spanish vocabulary deck
+  - `data/deckSchema.ts`: Local deck payload validation rules
+  - `data/deckRepository.ts`: JSON deck loader with typed errors
+
+## Deck JSON Format
+
+Decks are loaded from `public/decks/*.json`.
+
+Required top-level fields:
+- `id`, `name`, `description`, `language` as non-empty strings
+- `cards` as a non-empty array
+
+Required card fields:
+- `id`, `targetWord`, `targetPronunciation`, `topic` as non-empty strings
+- `difficulty` must be `beginner`, `intermediate`, or `advanced`
+- `answers` must include at least two non-empty strings (`answers[0]` is the correct answer)
+
+Optional card fields:
+- `imageUrl`, `secondaryImageUrl`, `audioUrl`
 
 ## Sample Deck
 
