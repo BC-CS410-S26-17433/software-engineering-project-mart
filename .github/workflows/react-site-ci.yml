@@ -13,9 +13,6 @@ on:
 jobs:
   validate:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: react-site
 
     steps:
       - name: Check out repository
@@ -29,13 +26,13 @@ jobs:
           cache-dependency-path: react-site/package-lock.json
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --prefix react-site
 
       - name: Run lint
-        run: npm run lint
+        run: npm --prefix react-site run lint
 
       - name: Run tests
-        run: npm run test
+        run: npm --prefix react-site run test
 
       - name: Build app
-        run: npm run build
+        run: npm --prefix react-site run build
