@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadDeckById } from './deckRepository';
+import { loadDeckById, loadDeckIdsFromManifest, loadDecks, loadDecksFromManifest } from './deckRepository';
 import { validateDeck } from './deckSchema';
 
 afterEach(() => {
@@ -90,5 +90,95 @@ describe('loadDeckById', () => {
     await expect(loadDeckById('spanish-beginner')).rejects.toMatchObject({
       code: 'INVALID_SCHEMA',
     });
+  });
+});
+
+describe('manifest-driven loading', () => {
+  it('loads deck ids from manifest', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          decks: [{ id: 'spanish-beginner' }, { id: 'spanish-intermediate' }, { id: 'spanish-advanced' }],
+        }),
+      } as Response)
+    );
+
+    const deckIds = await loadDeckIdsFromManifest();
+    expect(deckIds).toEqual(['spanish-beginner', 'spanish-intermediate', 'spanish-advanced']);
+  });
+
+  it('throws INVALID_MANIFEST for malformed manifest payload', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => ({ decks: [{ id: '' }] }),
+      } as Response)
+    );
+
+    await expect(loadDeckIdsFromManifest()).rejects.toMatchObject({
+      code: 'INVALID_MANIFEST',
+    });
+  });
+
+  it('loads decks from manifest with no hardcoded ids', async () => {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = String(input);
+      if (url.includes('/decks/manifest.json')) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({
+            decks: [{ id: 'spanish-beginner' }, { id: 'spanish-intermediate' }, { id: 'spanish-advanced' }],
+          }),
+        } as Response);
+      }
+
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          ...validDeckPayload,
+          id: url.includes('intermediate')
+            ? 'spanish-intermediate'
+            : url.includes('advanced')
+              ? 'spanish-advanced'
+              : 'spanish-beginner',
+          name: url.includes('intermediate')
+            ? 'Spanish Intermediate'
+            : url.includes('advanced')
+              ? 'Spanish Advanced'
+              : 'Spanish Beginner',
+        }),
+      } as Response);
+    });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const decks = await loadDecksFromManifest();
+    expect(decks.map((deck) => deck.id)).toEqual([
+      'spanish-beginner',
+      'spanish-intermediate',
+      'spanish-advanced',
+    ]);
+  });
+
+  it('uses explicit deck ids when provided to loadDecks', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({
+        ok: true,
+        status: 200,
+        json: async () => validDeckPayload,
+      } as Response)
+    );
+
+    const decks = await loadDecks(['spanish-beginner']);
+    expect(decks).toHaveLength(1);
+    expect(decks[0].id).toBe('spanish-beginner');
   });
 });

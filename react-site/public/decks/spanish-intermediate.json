@@ -1,0 +1,58 @@
+{
+  "id": "spanish-intermediate",
+  "name": "Spanish Intermediate",
+  "description": "Intermediate level: practical action and communication verbs",
+  "language": "Spanish",
+  "cards": [
+    {
+      "id": "es-006",
+      "targetWord": "caminar",
+      "targetPronunciation": "kah-mee-NAHR",
+      "answers": ["walk", "run", "jump", "sit"],
+      "difficulty": "intermediate",
+      "topic": "actions",
+      "imageUrl": "/images/words/es-006-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-006-secondary.jpg"
+    },
+    {
+      "id": "es-007",
+      "targetWord": "hablar",
+      "targetPronunciation": "ah-BLAHR",
+      "answers": ["speak", "listen", "write", "read"],
+      "difficulty": "intermediate",
+      "topic": "actions",
+      "imageUrl": "/images/words/es-007-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-007-secondary.jpg"
+    },
+    {
+      "id": "es-011",
+      "targetWord": "escribir",
+      "targetPronunciation": "ehs-kree-BEER",
+      "answers": ["write", "draw", "erase", "count"],
+      "difficulty": "intermediate",
+      "topic": "actions",
+      "imageUrl": "/images/words/es-011-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-011-secondary.jpg"
+    },
+    {
+      "id": "es-012",
+      "targetWord": "correr",
+      "targetPronunciation": "koh-RER",
+      "answers": ["run", "walk", "sleep", "cook"],
+      "difficulty": "intermediate",
+      "topic": "actions",
+      "imageUrl": "/images/words/es-012-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-012-secondary.jpg"
+    },
+    {
+      "id": "es-013",
+      "targetWord": "escuchar",
+      "targetPronunciation": "ehs-koo-CHAR",
+      "answers": ["listen", "speak", "read", "jump"],
+      "difficulty": "intermediate",
+      "topic": "actions",
+      "imageUrl": "/images/words/es-013-primary.jpg",
+      "secondaryImageUrl": "/images/words/es-013-secondary.jpg"
+    }
+  ]
+}

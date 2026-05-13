@@ -5,7 +5,7 @@ import { GameplayScreen } from './components/GameplayScreen';
 import { ResultsScreen } from './components/ResultsScreen';
 import { useSession } from './hooks/useSession';
 import { Deck } from './types';
-import { DeckRepositoryError, loadDecks } from './data/deckRepository';
+import { DeckRepositoryError, loadDecksFromManifest } from './data/deckRepository';
 
 type AppScreen = 'start' | 'deckSelect' | 'gameplay' | 'results';
 
@@ -21,7 +21,7 @@ export const App: React.FC = () => {
     setDeckLoadError(null);
 
     try {
-      const decks = await loadDecks(['spanish-beginner']);
+      const decks = await loadDecksFromManifest();
       setAvailableDecks(decks);
     } catch (error) {
       if (error instanceof DeckRepositoryError) {
