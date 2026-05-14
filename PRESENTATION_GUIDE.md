@@ -181,6 +181,38 @@ npm run preview
    - Performance observations
    - Feature priorities for next phase
 
+## Upgrade Roadmap (Next 4 Iterations)
+
+1. **Iteration 1: Better Learning Outcomes**
+   - Add spaced-repetition scheduling in `useProgress`
+   - Track misses by topic and surface a "focus mode" deck
+   - Add end-of-session recommendations ("review animals", "practice verbs")
+
+2. **Iteration 2: Data and Persistence**
+   - Save progress/settings in `localStorage` so sessions survive refresh
+   - Add user profile names + streak history
+   - Add CSV/JSON import for custom decks
+
+3. **Iteration 3: Accessibility and UX Polish**
+   - Implement full keyboard-only gameplay flow
+   - Add colorblind-safe feedback mode and reduced-motion option
+   - Add pronunciation audio playback controls per card
+
+4. **Iteration 4: Production-Ready Platform Features**
+   - Add backend sync for decks and progress
+   - Add leaderboards/classroom mode
+   - Add analytics dashboard for learning trends over time
+
+## Flashy Demo Upgrades for Professor "Wow" Factor
+
+- **Live Progress Heatmap**: Topic mastery grid that updates in real time as answers are submitted.
+- **Streak Combo Animations**: Subtle celebratory animation + sound cue when 3+ streak bonus triggers.
+- **Pronunciation Assist**: Click-to-hear audio plus optional speech-recognition check for spoken answers.
+- **Adaptive Difficulty in Real Time**: Show algorithm stepping card difficulty up/down based on accuracy and response speed.
+- **Session Replay Summary**: Timeline card showing each answer, response time, and score impact.
+
+**Best short-term showcase combo:** Live Progress Heatmap + Streak Combo Animations + Session Replay Summary.
+
 ---
 
 ## Prototype Statistics
@@ -240,4 +272,3 @@ The whole app is written in React with TypeScript, built with Vite, and ready to
 
 Questions?"
 ```
-
