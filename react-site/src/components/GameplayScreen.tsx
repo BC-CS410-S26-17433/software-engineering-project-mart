@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Round } from '../types';
 import { calculateScore } from '../utils/scoring';
+import { useSettings } from '../contexts/SettingsContext';
 
 import { HUD } from './HUD';
 
@@ -10,6 +11,7 @@ interface GameplayScreenProps {
   currentScore: number;
   onAnswerSelected: (isCorrect: boolean, points: number) => void;
   onNextRound: () => void;
+  onPause?: () => void;
 }
 
 export const GameplayScreen: React.FC<GameplayScreenProps> = ({
@@ -18,14 +20,23 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   currentScore,
   onAnswerSelected,
   onNextRound,
+  onPause,
 }) => {
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
   const [timeoutOccurred, setTimeoutOccurred] = useState(false);
+  const [streak, setStreak] = useState(0);
+  // eslint-disable-next-line react-hooks/purity
+  const roundStartTimeRef = useRef<number>(Date.now());
+  const { settings } = useSettings();
 
   const fallbackImage = '/images/answers/unknown.jpg';
 
   const round = rounds[currentRoundIndex];
+
+  useEffect(() => {
+    roundStartTimeRef.current = Date.now();
+  }, [currentRoundIndex]);
 
   const handleAnswer = (index: number) => {
     if (answered || timeoutOccurred) return;
@@ -34,13 +45,25 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     setAnswered(true);
 
     const isCorrect = index === round.correctAnswerIndex;
-    const scoreResult = calculateScore(isCorrect, 5, 1); // Simplified for demo
+    // eslint-disable-next-line react-hooks/purity
+    const timeSpent = (Date.now() - roundStartTimeRef.current) / 1000;
+    const newStreak = isCorrect ? streak + 1 : 0;
+    setStreak(newStreak);
+
+    const scoreResult = calculateScore(
+      isCorrect,
+      timeSpent,
+      newStreak,
+      round.timeLimit,
+      settings.difficultyMultiplier
+    );
 
     onAnswerSelected(isCorrect, scoreResult.totalPoints);
   };
 
   const handleTimeUp = () => {
     setTimeoutOccurred(true);
+    setStreak(0);
     onAnswerSelected(false, 0);
   };
 
@@ -62,13 +85,33 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         minHeight: '100vh',
       }}
     >
-      <HUD
-        round={currentRoundIndex + 1}
-        totalRounds={rounds.length}
-        score={currentScore}
-        timeLimit={round.timeLimit}
-        onTimeUp={handleTimeUp}
-      />
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'stretch', gap: '16px', marginBottom: '20px' }}>
+        <HUD
+          round={currentRoundIndex + 1}
+          totalRounds={rounds.length}
+          score={currentScore}
+          timeLimit={round.timeLimit}
+          onTimeUp={handleTimeUp}
+          streak={streak}
+        />
+        {onPause && (
+          <button
+            onClick={onPause}
+            style={{
+              padding: '10px 20px',
+              fontSize: '16px',
+              backgroundColor: '#FFA500',
+              color: 'white',
+              border: 'none',
+              borderRadius: '6px',
+              cursor: 'pointer',
+              fontWeight: 'bold',
+            }}
+          >
+            ⏸ Pause
+          </button>
+        )}
+      </div>
 
       <div
         style={{

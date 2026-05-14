@@ -34,15 +34,18 @@ interface HUDProps {
   score: number;
   timeLimit: number;
   onTimeUp: () => void;
+  streak?: number;
 }
 
-export const HUD: React.FC<HUDProps> = ({ round, totalRounds, score, timeLimit, onTimeUp }) => {
+export const HUD: React.FC<HUDProps> = ({ round, totalRounds, score, timeLimit, onTimeUp, streak = 0 }) => {
   return (
     <div
       style={{
+        flex: 1,
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: '24px',
         padding: '20px',
         backgroundColor: '#f0f0f0',
         borderRadius: '8px',
@@ -56,6 +59,11 @@ export const HUD: React.FC<HUDProps> = ({ round, totalRounds, score, timeLimit, 
       <div>
         <strong>Score: {score} pts</strong>
       </div>
+      {streak >= 3 && (
+        <div style={{ color: '#FF6B35', fontWeight: 'bold' }}>
+          🔥 Streak: {streak}
+        </div>
+      )}
       <Timer initialSeconds={timeLimit} onTimeUp={onTimeUp} />
     </div>
   );
