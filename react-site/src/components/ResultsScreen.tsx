@@ -108,7 +108,13 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         >
           <p style={{ fontSize: '18px', fontWeight: 700, marginBottom: '12px' }}>Session Replay Summary</p>
           {replay.map((entry) => (
-            <p key={`${entry.roundNumber}-${entry.targetWord}`} style={{ margin: '0 0 8px 0', fontSize: '15px' }}>
+            <p
+              key={`${entry.roundNumber}-${entry.targetWord}`}
+              aria-label={`Round ${entry.roundNumber}: ${entry.targetWord}, answered ${entry.selectedAnswer}, ${
+                entry.isCorrect ? 'correct' : `correct: ${entry.correctAnswer}`
+              }, ${entry.timeSpentSeconds.toFixed(1)} seconds, ${entry.pointsEarned} points`}
+              style={{ margin: '0 0 8px 0', fontSize: '15px' }}
+            >
               #{entry.roundNumber} {entry.targetWord} → {entry.selectedAnswer} ({entry.timeSpentSeconds.toFixed(1)}s,{' '}
               {entry.pointsEarned} pts, {entry.isCorrect ? 'correct' : `correct: ${entry.correctAnswer}`})
             </p>

@@ -31,6 +31,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   const [timeoutOccurred, setTimeoutOccurred] = useState(false);
   const [streak, setStreak] = useState(0);
   const [currentAnswerCorrect, setCurrentAnswerCorrect] = useState<boolean | null>(null);
+  const [roundOutcomes, setRoundOutcomes] = useState<Record<number, 'correct' | 'incorrect'>>({});
   // eslint-disable-next-line react-hooks/purity
   const roundStartTimeRef = useRef<number>(Date.now());
   const { settings } = useSettings();
@@ -51,6 +52,10 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
 
     const isCorrect = index === round.correctAnswerIndex;
     setCurrentAnswerCorrect(isCorrect);
+    setRoundOutcomes((previous) => ({
+      ...previous,
+      [currentRoundIndex]: isCorrect ? 'correct' : 'incorrect',
+    }));
     // eslint-disable-next-line react-hooks/purity
     const timeSpent = (Date.now() - roundStartTimeRef.current) / 1000;
     const newStreak = isCorrect ? streak + 1 : 0;
@@ -73,9 +78,17 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   };
 
   const handleTimeUp = () => {
+    if (timeoutOccurred || answered) {
+      return;
+    }
+
     setTimeoutOccurred(true);
     setStreak(0);
     setCurrentAnswerCorrect(false);
+    setRoundOutcomes((previous) => ({
+      ...previous,
+      [currentRoundIndex]: 'incorrect',
+    }));
     onAnswerSelected(false, 0, {
       targetWord: round.targetWord,
       selectedAnswer: 'Timed out',
@@ -90,6 +103,30 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     setTimeoutOccurred(false);
     setCurrentAnswerCorrect(null);
     onNextRound();
+  };
+
+  const getRoundStatus = (index: number): 'completed' | 'correct' | 'incorrect' | 'active' | 'upcoming' => {
+    if (index < currentRoundIndex) {
+      return roundOutcomes[index] ?? 'completed';
+    }
+
+    if (index > currentRoundIndex) {
+      return 'upcoming';
+    }
+
+    if (!answered && !timeoutOccurred) {
+      return 'active';
+    }
+
+    if (currentAnswerCorrect === true) {
+      return 'correct';
+    }
+
+    if (currentAnswerCorrect === false) {
+      return 'incorrect';
+    }
+
+    return 'active';
   };
 
   return (
@@ -150,16 +187,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
       >
         <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }} aria-label="Live progress heatmap">
           {rounds.map((_, index) => {
-            const status =
-              index < currentRoundIndex
-                ? 'completed'
-                : index === currentRoundIndex
-                  ? answered || timeoutOccurred
-                    ? currentAnswerCorrect
-                      ? 'correct'
-                      : 'incorrect'
-                    : 'active'
-                  : 'upcoming';
+            const status = getRoundStatus(index);
             const color =
               status === 'completed' || status === 'correct'
                 ? '#2ECC71'
