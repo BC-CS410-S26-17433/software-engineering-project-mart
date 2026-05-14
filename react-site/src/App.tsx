@@ -8,7 +8,7 @@ import { SettingsScreen } from './components/SettingsScreen';
 import { useSession } from './hooks/useSession';
 import { useProgress } from './hooks/useProgress';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
-import { Deck, RoundReplayEntry } from './types';
+import { Deck } from './types';
 import { DeckRepositoryError, loadDecksFromManifest } from './data/deckRepository';
 
 type AppScreen = 'start' | 'deckSelect' | 'gameplay' | 'results' | 'settings';
@@ -22,7 +22,6 @@ const AppContent: React.FC = () => {
   const [bestStreak, setBestStreak] = useState(0);
   const currentStreakRef = useRef(0);
   const [previousHighScore, setPreviousHighScore] = useState(0);
-  const [sessionReplay, setSessionReplay] = useState<RoundReplayEntry[]>([]);
   const { sessionState, startSession, addScore, nextRound, resetSession, pauseSession, resumeSession } = useSession();
   const { loadDeckProgress, saveDeckProgress, updateHighScore, getDeckStats } = useProgress();
     const { settings } = useSettings();
@@ -67,35 +66,18 @@ const AppContent: React.FC = () => {
       setPreviousHighScore(stats.highScore);
       setBestStreak(0);
       currentStreakRef.current = 0;
-      setSessionReplay([]);
       startSession(selectedDeck, settings);
       setCurrentScreen('gameplay');
     }
   };
 
-  const handleAnswerSelected = (
-    isCorrect: boolean,
-    points: number,
-    details: { targetWord: string; selectedAnswer: string; correctAnswer: string; timeSpentSeconds: number },
-  ) => {
+  const handleAnswerSelected = (isCorrect: boolean, points: number) => {
     if (isCorrect || points > 0) {
       addScore(points);
     }
     const next = isCorrect ? currentStreakRef.current + 1 : 0;
     currentStreakRef.current = next;
     setBestStreak((best) => Math.max(best, next));
-    setSessionReplay((previous) => [
-      ...previous,
-      {
-        roundNumber: sessionState.currentRoundIndex + 1,
-        targetWord: details.targetWord,
-        selectedAnswer: details.selectedAnswer,
-        correctAnswer: details.correctAnswer,
-        isCorrect,
-        timeSpentSeconds: details.timeSpentSeconds,
-        pointsEarned: points,
-      },
-    ]);
   };
 
   const handleNextRound = () => {
@@ -116,7 +98,6 @@ const AppContent: React.FC = () => {
   const handlePlayAgain = () => {
     saveDeckProgress();
     updateHighScore(sessionState.score);
-    setSessionReplay([]);
     resetSession();
     setCurrentScreen('start');
   };
@@ -128,7 +109,6 @@ const AppContent: React.FC = () => {
   const handleQuitFromPause = () => {
     saveDeckProgress();
     updateHighScore(sessionState.score);
-    setSessionReplay([]);
     resetSession();
     setCurrentScreen('start');
   };
@@ -183,7 +163,6 @@ const AppContent: React.FC = () => {
           highScore={progressStats.highScore}
           bestStreak={bestStreak}
           isNewHighScore={sessionState.score > previousHighScore && previousHighScore > 0}
-          replay={sessionReplay}
           onPlayAgain={handlePlayAgain}
         />
       )}

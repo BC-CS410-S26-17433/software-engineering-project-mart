@@ -1,5 +1,4 @@
 import React from 'react';
-import { RoundReplayEntry } from '../types';
 
 interface ResultsScreenProps {
   finalScore: number;
@@ -9,7 +8,6 @@ interface ResultsScreenProps {
   highScore?: number;
   bestStreak?: number;
   isNewHighScore?: boolean;
-  replay?: RoundReplayEntry[];
   onPlayAgain: () => void;
 }
 
@@ -21,7 +19,6 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   highScore = 0,
   bestStreak = 0,
   isNewHighScore = false,
-  replay = [],
   onPlayAgain,
 }) => {
   const percentageCorrect = totalQuestions > 0 ? Math.min(100, Math.round((finalScore / (totalQuestions * 100)) * 100)) : 0;
@@ -93,34 +90,6 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           </p>
         )}
       </div>
-
-      {replay.length > 0 && (
-        <div
-          style={{
-            backgroundColor: 'rgba(255, 255, 255, 0.2)',
-            padding: '16px 20px',
-            borderRadius: '8px',
-            marginBottom: '32px',
-            width: 'min(760px, 90vw)',
-            maxHeight: '220px',
-            overflowY: 'auto',
-          }}
-        >
-          <p style={{ fontSize: '18px', fontWeight: 700, marginBottom: '12px' }}>Session Replay Summary</p>
-          {replay.map((entry) => (
-            <p
-              key={`${entry.roundNumber}-${entry.targetWord}`}
-              aria-label={`Round ${entry.roundNumber}: ${entry.targetWord}, answered ${entry.selectedAnswer}, ${
-                entry.isCorrect ? 'correct' : `correct: ${entry.correctAnswer}`
-              }, ${entry.timeSpentSeconds.toFixed(1)} seconds, ${entry.pointsEarned} points`}
-              style={{ margin: '0 0 8px 0', fontSize: '15px' }}
-            >
-              #{entry.roundNumber} {entry.targetWord} → {entry.selectedAnswer} ({entry.timeSpentSeconds.toFixed(1)}s,{' '}
-              {entry.pointsEarned} pts, {entry.isCorrect ? 'correct' : `correct: ${entry.correctAnswer}`})
-            </p>
-          ))}
-        </div>
-      )}
 
       <button
         onClick={onPlayAgain}
