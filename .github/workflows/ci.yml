@@ -25,7 +25,7 @@ jobs:
           cache-dependency-path: react-site/package-lock.json
 
       - name: Install dependencies
-        run: cd react-site && npm ci
+        run: cd react-site && npm install --no-audit --no-fund
 
       - name: Lint
         run: cd react-site && npm run lint
