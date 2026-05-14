@@ -27,6 +27,15 @@ const rounds: Round[] = [
     correctAnswerIndex: 0,
     timeLimit: 30,
   },
+  {
+    cardId: 'c3',
+    targetWord: 'libro',
+    targetPronunciation: 'LEE-broh',
+    shuffledAnswers: ['book', 'pen'],
+    answerImageUrls: ['/images/answers/book.jpg', '/images/answers/pen.jpg'],
+    correctAnswerIndex: 0,
+    timeLimit: 30,
+  },
 ];
 
 describe('GameplayScreen', () => {
@@ -65,9 +74,14 @@ describe('GameplayScreen', () => {
     );
     fireEvent.click(screen.getByLabelText(/Answer option: house/));
     expect(onAnswer).toHaveBeenCalled();
-    const [isCorrect, points] = onAnswer.mock.calls[0];
+    const [isCorrect, points, details] = onAnswer.mock.calls[0];
     expect(isCorrect).toBe(true);
     expect(points).toBeGreaterThan(0);
+    expect(details).toMatchObject({
+      targetWord: 'casa',
+      selectedAnswer: 'house',
+      correctAnswer: 'house',
+    });
   });
 
   it('calls onAnswerSelected with isCorrect=false on wrong answer and ignores subsequent clicks', () => {
@@ -106,13 +120,13 @@ describe('GameplayScreen', () => {
     wrap(
       <GameplayScreen
         rounds={rounds}
-        currentRoundIndex={1}
+        currentRoundIndex={rounds.length - 1}
         currentScore={0}
         onAnswerSelected={() => {}}
         onNextRound={onNext}
       />
     );
-    fireEvent.click(screen.getByLabelText(/Answer option: dog/));
+    fireEvent.click(screen.getByLabelText(/Answer option: book/));
     const continueBtn = screen.getByRole('button', { name: /see results/i });
     fireEvent.click(continueBtn);
     expect(onNext).toHaveBeenCalled();
@@ -133,7 +147,14 @@ describe('GameplayScreen', () => {
     for (let i = 0; i < 31; i++) {
       act(() => void vi.advanceTimersByTime(1000));
     }
-    expect(onAnswer).toHaveBeenCalledWith(false, 0);
+    expect(onAnswer).toHaveBeenCalledWith(
+      false,
+      0,
+      expect.objectContaining({
+        targetWord: 'casa',
+        selectedAnswer: 'Timed out',
+      })
+    );
     expect(screen.getByText(/Time's up/)).toBeInTheDocument();
     onAnswer.mockClear();
     fireEvent.click(screen.getByLabelText(/Answer option: house/));
@@ -182,5 +203,34 @@ describe('GameplayScreen', () => {
     const img = screen.getByAltText('house') as HTMLImageElement;
     fireEvent.error(img);
     expect(img.src).toContain('/images/answers/unknown.jpg');
+  });
+
+  it('shows live progress heatmap statuses', () => {
+    wrap(
+      <GameplayScreen
+        rounds={rounds}
+        currentRoundIndex={0}
+        currentScore={0}
+        onAnswerSelected={() => {}}
+        onNextRound={() => {}}
+      />
+    );
+    expect(screen.getByLabelText(/Live progress heatmap/i)).toBeInTheDocument();
+    expect(screen.getByLabelText('Round 1 status: active')).toBeInTheDocument();
+    expect(screen.getByLabelText('Round 2 status: upcoming')).toBeInTheDocument();
+  });
+
+  it('updates current heatmap status to correct after answering correctly', () => {
+    wrap(
+      <GameplayScreen
+        rounds={rounds}
+        currentRoundIndex={0}
+        currentScore={0}
+        onAnswerSelected={() => {}}
+        onNextRound={() => {}}
+      />
+    );
+    fireEvent.click(screen.getByLabelText(/Answer option: house/));
+    expect(screen.getByLabelText('Round 1 status: correct')).toBeInTheDocument();
   });
 });

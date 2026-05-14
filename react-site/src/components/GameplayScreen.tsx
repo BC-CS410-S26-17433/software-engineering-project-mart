@@ -9,7 +9,11 @@ interface GameplayScreenProps {
   rounds: Round[];
   currentRoundIndex: number;
   currentScore: number;
-  onAnswerSelected: (isCorrect: boolean, points: number) => void;
+  onAnswerSelected: (
+    isCorrect: boolean,
+    points: number,
+    details: { targetWord: string; selectedAnswer: string; correctAnswer: string; timeSpentSeconds: number }
+  ) => void;
   onNextRound: () => void;
   onPause?: () => void;
 }
@@ -26,6 +30,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   const [answered, setAnswered] = useState(false);
   const [timeoutOccurred, setTimeoutOccurred] = useState(false);
   const [streak, setStreak] = useState(0);
+  const [currentAnswerCorrect, setCurrentAnswerCorrect] = useState<boolean | null>(null);
   // eslint-disable-next-line react-hooks/purity
   const roundStartTimeRef = useRef<number>(Date.now());
   const { settings } = useSettings();
@@ -45,6 +50,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     setAnswered(true);
 
     const isCorrect = index === round.correctAnswerIndex;
+    setCurrentAnswerCorrect(isCorrect);
     // eslint-disable-next-line react-hooks/purity
     const timeSpent = (Date.now() - roundStartTimeRef.current) / 1000;
     const newStreak = isCorrect ? streak + 1 : 0;
@@ -58,19 +64,31 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
       settings.difficultyMultiplier
     );
 
-    onAnswerSelected(isCorrect, scoreResult.totalPoints);
+    onAnswerSelected(isCorrect, scoreResult.totalPoints, {
+      targetWord: round.targetWord,
+      selectedAnswer: round.shuffledAnswers[index],
+      correctAnswer: round.shuffledAnswers[round.correctAnswerIndex],
+      timeSpentSeconds: Number(timeSpent.toFixed(1)),
+    });
   };
 
   const handleTimeUp = () => {
     setTimeoutOccurred(true);
     setStreak(0);
-    onAnswerSelected(false, 0);
+    setCurrentAnswerCorrect(false);
+    onAnswerSelected(false, 0, {
+      targetWord: round.targetWord,
+      selectedAnswer: 'Timed out',
+      correctAnswer: round.shuffledAnswers[round.correctAnswerIndex],
+      timeSpentSeconds: round.timeLimit,
+    });
   };
 
   const handleContinue = () => {
     setSelectedAnswerIndex(null);
     setAnswered(false);
     setTimeoutOccurred(false);
+    setCurrentAnswerCorrect(null);
     onNextRound();
   };
 
@@ -85,6 +103,14 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         minHeight: '100vh',
       }}
     >
+      <style>
+        {`
+          @keyframes comboPulse {
+            0% { transform: scale(1); opacity: 0.9; }
+            100% { transform: scale(1.05); opacity: 1; }
+          }
+        `}
+      </style>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'stretch', gap: '16px', marginBottom: '20px' }}>
         <HUD
           round={currentRoundIndex + 1}
@@ -122,6 +148,59 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
           alignItems: 'center',
         }}
       >
+        <div style={{ display: 'flex', gap: '8px', marginBottom: '12px' }} aria-label="Live progress heatmap">
+          {rounds.map((_, index) => {
+            const status =
+              index < currentRoundIndex
+                ? 'completed'
+                : index === currentRoundIndex
+                  ? answered || timeoutOccurred
+                    ? currentAnswerCorrect
+                      ? 'correct'
+                      : 'incorrect'
+                    : 'active'
+                  : 'upcoming';
+            const color =
+              status === 'completed' || status === 'correct'
+                ? '#2ECC71'
+                : status === 'incorrect'
+                  ? '#f44336'
+                  : status === 'active'
+                    ? '#4A90D9'
+                    : '#c8d2dd';
+            return (
+              <span
+                key={index}
+                aria-label={`Round ${index + 1} status: ${status}`}
+                title={`Round ${index + 1}: ${status}`}
+                style={{
+                  width: '18px',
+                  height: '18px',
+                  borderRadius: '4px',
+                  backgroundColor: color,
+                  display: 'inline-block',
+                }}
+              />
+            );
+          })}
+        </div>
+
+        {answered && currentAnswerCorrect && streak >= 3 && (
+          <div
+            style={{
+              marginBottom: '12px',
+              padding: '8px 14px',
+              borderRadius: '999px',
+              backgroundColor: '#ffd166',
+              color: '#1f2d3d',
+              fontWeight: 700,
+              animation: 'comboPulse 0.8s ease-in-out infinite alternate',
+            }}
+          >
+            🔥 Combo x{streak}! Streak bonus activated.
+          </div>
+        )}
+
         <h1 style={{ fontSize: '40px', marginBottom: '8px' }}>What does "{round.targetWord}" mean?</h1>
         <p style={{ fontSize: '18px', color: '#4a5568', marginBottom: '20px' }}>
           Select the correct answer from the images.

@@ -58,4 +58,27 @@ describe('ResultsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /play again/i }));
     expect(onPlayAgain).toHaveBeenCalled();
   });
+
+  it('renders session replay summary when replay data is provided', () => {
+    render(
+      <ResultsScreen
+        finalScore={150}
+        totalQuestions={2}
+        replay={[
+          {
+            roundNumber: 1,
+            targetWord: 'casa',
+            selectedAnswer: 'house',
+            correctAnswer: 'house',
+            isCorrect: true,
+            timeSpentSeconds: 3.2,
+            pointsEarned: 145,
+          },
+        ]}
+        onPlayAgain={() => {}}
+      />
+    );
+    expect(screen.getByText(/Session Replay Summary/i)).toBeInTheDocument();
+    expect(screen.getByText(/#1 casa → house/i)).toBeInTheDocument();
+  });
 });

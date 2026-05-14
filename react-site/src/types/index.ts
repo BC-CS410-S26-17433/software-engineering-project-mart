@@ -51,3 +51,13 @@ export interface ScoreResult {
   streakBonus: number;
   totalPoints: number;
 }
+
+export interface RoundReplayEntry {
+  roundNumber: number;
+  targetWord: string;
+  selectedAnswer: string;
+  correctAnswer: string;
+  isCorrect: boolean;
+  timeSpentSeconds: number;
+  pointsEarned: number;
+}
