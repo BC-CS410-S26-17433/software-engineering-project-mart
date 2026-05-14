@@ -52,7 +52,9 @@ describe('imageLibrary', () => {
       expect(lib.house.confuserImageUrls).toEqual(['/images/answers/car.jpg']);
     });
 
-    it('uses curated card.imageUrl for the correct answer when provided', () => {
+    it('keeps per-answer slug image even when card.imageUrl is provided', () => {
+      // card.imageUrl is reserved for the target-word prompt, not the answer
+      // tile, so the answer tile should use the per-answer slug image.
       const deck: Deck = {
         ...baseDeck,
         cards: [
@@ -68,8 +70,7 @@ describe('imageLibrary', () => {
         ],
       };
       const lib = buildImageLibrary(deck);
-      expect(lib.apple.correctImageUrl).toBe('/images/words/es-004-primary.jpg');
-      // Distractor still falls back to slug image.
+      expect(lib.apple.correctImageUrl).toBe('/images/answers/apple.jpg');
       expect(lib.orange.correctImageUrl).toBe('/images/answers/orange.jpg');
     });
 

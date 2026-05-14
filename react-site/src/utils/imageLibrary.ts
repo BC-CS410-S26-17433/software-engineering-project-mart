@@ -42,10 +42,9 @@ export function buildImageLibrary(deck: Deck): ImageLibrary {
       };
     }
 
-    // Prefer the deck's curated photo for the correct answer when provided.
-    if (card.imageUrl) {
-      library[correctWord].correctImageUrl = card.imageUrl;
-    }
+    // Note: card.imageUrl is reserved for the target-word prompt image and is
+    // not used for the answer tile, so we keep the per-answer photo here.
+
 
     const confusers = card.answers.slice(1).map((word) => getLocalImageForWord(word));
     const uniqueConfusers = Array.from(new Set(confusers));

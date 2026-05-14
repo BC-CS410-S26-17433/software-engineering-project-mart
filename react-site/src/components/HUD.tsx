@@ -41,9 +41,11 @@ export const HUD: React.FC<HUDProps> = ({ round, totalRounds, score, timeLimit, 
   return (
     <div
       style={{
+        flex: 1,
         display: 'flex',
         justifyContent: 'space-between',
         alignItems: 'center',
+        gap: '24px',
         padding: '20px',
         backgroundColor: '#f0f0f0',
         borderRadius: '8px',

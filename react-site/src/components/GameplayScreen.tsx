@@ -85,7 +85,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         minHeight: '100vh',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'stretch', gap: '16px', marginBottom: '20px' }}>
         <HUD
           round={currentRoundIndex + 1}
           totalRounds={rounds.length}
