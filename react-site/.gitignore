@@ -1,4 +1,11 @@
 node_modules/
 dist/
+coverage/
 .env
 .env.local
+*.log
+t.log
+test-out.log
+test-output.txt
+cov2err.txt
+.nyc_output/

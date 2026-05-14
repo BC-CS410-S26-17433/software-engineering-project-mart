@@ -5,7 +5,8 @@ export function calculateScore(
   isCorrect: boolean,
   timeSpent: number,
   streak: number,
-  timeLimit: number = 30
+  timeLimit: number = 30,
+  difficultyMultiplier: number = 1
 ): ScoreResult {
   const basePoints = isCorrect ? 100 : 0;
 
@@ -17,7 +18,8 @@ export function calculateScore(
   // Streak bonus: +25 points at 3x streak threshold
   const streakBonus = isCorrect && streak >= 3 ? 25 : 0;
 
-  const totalPoints = basePoints + speedBonus + streakBonus;
+  const rawTotal = basePoints + speedBonus + streakBonus;
+  const totalPoints = Math.floor(rawTotal * difficultyMultiplier);
 
   return {
     basePoints,

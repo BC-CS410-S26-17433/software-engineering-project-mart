@@ -42,6 +42,11 @@ export function buildImageLibrary(deck: Deck): ImageLibrary {
       };
     }
 
+    // Prefer the deck's curated photo for the correct answer when provided.
+    if (card.imageUrl) {
+      library[correctWord].correctImageUrl = card.imageUrl;
+    }
+
     const confusers = card.answers.slice(1).map((word) => getLocalImageForWord(word));
     const uniqueConfusers = Array.from(new Set(confusers));
     library[correctWord].confuserImageUrls = uniqueConfusers;

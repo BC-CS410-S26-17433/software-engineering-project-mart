@@ -22,6 +22,7 @@ export interface Round {
   cardId: string;
   targetWord: string;
   targetPronunciation: string;
+  targetImageUrl?: string;
   shuffledAnswers: string[];
   answerImageUrls: string[];
   correctAnswerIndex: number;
@@ -35,6 +36,7 @@ export interface SessionState {
   score: number;
   completed: boolean;
   startTime: number;
+  isPaused: boolean;
 }
 
 export interface ProgressState {

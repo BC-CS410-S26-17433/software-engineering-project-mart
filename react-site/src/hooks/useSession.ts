@@ -6,6 +6,7 @@ import {
   getImageForWord,
   pickConfuserWord,
 } from '../utils/imageLibrary';
+import { GameSettings, DEFAULT_SETTINGS } from '../contexts/SettingsContext';
 
 const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
 
@@ -17,12 +18,13 @@ export function useSession() {
     score: 0,
     completed: false,
     startTime: 0,
+    isPaused: false,
   });
 
-  const startSession = (deck: Deck) => {
+  const startSession = (deck: Deck, settings: GameSettings = DEFAULT_SETTINGS) => {
     const imageLibrary = buildImageLibrary(deck);
 
-    const rounds: Round[] = shuffleArray(deck.cards).slice(0, 10).map((card) => {
+    const rounds: Round[] = shuffleArray(deck.cards).slice(0, settings.numCards).map((card) => {
       const correctWord = card.answers[0];
       const distractorWord = card.answers[1] ?? pickConfuserWord(card, deck);
 
@@ -48,10 +50,11 @@ export function useSession() {
         cardId: card.id,
         targetWord: card.targetWord,
         targetPronunciation: card.targetPronunciation,
+        targetImageUrl: card.imageUrl,
         shuffledAnswers,
         answerImageUrls,
         correctAnswerIndex,
-        timeLimit: 30,
+         timeLimit: settings.roundTimeSeconds,
       };
     });
 
@@ -62,6 +65,7 @@ export function useSession() {
       score: 0,
       completed: false,
       startTime: Date.now(),
+      isPaused: false,
     });
   };
 
@@ -90,7 +94,22 @@ export function useSession() {
       score: 0,
       completed: false,
       startTime: 0,
+      isPaused: false,
     });
+  };
+
+  const pauseSession = () => {
+    setSessionState((prev) => ({
+      ...prev,
+      isPaused: true,
+    }));
+  };
+
+  const resumeSession = () => {
+    setSessionState((prev) => ({
+      ...prev,
+      isPaused: false,
+    }));
   };
 
   return {
@@ -99,5 +118,7 @@ export function useSession() {
     addScore,
     nextRound,
     resetSession,
+    pauseSession,
+    resumeSession,
   };
 }
