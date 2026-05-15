@@ -1,0 +1,32 @@
+{
+  "id": "french-advanced",
+  "name": "French Advanced",
+  "description": "Advanced level: academic and professional vocabulary",
+  "language": "French",
+  "cards": [
+    {
+      "id": "fr-014",
+      "targetWord": "développer",
+      "targetPronunciation": "day-veh-loh-PAY",
+      "answers": ["develop", "destroy", "forget", "ignore"],
+      "difficulty": "advanced",
+      "topic": "work"
+    },
+    {
+      "id": "fr-015",
+      "targetWord": "analyser",
+      "targetPronunciation": "ah-nah-lee-ZAY",
+      "answers": ["analyze", "assemble", "arrive", "admire"],
+      "difficulty": "advanced",
+      "topic": "work"
+    },
+    {
+      "id": "fr-016",
+      "targetWord": "rechercher",
+      "targetPronunciation": "ruh-shehr-SHAY",
+      "answers": ["research", "repair", "predict", "measure"],
+      "difficulty": "advanced",
+      "topic": "study"
+    }
+  ]
+}

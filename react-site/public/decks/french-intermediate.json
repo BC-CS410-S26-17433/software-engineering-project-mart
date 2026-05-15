@@ -1,0 +1,48 @@
+{
+  "id": "french-intermediate",
+  "name": "French Intermediate",
+  "description": "Intermediate level: practical action and communication verbs",
+  "language": "French",
+  "cards": [
+    {
+      "id": "fr-006",
+      "targetWord": "marcher",
+      "targetPronunciation": "mar-SHAY",
+      "answers": ["walk", "run", "jump", "sit"],
+      "difficulty": "intermediate",
+      "topic": "actions"
+    },
+    {
+      "id": "fr-007",
+      "targetWord": "parler",
+      "targetPronunciation": "par-LAY",
+      "answers": ["speak", "listen", "write", "read"],
+      "difficulty": "intermediate",
+      "topic": "actions"
+    },
+    {
+      "id": "fr-011",
+      "targetWord": "écrire",
+      "targetPronunciation": "ay-KREER",
+      "answers": ["write", "draw", "erase", "count"],
+      "difficulty": "intermediate",
+      "topic": "actions"
+    },
+    {
+      "id": "fr-012",
+      "targetWord": "courir",
+      "targetPronunciation": "koo-REER",
+      "answers": ["run", "walk", "sleep", "cook"],
+      "difficulty": "intermediate",
+      "topic": "actions"
+    },
+    {
+      "id": "fr-013",
+      "targetWord": "écouter",
+      "targetPronunciation": "ay-koo-TAY",
+      "answers": ["listen", "speak", "read", "jump"],
+      "difficulty": "intermediate",
+      "topic": "actions"
+    }
+  ]
+}

@@ -2,6 +2,9 @@
   "decks": [
     { "id": "spanish-beginner" },
     { "id": "spanish-intermediate" },
-    { "id": "spanish-advanced" }
+    { "id": "spanish-advanced" },
+    { "id": "french-beginner" },
+    { "id": "french-intermediate" },
+    { "id": "french-advanced" }
   ]
 }
