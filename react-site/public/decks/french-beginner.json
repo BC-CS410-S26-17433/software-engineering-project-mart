@@ -64,9 +64,9 @@
       "id": "fr-010",
       "targetWord": "livre",
       "targetPronunciation": "LEE-vruh",
-      "answers": ["book", "pen", "paper", "computer"],
+      "answers": ["book", "pen", "paper", "pencil"],
       "difficulty": "beginner",
-      "topic": "home"
+      "topic": "school"
     }
   ]
 }
