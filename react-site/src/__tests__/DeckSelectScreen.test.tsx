@@ -78,4 +78,19 @@ describe('DeckSelectScreen', () => {
     expect(screen.getByText(/mastered/)).toBeInTheDocument();
     expect(screen.getByText(/50 pts/)).toBeInTheDocument();
   });
+
+  it('renders a button for every deck across multiple languages', () => {
+    const multilingualDecks: Deck[] = [
+      { ...decks[0], id: 'es-b', name: 'Spanish Beginner', language: 'Spanish' },
+      { ...decks[0], id: 'es-i', name: 'Spanish Intermediate', language: 'Spanish' },
+      { ...decks[0], id: 'es-a', name: 'Spanish Advanced', language: 'Spanish' },
+      { ...decks[0], id: 'fr-b', name: 'French Beginner', language: 'French' },
+      { ...decks[0], id: 'fr-i', name: 'French Intermediate', language: 'French' },
+      { ...decks[0], id: 'fr-a', name: 'French Advanced', language: 'French' },
+    ];
+    wrap(<DeckSelectScreen decks={multilingualDecks} onSelectDeck={() => {}} />);
+    for (const deck of multilingualDecks) {
+      expect(screen.getByRole('button', { name: new RegExp(deck.name, 'i') })).toBeInTheDocument();
+    }
+  });
 });

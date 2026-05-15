@@ -1,0 +1,72 @@
+{
+  "id": "french-beginner",
+  "name": "French Beginner",
+  "description": "Beginner level: common home, food, and animal words",
+  "language": "French",
+  "cards": [
+    {
+      "id": "fr-001",
+      "targetWord": "maison",
+      "targetPronunciation": "meh-ZOHN",
+      "answers": ["house", "car", "tree", "book"],
+      "difficulty": "beginner",
+      "topic": "home"
+    },
+    {
+      "id": "fr-002",
+      "targetWord": "chat",
+      "targetPronunciation": "SHAH",
+      "answers": ["cat", "dog", "bird", "fish"],
+      "difficulty": "beginner",
+      "topic": "animals"
+    },
+    {
+      "id": "fr-003",
+      "targetWord": "chien",
+      "targetPronunciation": "SHYEN",
+      "answers": ["dog", "cat", "horse", "rabbit"],
+      "difficulty": "beginner",
+      "topic": "animals"
+    },
+    {
+      "id": "fr-004",
+      "targetWord": "pomme",
+      "targetPronunciation": "POHM",
+      "answers": ["apple", "orange", "banana", "grape"],
+      "difficulty": "beginner",
+      "topic": "food"
+    },
+    {
+      "id": "fr-005",
+      "targetWord": "eau",
+      "targetPronunciation": "OH",
+      "answers": ["water", "juice", "milk", "coffee"],
+      "difficulty": "beginner",
+      "topic": "food"
+    },
+    {
+      "id": "fr-008",
+      "targetWord": "porte",
+      "targetPronunciation": "PORT",
+      "answers": ["door", "window", "wall", "floor"],
+      "difficulty": "beginner",
+      "topic": "home"
+    },
+    {
+      "id": "fr-009",
+      "targetWord": "table",
+      "targetPronunciation": "TAH-bluh",
+      "answers": ["table", "chair", "bed", "desk"],
+      "difficulty": "beginner",
+      "topic": "home"
+    },
+    {
+      "id": "fr-010",
+      "targetWord": "livre",
+      "targetPronunciation": "LEE-vruh",
+      "answers": ["book", "pen", "paper", "pencil"],
+      "difficulty": "beginner",
+      "topic": "school"
+    }
+  ]
+}
