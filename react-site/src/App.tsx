@@ -23,7 +23,7 @@ const AppContent: React.FC = () => {
   const currentStreakRef = useRef(0);
   const [previousHighScore, setPreviousHighScore] = useState(0);
   const { sessionState, startSession, addScore, nextRound, resetSession, pauseSession, resumeSession } = useSession();
-  const { loadDeckProgress, saveDeckProgress, updateHighScore, getDeckStats } = useProgress();
+  const { loadDeckProgress, saveDeckProgress, updateHighScore, getDeckStats, markAsCorrect, markAsNeedsReview } = useProgress();
     const { settings } = useSettings();
   const { loadSettings } = useSettings();
 
@@ -74,6 +74,14 @@ const AppContent: React.FC = () => {
   const handleAnswerSelected = (isCorrect: boolean, points: number) => {
     if (isCorrect || points > 0) {
       addScore(points);
+    }
+    const currentRound = sessionState.rounds[sessionState.currentRoundIndex];
+    if (currentRound) {
+      if (isCorrect) {
+        markAsCorrect(currentRound.cardId);
+      } else {
+        markAsNeedsReview(currentRound.cardId);
+      }
     }
     const next = isCorrect ? currentStreakRef.current + 1 : 0;
     currentStreakRef.current = next;
