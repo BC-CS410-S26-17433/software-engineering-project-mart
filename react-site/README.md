@@ -22,13 +22,6 @@ npm run dev
 
 Visit `http://localhost:5173` to see the prototype in action.
 
-## Remote Access (GitHub Pages)
-
-On merges to `main`, GitHub Actions builds and deploys this app to GitHub Pages.
-
-Expected URL:
-- `https://bc-cs410-s26-17433.github.io/software-engineering-project-mart/`
-
 ## Quality Checks
 
 ```bash
