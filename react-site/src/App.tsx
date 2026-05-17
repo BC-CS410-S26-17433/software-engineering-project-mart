@@ -22,7 +22,7 @@ const AppContent: React.FC = () => {
   const [bestStreak, setBestStreak] = useState(0);
   const currentStreakRef = useRef(0);
   const [previousHighScore, setPreviousHighScore] = useState(0);
-  const { sessionState, startSession, addScore, nextRound, resetSession, pauseSession, resumeSession } = useSession();
+  const { sessionState, startSession, addScore, nextRound, resetSession, pauseSession, resumeSession, recordRoundResult } = useSession();
   const { loadDeckProgress, saveDeckProgress, updateHighScore, getDeckStats, markAsCorrect, markAsNeedsReview } = useProgress();
     const { settings } = useSettings();
   const { loadSettings } = useSettings();
@@ -71,7 +71,7 @@ const AppContent: React.FC = () => {
     }
   };
 
-  const handleAnswerSelected = (isCorrect: boolean, points: number) => {
+  const handleAnswerSelected = (isCorrect: boolean, points: number, selectedAnswer: string | null) => {
     if (isCorrect || points > 0) {
       addScore(points);
     }
@@ -82,6 +82,13 @@ const AppContent: React.FC = () => {
       } else {
         markAsNeedsReview(currentRound.cardId);
       }
+      recordRoundResult({
+        cardId: currentRound.cardId,
+        targetWord: currentRound.targetWord,
+        correctAnswer: currentRound.shuffledAnswers[currentRound.correctAnswerIndex],
+        selectedAnswer,
+        isCorrect,
+      });
     }
     const next = isCorrect ? currentStreakRef.current + 1 : 0;
     currentStreakRef.current = next;
@@ -171,6 +178,7 @@ const AppContent: React.FC = () => {
           highScore={progressStats.highScore}
           bestStreak={bestStreak}
           isNewHighScore={sessionState.score > previousHighScore && previousHighScore > 0}
+          roundResults={sessionState.roundResults}
           onPlayAgain={handlePlayAgain}
         />
       )}

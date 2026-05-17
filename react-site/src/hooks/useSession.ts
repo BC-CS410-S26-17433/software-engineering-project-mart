@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { SessionState, Deck, Round } from '../types';
+import { SessionState, Deck, Round, RoundResult } from '../types';
 import { shuffleArray, findCorrectAnswerIndex } from '../utils/scoring';
 import {
   buildImageLibrary,
@@ -19,6 +19,7 @@ export function useSession() {
     completed: false,
     startTime: 0,
     isPaused: false,
+    roundResults: [],
   });
 
   const startSession = (deck: Deck, settings: GameSettings = DEFAULT_SETTINGS) => {
@@ -66,7 +67,15 @@ export function useSession() {
       completed: false,
       startTime: Date.now(),
       isPaused: false,
+      roundResults: [],
     });
+  };
+
+  const recordRoundResult = (result: RoundResult) => {
+    setSessionState((prev) => ({
+      ...prev,
+      roundResults: [...prev.roundResults, result],
+    }));
   };
 
   const addScore = (points: number) => {
@@ -95,6 +104,7 @@ export function useSession() {
       completed: false,
       startTime: 0,
       isPaused: false,
+      roundResults: [],
     });
   };
 
@@ -120,5 +130,6 @@ export function useSession() {
     resetSession,
     pauseSession,
     resumeSession,
+    recordRoundResult,
   };
 }

@@ -133,7 +133,7 @@ describe('GameplayScreen', () => {
     for (let i = 0; i < 31; i++) {
       act(() => void vi.advanceTimersByTime(1000));
     }
-    expect(onAnswer).toHaveBeenCalledWith(false, 0);
+    expect(onAnswer).toHaveBeenCalledWith(false, 0, null);
     expect(screen.getByText(/Time's up/)).toBeInTheDocument();
     onAnswer.mockClear();
     fireEvent.click(screen.getByLabelText(/Answer option: house/));

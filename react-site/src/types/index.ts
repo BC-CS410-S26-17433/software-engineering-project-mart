@@ -29,6 +29,14 @@ export interface Round {
   timeLimit: number;
 }
 
+export interface RoundResult {
+  cardId: string;
+  targetWord: string;
+  correctAnswer: string;
+  selectedAnswer: string | null; // null when the round timed out
+  isCorrect: boolean;
+}
+
 export interface SessionState {
   currentDeck: Deck | null;
   currentRoundIndex: number;
@@ -37,6 +45,7 @@ export interface SessionState {
   completed: boolean;
   startTime: number;
   isPaused: boolean;
+  roundResults: RoundResult[];
 }
 
 export interface ProgressState {

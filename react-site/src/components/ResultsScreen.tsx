@@ -1,4 +1,5 @@
 import React from 'react';
+import { RoundResult } from '../types';
 
 interface ResultsScreenProps {
   finalScore: number;
@@ -8,6 +9,7 @@ interface ResultsScreenProps {
   highScore?: number;
   bestStreak?: number;
   isNewHighScore?: boolean;
+  roundResults?: RoundResult[];
   onPlayAgain: () => void;
 }
 
@@ -19,9 +21,12 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   highScore = 0,
   bestStreak = 0,
   isNewHighScore = false,
+  roundResults = [],
   onPlayAgain,
 }) => {
   const percentageCorrect = totalQuestions > 0 ? Math.min(100, Math.round((finalScore / (totalQuestions * 100)) * 100)) : 0;
+  const correctResults = roundResults.filter((r) => r.isCorrect);
+  const incorrectResults = roundResults.filter((r) => !r.isCorrect);
 
   return (
     <div
@@ -106,6 +111,79 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       >
         Play Again
       </button>
+
+      {roundResults.length > 0 && (
+        <section
+          aria-label="Answer review"
+          style={{
+            marginTop: '40px',
+            width: '100%',
+            maxWidth: '720px',
+            display: 'grid',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: '20px',
+          }}
+        >
+          <div
+            style={{
+              backgroundColor: 'rgba(46, 204, 113, 0.18)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              borderRadius: '8px',
+              padding: '16px 20px',
+            }}
+          >
+            <h2 style={{ fontSize: '20px', marginTop: 0, marginBottom: '12px' }}>
+              ✅ Got Right ({correctResults.length})
+            </h2>
+            {correctResults.length === 0 ? (
+              <p style={{ fontSize: '14px', opacity: 0.85, margin: 0 }}>None this round.</p>
+            ) : (
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                {correctResults.map((r, i) => (
+                  <li
+                    key={`${r.cardId}-${i}`}
+                    style={{ fontSize: '15px', marginBottom: '6px', lineHeight: 1.4 }}
+                  >
+                    <strong>{r.targetWord}</strong> &rarr; {r.correctAnswer}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div
+            style={{
+              backgroundColor: 'rgba(231, 76, 60, 0.18)',
+              border: '1px solid rgba(255,255,255,0.25)',
+              borderRadius: '8px',
+              padding: '16px 20px',
+            }}
+          >
+            <h2 style={{ fontSize: '20px', marginTop: 0, marginBottom: '12px' }}>
+              ❌ Needs Review ({incorrectResults.length})
+            </h2>
+            {incorrectResults.length === 0 ? (
+              <p style={{ fontSize: '14px', opacity: 0.85, margin: 0 }}>Perfect round!</p>
+            ) : (
+              <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
+                {incorrectResults.map((r, i) => (
+                  <li
+                    key={`${r.cardId}-${i}`}
+                    style={{ fontSize: '15px', marginBottom: '8px', lineHeight: 1.4 }}
+                  >
+                    <div>
+                      <strong>{r.targetWord}</strong> &rarr; {r.correctAnswer}
+                    </div>
+                    <div style={{ fontSize: '13px', opacity: 0.9 }}>
+                      Your answer: {r.selectedAnswer ?? '⏰ no answer'}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </section>
+      )}
     </div>
   );
 };

@@ -9,7 +9,7 @@ interface GameplayScreenProps {
   rounds: Round[];
   currentRoundIndex: number;
   currentScore: number;
-  onAnswerSelected: (isCorrect: boolean, points: number) => void;
+  onAnswerSelected: (isCorrect: boolean, points: number, selectedAnswer: string | null) => void;
   onNextRound: () => void;
   onPause?: () => void;
 }
@@ -58,13 +58,13 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
       settings.difficultyMultiplier
     );
 
-    onAnswerSelected(isCorrect, scoreResult.totalPoints);
+    onAnswerSelected(isCorrect, scoreResult.totalPoints, round.shuffledAnswers[index]);
   };
 
   const handleTimeUp = () => {
     setTimeoutOccurred(true);
     setStreak(0);
-    onAnswerSelected(false, 0);
+    onAnswerSelected(false, 0, null);
   };
 
   const handleContinue = () => {
