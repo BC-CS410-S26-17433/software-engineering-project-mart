@@ -22,8 +22,11 @@ function renderScreen(props: Partial<React.ComponentProps<typeof GameplayScreen>
   render(
     <SettingsProvider>
       <GameplayScreen
-        rounds={[round]}
-        currentRoundIndex={0}
+        round={round}
+        roundNumber={1}
+        totalRounds={1}
+        streak={0}
+        isLastRound={true}
         currentScore={0}
         onAnswerSelected={onAnswerSelected}
         onNextRound={onNextRound}

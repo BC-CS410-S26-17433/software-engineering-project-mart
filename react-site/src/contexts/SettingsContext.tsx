@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
 import React, { createContext, useState, useContext } from 'react';
+import { readJson, writeJson, removeKey } from '../utils/storage';
 
 export interface GameSettings {
   roundTimeSeconds: number; // 15-60 seconds
@@ -28,36 +29,23 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   const [settings, setSettings] = useState<GameSettings>(DEFAULT_SETTINGS);
 
   const loadSettings = () => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as GameSettings;
-        setSettings(parsed);
-      }
-    } catch (error) {
-      console.warn('Failed to load settings:', error);
+    const stored = readJson<GameSettings | null>(STORAGE_KEY, null, 'settings');
+    if (stored) {
+      setSettings(stored);
     }
   };
 
   const updateSettings = (newSettings: Partial<GameSettings>) => {
     setSettings((prev) => {
       const updated = { ...prev, ...newSettings };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-      } catch (error) {
-        console.warn('Failed to save settings:', error);
-      }
+      writeJson(STORAGE_KEY, updated, 'settings');
       return updated;
     });
   };
 
   const resetSettings = () => {
     setSettings(DEFAULT_SETTINGS);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch (error) {
-      console.warn('Failed to reset settings:', error);
-    }
+    removeKey(STORAGE_KEY, 'settings');
   };
 
   return (

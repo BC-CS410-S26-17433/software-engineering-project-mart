@@ -40,8 +40,11 @@ describe('GameplayScreen', () => {
   it('renders the question and two answer buttons', () => {
     wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={0}
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
         currentScore={0}
         onAnswerSelected={() => {}}
         onNextRound={() => {}}
@@ -56,8 +59,11 @@ describe('GameplayScreen', () => {
     const onAnswer = vi.fn();
     wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={0}
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
         currentScore={0}
         onAnswerSelected={onAnswer}
         onNextRound={() => {}}
@@ -74,8 +80,11 @@ describe('GameplayScreen', () => {
     const onAnswer = vi.fn();
     wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={0}
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
         currentScore={0}
         onAnswerSelected={onAnswer}
         onNextRound={() => {}}
@@ -90,8 +99,11 @@ describe('GameplayScreen', () => {
   it('shows "Next Question" when there are more rounds', () => {
     wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={0}
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
         currentScore={0}
         onAnswerSelected={() => {}}
         onNextRound={() => {}}
@@ -105,8 +117,11 @@ describe('GameplayScreen', () => {
     const onNext = vi.fn();
     wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={1}
+        round={rounds[1]}
+        roundNumber={2}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={true}
         currentScore={0}
         onAnswerSelected={() => {}}
         onNextRound={onNext}
@@ -122,8 +137,11 @@ describe('GameplayScreen', () => {
     const onAnswer = vi.fn();
     wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={0}
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
         currentScore={0}
         onAnswerSelected={onAnswer}
         onNextRound={() => {}}
@@ -144,8 +162,11 @@ describe('GameplayScreen', () => {
     const onPause = vi.fn();
     const { rerender } = wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={0}
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
         currentScore={0}
         onAnswerSelected={() => {}}
         onNextRound={() => {}}
@@ -158,8 +179,11 @@ describe('GameplayScreen', () => {
     rerender(
       <SettingsProvider>
         <GameplayScreen
-          rounds={rounds}
-          currentRoundIndex={0}
+          round={rounds[0]}
+          roundNumber={1}
+          totalRounds={rounds.length}
+          streak={0}
+          isLastRound={false}
           currentScore={0}
           onAnswerSelected={() => {}}
           onNextRound={() => {}}
@@ -172,8 +196,11 @@ describe('GameplayScreen', () => {
   it('falls back to unknown image when answer image fails to load', () => {
     wrap(
       <GameplayScreen
-        rounds={rounds}
-        currentRoundIndex={0}
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
         currentScore={0}
         onAnswerSelected={() => {}}
         onNextRound={() => {}}

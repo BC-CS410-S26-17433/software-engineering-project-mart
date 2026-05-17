@@ -51,7 +51,6 @@ export interface SessionState {
 export interface ProgressState {
   masteredCards: Set<string>;
   reviewCards: Set<string>;
-  newCards: Set<string>;
 }
 
 export interface ScoreResult {
