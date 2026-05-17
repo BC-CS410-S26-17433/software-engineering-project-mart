@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect, useRef } from 'react';
+import React, { useCallback, useState, useEffect } from 'react';
 import { StartScreen } from './components/StartScreen';
 import { DeckSelectScreen } from './components/DeckSelectScreen';
 import { GameplayScreen } from './components/GameplayScreen';
@@ -20,7 +20,7 @@ const AppContent: React.FC = () => {
   const [isDecksLoading, setIsDecksLoading] = useState(false);
   const [progressStats, setProgressStats] = useState({ masteredCount: 0, reviewCount: 0, highScore: 0 });
   const [bestStreak, setBestStreak] = useState(0);
-  const currentStreakRef = useRef(0);
+  const [currentStreak, setCurrentStreak] = useState(0);
   const [previousHighScore, setPreviousHighScore] = useState(0);
   const { sessionState, startSession, addScore, nextRound, resetSession, pauseSession, resumeSession, recordRoundResult } = useSession();
   const { loadDeckProgress, saveDeckProgress, updateHighScore, getDeckStats, markAsCorrect, markAsNeedsReview } = useProgress();
@@ -65,7 +65,7 @@ const AppContent: React.FC = () => {
       const stats = getDeckStats(deckId);
       setPreviousHighScore(stats.highScore);
       setBestStreak(0);
-      currentStreakRef.current = 0;
+      setCurrentStreak(0);
       startSession(selectedDeck, settings);
       setCurrentScreen('gameplay');
     }
@@ -90,8 +90,8 @@ const AppContent: React.FC = () => {
         isCorrect,
       });
     }
-    const next = isCorrect ? currentStreakRef.current + 1 : 0;
-    currentStreakRef.current = next;
+    const next = isCorrect ? currentStreak + 1 : 0;
+    setCurrentStreak(next);
     setBestStreak((best) => Math.max(best, next));
   };
 
@@ -156,9 +156,12 @@ const AppContent: React.FC = () => {
       {currentScreen === 'gameplay' && sessionState.currentDeck && (
         <>
           <GameplayScreen
-            rounds={sessionState.rounds}
-            currentRoundIndex={sessionState.currentRoundIndex}
+            round={sessionState.rounds[sessionState.currentRoundIndex]}
+            roundNumber={sessionState.currentRoundIndex + 1}
+            totalRounds={sessionState.rounds.length}
             currentScore={sessionState.score}
+            streak={currentStreak}
+            isLastRound={sessionState.currentRoundIndex >= sessionState.rounds.length - 1}
             onAnswerSelected={handleAnswerSelected}
             onNextRound={handleNextRound}
             onPause={pauseSession}

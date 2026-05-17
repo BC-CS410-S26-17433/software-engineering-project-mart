@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ProgressState } from '../types';
+import { readJson, writeJson } from '../utils/storage';
 
 const STORAGE_KEY = 'linguaplay_progress';
 
@@ -23,121 +24,76 @@ const DEFAULT_DECK_PROGRESS: DeckProgress = {
   highScore: 0,
 };
 
-export function useProgress() {
-  const [progress, setProgress] = useState<ProgressState>({
-    masteredCards: new Set(),
-    reviewCards: new Set(),
-    newCards: new Set(),
-  });
+const emptyProgress = (): ProgressState => ({
+  masteredCards: new Set(),
+  reviewCards: new Set(),
+});
 
+const loadAll = (): StoredProgress => readJson<StoredProgress>(STORAGE_KEY, {}, 'progress');
+
+export function useProgress() {
+  const [progress, setProgress] = useState<ProgressState>(emptyProgress);
   const [currentDeckId, setCurrentDeckId] = useState<string | null>(null);
 
-  // Load all progress from localStorage on mount
+  // Touch storage once on mount so a corrupt entry surfaces immediately.
   useEffect(() => {
     try {
       localStorage.getItem(STORAGE_KEY);
-      // Progress is loaded lazily per deck via loadDeckProgress
     } catch (error) {
       console.warn('Failed to load progress from localStorage:', error);
     }
   }, []);
 
-  // Load progress for a specific deck
   const loadDeckProgress = useCallback((deckId: string) => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const allProgress: StoredProgress = stored ? JSON.parse(stored) : {};
-      const deckProgress = allProgress[deckId] || DEFAULT_DECK_PROGRESS;
-
-      setCurrentDeckId(deckId);
-      setProgress({
-        masteredCards: new Set(deckProgress.masteredCards),
-        reviewCards: new Set(deckProgress.reviewCards),
-        newCards: new Set(),
-      });
-    } catch (error) {
-      console.warn(`Failed to load progress for deck ${deckId}:`, error);
-      setProgress({
-        masteredCards: new Set(),
-        reviewCards: new Set(),
-        newCards: new Set(),
-      });
-    }
+    const allProgress = loadAll();
+    const deckProgress = allProgress[deckId] || DEFAULT_DECK_PROGRESS;
+    setCurrentDeckId(deckId);
+    setProgress({
+      masteredCards: new Set(deckProgress.masteredCards),
+      reviewCards: new Set(deckProgress.reviewCards),
+    });
   }, []);
 
-  // Save current progress to localStorage
   const saveDeckProgress = useCallback(() => {
     if (!currentDeckId) return;
-
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      const allProgress: StoredProgress = stored ? JSON.parse(stored) : {};
-
-      allProgress[currentDeckId] = {
-        masteredCards: Array.from(progress.masteredCards),
-        reviewCards: Array.from(progress.reviewCards),
-        lastPlayedDate: Date.now(),
-        totalSessions: (allProgress[currentDeckId]?.totalSessions || 0) + 1,
-        highScore: allProgress[currentDeckId]?.highScore || 0,
-      };
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
-    } catch (error) {
-      console.warn('Failed to save progress to localStorage:', error);
-    }
+    const allProgress = loadAll();
+    allProgress[currentDeckId] = {
+      masteredCards: Array.from(progress.masteredCards),
+      reviewCards: Array.from(progress.reviewCards),
+      lastPlayedDate: Date.now(),
+      totalSessions: (allProgress[currentDeckId]?.totalSessions || 0) + 1,
+      highScore: allProgress[currentDeckId]?.highScore || 0,
+    };
+    writeJson(STORAGE_KEY, allProgress, 'progress');
   }, [currentDeckId, progress]);
 
-  // Update high score for current deck
   const updateHighScore = useCallback(
     (score: number) => {
       if (!currentDeckId) return;
-
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        const allProgress: StoredProgress = stored ? JSON.parse(stored) : {};
-
-        if (!allProgress[currentDeckId]) {
-          allProgress[currentDeckId] = DEFAULT_DECK_PROGRESS;
-        }
-
-        allProgress[currentDeckId].highScore = Math.max(allProgress[currentDeckId].highScore || 0, score);
-
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(allProgress));
-      } catch (error) {
-        console.warn('Failed to update high score:', error);
+      const allProgress = loadAll();
+      if (!allProgress[currentDeckId]) {
+        allProgress[currentDeckId] = { ...DEFAULT_DECK_PROGRESS };
       }
+      allProgress[currentDeckId].highScore = Math.max(
+        allProgress[currentDeckId].highScore || 0,
+        score,
+      );
+      writeJson(STORAGE_KEY, allProgress, 'high score');
     },
     [currentDeckId],
   );
 
-  // Get deck stats (for display in UI)
-  const getDeckStats = useCallback(
-    (deckId: string) => {
-      try {
-        const stored = localStorage.getItem(STORAGE_KEY);
-        const allProgress: StoredProgress = stored ? JSON.parse(stored) : {};
-        const deckProgress = allProgress[deckId] || DEFAULT_DECK_PROGRESS;
-
-        return {
-          masteredCount: deckProgress.masteredCards.length,
-          reviewCount: deckProgress.reviewCards.length,
-          lastPlayedDate: deckProgress.lastPlayedDate,
-          totalSessions: deckProgress.totalSessions,
-          highScore: deckProgress.highScore,
-        };
-      } catch (error) {
-        console.warn(`Failed to get stats for deck ${deckId}:`, error);
-        return {
-          masteredCount: 0,
-          reviewCount: 0,
-          lastPlayedDate: 0,
-          totalSessions: 0,
-          highScore: 0,
-        };
-      }
-    },
-    [],
-  );
+  const getDeckStats = useCallback((deckId: string) => {
+    const allProgress = loadAll();
+    const deckProgress = allProgress[deckId] || DEFAULT_DECK_PROGRESS;
+    return {
+      masteredCount: deckProgress.masteredCards.length,
+      reviewCount: deckProgress.reviewCards.length,
+      lastPlayedDate: deckProgress.lastPlayedDate,
+      totalSessions: deckProgress.totalSessions,
+      highScore: deckProgress.highScore,
+    };
+  }, []);
 
   const markAsCorrect = (cardId: string) => {
     setProgress((prev) => {
@@ -145,11 +101,7 @@ export function useProgress() {
       const newReview = new Set(prev.reviewCards);
       newReview.delete(cardId);
       newMastered.add(cardId);
-      return {
-        ...prev,
-        masteredCards: newMastered,
-        reviewCards: newReview,
-      };
+      return { masteredCards: newMastered, reviewCards: newReview };
     });
   };
 
@@ -157,19 +109,12 @@ export function useProgress() {
     setProgress((prev) => {
       const newReview = new Set(prev.reviewCards);
       newReview.add(cardId);
-      return {
-        ...prev,
-        reviewCards: newReview,
-      };
+      return { ...prev, reviewCards: newReview };
     });
   };
 
   const clearProgress = useCallback(() => {
-    setProgress({
-      masteredCards: new Set(),
-      reviewCards: new Set(),
-      newCards: new Set(),
-    });
+    setProgress(emptyProgress());
     setCurrentDeckId(null);
   }, []);
 

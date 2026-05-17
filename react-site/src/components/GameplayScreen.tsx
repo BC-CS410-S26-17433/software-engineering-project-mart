@@ -2,22 +2,32 @@ import React, { useState, useRef, useEffect } from 'react';
 import { Round } from '../types';
 import { calculateScore } from '../utils/scoring';
 import { useSettings } from '../contexts/SettingsContext';
+import { COLORS } from '../theme';
+import { Button } from './Button';
 
 import { HUD } from './HUD';
 
 interface GameplayScreenProps {
-  rounds: Round[];
-  currentRoundIndex: number;
+  round: Round;
+  roundNumber: number; // 1-based for display
+  totalRounds: number;
   currentScore: number;
+  streak: number;
+  isLastRound: boolean;
   onAnswerSelected: (isCorrect: boolean, points: number, selectedAnswer: string | null) => void;
   onNextRound: () => void;
   onPause?: () => void;
 }
 
+const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
+
 export const GameplayScreen: React.FC<GameplayScreenProps> = ({
-  rounds,
-  currentRoundIndex,
+  round,
+  roundNumber,
+  totalRounds,
   currentScore,
+  streak,
+  isLastRound,
   onAnswerSelected,
   onNextRound,
   onPause,
@@ -25,18 +35,12 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
   const [timeoutOccurred, setTimeoutOccurred] = useState(false);
-  const [streak, setStreak] = useState(0);
-  // eslint-disable-next-line react-hooks/purity
   const roundStartTimeRef = useRef<number>(Date.now());
   const { settings } = useSettings();
 
-  const fallbackImage = '/images/answers/unknown.jpg';
-
-  const round = rounds[currentRoundIndex];
-
   useEffect(() => {
     roundStartTimeRef.current = Date.now();
-  }, [currentRoundIndex]);
+  }, [roundNumber]);
 
   const handleAnswer = (index: number) => {
     if (answered || timeoutOccurred) return;
@@ -45,17 +49,15 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     setAnswered(true);
 
     const isCorrect = index === round.correctAnswerIndex;
-    // eslint-disable-next-line react-hooks/purity
     const timeSpent = (Date.now() - roundStartTimeRef.current) / 1000;
-    const newStreak = isCorrect ? streak + 1 : 0;
-    setStreak(newStreak);
+    const nextStreak = isCorrect ? streak + 1 : 0;
 
     const scoreResult = calculateScore(
       isCorrect,
       timeSpent,
-      newStreak,
+      nextStreak,
       round.timeLimit,
-      settings.difficultyMultiplier
+      settings.difficultyMultiplier,
     );
 
     onAnswerSelected(isCorrect, scoreResult.totalPoints, round.shuffledAnswers[index]);
@@ -63,7 +65,6 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
 
   const handleTimeUp = () => {
     setTimeoutOccurred(true);
-    setStreak(0);
     onAnswerSelected(false, 0, null);
   };
 
@@ -81,35 +82,31 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         flexDirection: 'column',
         padding: '20px',
         fontFamily: 'Arial, sans-serif',
-        backgroundColor: '#f9f9f9',
+        backgroundColor: COLORS.HUD_BACKGROUND,
         minHeight: '100vh',
       }}
     >
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'stretch', gap: '16px', marginBottom: '20px' }}>
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'stretch',
+          gap: '16px',
+          marginBottom: '20px',
+        }}
+      >
         <HUD
-          round={currentRoundIndex + 1}
-          totalRounds={rounds.length}
+          round={roundNumber}
+          totalRounds={totalRounds}
           score={currentScore}
           timeLimit={round.timeLimit}
           onTimeUp={handleTimeUp}
           streak={streak}
         />
         {onPause && (
-          <button
-            onClick={onPause}
-            style={{
-              padding: '10px 20px',
-              fontSize: '16px',
-              backgroundColor: '#FFA500',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-            }}
-          >
+          <Button variant="warning" size="md" onClick={onPause}>
             ⏸ Pause
-          </button>
+          </Button>
         )}
       </div>
 
@@ -123,7 +120,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         }}
       >
         <h1 style={{ fontSize: '40px', marginBottom: '8px' }}>What does "{round.targetWord}" mean?</h1>
-        <p style={{ fontSize: '18px', color: '#4a5568', marginBottom: '20px' }}>
+        <p style={{ fontSize: '18px', color: COLORS.TEXT_MUTED, marginBottom: '20px' }}>
           Select the correct answer from the images.
         </p>
 
@@ -145,12 +142,12 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
                 border:
                   selectedAnswerIndex === index
                     ? (answered || timeoutOccurred) && index === round.correctAnswerIndex
-                      ? '3px solid #4CAF50'
-                      : '3px solid #f44336'
+                      ? `3px solid ${COLORS.SUCCESS}`
+                      : `3px solid ${COLORS.DANGER}`
                     : '3px solid #c8d2dd',
                 borderRadius: '10px',
                 padding: '8px',
-                backgroundColor: '#ffffff',
+                backgroundColor: COLORS.WHITE,
                 cursor: answered || timeoutOccurred ? 'not-allowed' : 'pointer',
                 opacity: answered || timeoutOccurred ? 0.8 : 1,
                 position: 'relative',
@@ -162,7 +159,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
                 alt={answer}
                 onError={(event) => {
                   event.currentTarget.onerror = null;
-                  event.currentTarget.src = fallbackImage;
+                  event.currentTarget.src = FALLBACK_IMAGE;
                 }}
                 style={{
                   width: '220px',
@@ -177,30 +174,24 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         </div>
 
         {selectedAnswerIndex !== null && (answered || timeoutOccurred) && (
-          <p style={{ marginTop: '14px', fontSize: '18px', fontWeight: 700, color: '#1f2d3d' }}>
+          <p style={{ marginTop: '14px', fontSize: '18px', fontWeight: 700, color: COLORS.TEXT_DARK }}>
             {round.shuffledAnswers[selectedAnswerIndex]}
           </p>
         )}
 
-        {timeoutOccurred && <p style={{ color: 'red', fontSize: '18px', marginTop: '20px' }}>⏰ Time's up!</p>}
+        {timeoutOccurred && (
+          <p style={{ color: 'red', fontSize: '18px', marginTop: '20px' }}>⏰ Time's up!</p>
+        )}
 
         {(answered || timeoutOccurred) && (
-          <button
+          <Button
+            variant="primary"
+            size="lg"
             onClick={handleContinue}
-            style={{
-              marginTop: '30px',
-              padding: '15px 40px',
-              fontSize: '18px',
-              backgroundColor: '#4A90D9',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-            }}
+            style={{ marginTop: '30px' }}
           >
-            {currentRoundIndex < rounds.length - 1 ? 'Next Question' : 'See Results'}
-          </button>
+            {isLastRound ? 'See Results' : 'Next Question'}
+          </Button>
         )}
       </div>
     </div>
