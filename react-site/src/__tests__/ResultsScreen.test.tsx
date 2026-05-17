@@ -58,4 +58,34 @@ describe('ResultsScreen', () => {
     fireEvent.click(screen.getByRole('button', { name: /play again/i }));
     expect(onPlayAgain).toHaveBeenCalled();
   });
+
+  it('omits the answer review section when no roundResults are provided', () => {
+    render(<ResultsScreen finalScore={0} totalQuestions={1} onPlayAgain={() => {}} />);
+    expect(screen.queryByRole('region', { name: /answer review/i })).not.toBeInTheDocument();
+  });
+
+  it('renders right and wrong answer words from roundResults', () => {
+    render(
+      <ResultsScreen
+        finalScore={200}
+        totalQuestions={3}
+        onPlayAgain={() => {}}
+        roundResults={[
+          { cardId: 'c1', targetWord: 'casa', correctAnswer: 'house', selectedAnswer: 'house', isCorrect: true },
+          { cardId: 'c2', targetWord: 'perro', correctAnswer: 'dog', selectedAnswer: 'cat', isCorrect: false },
+          { cardId: 'c3', targetWord: 'gato', correctAnswer: 'cat', selectedAnswer: null, isCorrect: false },
+        ]}
+      />
+    );
+
+    const review = screen.getByRole('region', { name: /answer review/i });
+    expect(review).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Got Right \(1\)/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Needs Review \(2\)/ })).toBeInTheDocument();
+    expect(screen.getByText('casa')).toBeInTheDocument();
+    expect(screen.getByText('perro')).toBeInTheDocument();
+    expect(screen.getByText('gato')).toBeInTheDocument();
+    expect(screen.getByText(/Your answer: cat/)).toBeInTheDocument();
+    expect(screen.getByText(/no answer/)).toBeInTheDocument();
+  });
 });
