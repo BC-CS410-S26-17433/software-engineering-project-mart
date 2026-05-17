@@ -35,11 +35,21 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
   const [timeoutOccurred, setTimeoutOccurred] = useState(false);
-  const roundStartTimeRef = useRef<number>(Date.now());
+  const roundStartTimeRef = useRef<number>(0);
+  const elapsedTimeRef = useRef<number>(0);
   const { settings } = useSettings();
 
   useEffect(() => {
     roundStartTimeRef.current = Date.now();
+    elapsedTimeRef.current = 0;
+
+    const intervalId = window.setInterval(() => {
+      elapsedTimeRef.current = (Date.now() - roundStartTimeRef.current) / 1000;
+    }, 50);
+
+    return () => {
+      window.clearInterval(intervalId);
+    };
   }, [roundNumber]);
 
   const handleAnswer = (index: number) => {
@@ -49,7 +59,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     setAnswered(true);
 
     const isCorrect = index === round.correctAnswerIndex;
-    const timeSpent = (Date.now() - roundStartTimeRef.current) / 1000;
+    const timeSpent = elapsedTimeRef.current;
     const nextStreak = isCorrect ? streak + 1 : 0;
 
     const scoreResult = calculateScore(
