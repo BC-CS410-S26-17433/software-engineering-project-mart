@@ -5,12 +5,21 @@ import { STORAGE_VERSION } from '../utils/storage';
 
 const STORAGE_KEY = 'linguaplay_progress';
 
+type StoredDeckProgress = {
+  masteredCards: string[];
+  reviewCards: string[];
+  lastPlayedDate: number;
+  totalSessions: number;
+  highScore: number;
+  streaks?: Record<string, number>;
+};
+
 function seed(value: unknown): string {
   return JSON.stringify({ v: STORAGE_VERSION, data: value });
 }
 
-function readStored(): any {
-  return JSON.parse(localStorage.getItem(STORAGE_KEY)!).data;
+function readStored(): Record<string, StoredDeckProgress> {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY)!).data as Record<string, StoredDeckProgress>;
 }
 
 describe('useProgress', () => {

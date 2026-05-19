@@ -1,7 +1,9 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { 
-  DeckRepositoryError, 
-  loadDeckIdsFromManifest 
+import {
+  DeckRepositoryError,
+  loadDeckIdsFromManifest,
+  loadDeckById,
+  isValidDeckId,
 } from '../data/deckRepository';
 
 // Mock fetch globally
@@ -190,5 +192,74 @@ describe('loadDeckIdsFromManifest', () => {
       expect(error).toBeInstanceOf(DeckRepositoryError);
       expect((error as DeckRepositoryError).code).toBe('NETWORK');
     }
+  });
+});
+
+describe('deck id validation', () => {
+  beforeEach(() => {
+    mockFetch.mockClear();
+  });
+
+  describe('isValidDeckId', () => {
+    it.each([
+      ['spanish-beginner', true],
+      ['es-001', true],
+      ['a', true],
+      ['0', true],
+      ['', false],
+      ['-leading-dash', false],
+      ['Spanish-Beginner', false], // uppercase not allowed -> avoids case-fold ambiguity
+      ['has space', false],
+      ['../etc/passwd', false],
+      ['..%2fsecret', false],
+      ['//evil.com/x', false],
+      ['javascript:alert(1)', false],
+      ['x?query=1', false],
+      ['x#frag', false],
+      ['has.dot', false],
+      ['has/slash', false],
+      ['has\\backslash', false],
+      ['x'.repeat(65), false], // length cap
+    ])('isValidDeckId(%j) === %s', (input, expected) => {
+      expect(isValidDeckId(input)).toBe(expected);
+    });
+
+    it('rejects non-strings', () => {
+      expect(isValidDeckId(123 as unknown)).toBe(false);
+      expect(isValidDeckId(null)).toBe(false);
+      expect(isValidDeckId(undefined)).toBe(false);
+      expect(isValidDeckId({})).toBe(false);
+    });
+  });
+
+  it('rejects a manifest with a protocol-relative deck id without fetching it', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ decks: [{ id: '//evil.example/x' }] }),
+    });
+
+    await expect(loadDeckIdsFromManifest()).rejects.toMatchObject({
+      code: 'INVALID_MANIFEST',
+    });
+    // exactly one fetch (the manifest itself) -- the bad id never reached fetch()
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects a manifest with a path-traversal deck id', async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ decks: [{ id: '../../etc/passwd' }] }),
+    });
+
+    await expect(loadDeckIdsFromManifest()).rejects.toMatchObject({
+      code: 'INVALID_MANIFEST',
+    });
+  });
+
+  it('loadDeckById refuses an invalid id without calling fetch', async () => {
+    await expect(loadDeckById('//evil.example/x')).rejects.toMatchObject({
+      code: 'NOT_FOUND',
+    });
+    expect(mockFetch).not.toHaveBeenCalled();
   });
 });

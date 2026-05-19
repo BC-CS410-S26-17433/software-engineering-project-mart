@@ -19,6 +19,14 @@ export default defineConfig({
     port: 4173,
     strictPort: true,
   },
+  build: {
+    // Explicitly opt out of source maps in production builds. The default
+    // is already false, but pinning it here makes the choice intentional
+    // and stops a future config copy/paste from accidentally shipping the
+    // original TypeScript and module structure to end users (information
+    // disclosure -- makes reverse engineering and bug-finding trivial).
+    sourcemap: false,
+  },
   test: {
     environment: 'jsdom',
     globals: true,
