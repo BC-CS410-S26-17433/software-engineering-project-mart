@@ -59,7 +59,7 @@ function readAssetUrl(
   if (!isSafeAssetUrl(trimmed)) {
     errors.push({
       path: `${cardPath}.${field}`,
-      message: `${field} must be a same-origin path (\"/...\") or an https:// URL`,
+      message: `${field} must be a same-origin path ("/...") or an https:// URL`,
     });
     return undefined;
   }
