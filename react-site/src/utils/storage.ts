@@ -49,10 +49,31 @@ export function readJson<T>(key: string, fallback: T, label?: string): T {
       // next write replaces it with a well-formed envelope and stale or
       // attacker-controlled state cannot leak into application memory.
       window.localStorage.removeItem(key);
+      // Audit log, but only for keys other than the audit log itself, to
+      // avoid an infinite loop where logging a rejection writes a payload
+      // that then gets rejected, etc.
+      if (key !== 'linguaplay_security_audit') {
+        // Lazy import to avoid a circular dependency at module load.
+        void import('./securityAudit').then(({ recordSecurityEvent }) => {
+          recordSecurityEvent(
+            isVersionedEnvelope(parsed) ? 'storage.version_mismatch' : 'storage.envelope_rejected',
+            {
+              key,
+              storedVersion: isVersionedEnvelope(parsed) ? parsed.v : null,
+              expectedVersion: STORAGE_VERSION,
+            }
+          );
+        });
+      }
       return fallback;
     }
     return parsed.data as T;
   } catch (error) {
+    if (key !== 'linguaplay_security_audit') {
+      void import('./securityAudit').then(({ recordSecurityEvent }) => {
+        recordSecurityEvent('storage.parse_error', { key });
+      });
+    }
     console.warn(`Failed to load ${label ?? key}:`, error);
     return fallback;
   }
