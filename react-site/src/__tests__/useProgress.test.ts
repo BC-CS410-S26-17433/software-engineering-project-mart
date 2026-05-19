@@ -1,8 +1,17 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import { useProgress } from '../hooks/useProgress';
+import { STORAGE_VERSION } from '../utils/storage';
 
 const STORAGE_KEY = 'linguaplay_progress';
+
+function seed(value: unknown): string {
+  return JSON.stringify({ v: STORAGE_VERSION, data: value });
+}
+
+function readStored(): any {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY)!).data;
+}
 
 describe('useProgress', () => {
   beforeEach(() => {
@@ -30,7 +39,7 @@ describe('useProgress', () => {
   it('loadDeckProgress sets the current deck and reads stored progress', () => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({ d1: { masteredCards: ['c1'], reviewCards: ['c2'], lastPlayedDate: 0, totalSessions: 1, highScore: 10 } })
+      seed({ d1: { masteredCards: ['c1'], reviewCards: ['c2'], lastPlayedDate: 0, totalSessions: 1, highScore: 10 } })
     );
     const { result } = renderHook(() => useProgress());
     act(() => result.current.loadDeckProgress('d1'));
@@ -74,7 +83,7 @@ describe('useProgress', () => {
     act(() => result.current.loadDeckProgress('d1'));
     act(() => result.current.markAsCorrect('c1'));
     act(() => result.current.saveDeckProgress());
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    const stored = readStored();
     // With the new 5-in-a-row mastery rule, a single correct answer should
     // not mark the card as mastered yet; instead the streak should be persisted.
     expect(stored.d1.masteredCards).not.toContain('c1');
@@ -114,7 +123,7 @@ describe('useProgress', () => {
     act(() => result.current.loadDeckProgress('d1'));
     act(() => result.current.updateHighScore(120));
     act(() => result.current.updateHighScore(50)); // should not overwrite
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    const stored = readStored();
     expect(stored.d1.highScore).toBe(120);
   });
 
@@ -139,7 +148,7 @@ describe('useProgress', () => {
   it('getDeckStats returns counts when progress exists', () => {
     localStorage.setItem(
       STORAGE_KEY,
-      JSON.stringify({
+      seed({
         d1: { masteredCards: ['a', 'b'], reviewCards: ['c'], lastPlayedDate: 5, totalSessions: 3, highScore: 200 },
       })
     );

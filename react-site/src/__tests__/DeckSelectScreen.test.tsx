@@ -4,6 +4,7 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import { DeckSelectScreen } from '../components/DeckSelectScreen';
 import { SettingsProvider } from '../contexts/SettingsContext';
 import { Deck } from '../types';
+import { STORAGE_VERSION } from '../utils/storage';
 
 const wrap = (ui: React.ReactNode) => render(<SettingsProvider>{ui}</SettingsProvider>);
 
@@ -71,7 +72,10 @@ describe('DeckSelectScreen', () => {
     localStorage.setItem(
       'linguaplay_progress',
       JSON.stringify({
-        d1: { masteredCards: ['c1'], reviewCards: [], lastPlayedDate: 0, totalSessions: 1, highScore: 50 },
+        v: STORAGE_VERSION,
+        data: {
+          d1: { masteredCards: ['c1'], reviewCards: [], lastPlayedDate: 0, totalSessions: 1, highScore: 50 },
+        },
       })
     );
     wrap(<DeckSelectScreen decks={decks} onSelectDeck={() => {}} />);
