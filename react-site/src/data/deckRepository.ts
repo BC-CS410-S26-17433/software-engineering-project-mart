@@ -1,5 +1,6 @@
 import { Deck } from '../types';
 import { DeckValidationError, validateDeck } from './deckSchema';
+import { recordSecurityEvent } from '../utils/securityAudit';
 
 export type DeckRepositoryErrorCode =
   | 'NOT_FOUND'
@@ -76,11 +77,13 @@ async function fetchManifestPayload(manifestPath: string): Promise<unknown> {
 
 function validateManifest(payload: unknown): DeckManifestPayload {
   if (typeof payload !== 'object' || payload === null) {
+    recordSecurityEvent('deck.manifest_invalid', { reason: 'not_an_object' });
     throw new DeckRepositoryError('INVALID_MANIFEST', 'Deck manifest must be an object');
   }
 
   const manifest = payload as { decks?: unknown };
   if (!Array.isArray(manifest.decks) || manifest.decks.length === 0) {
+    recordSecurityEvent('deck.manifest_invalid', { reason: 'missing_or_empty_decks_array' });
     throw new DeckRepositoryError('INVALID_MANIFEST', 'Deck manifest must include a non-empty decks array');
   }
 
@@ -93,6 +96,7 @@ function validateManifest(payload: unknown): DeckManifestPayload {
   );
 
   if (invalidEntry) {
+    recordSecurityEvent('deck.manifest_invalid', { reason: 'entry_missing_id' });
     throw new DeckRepositoryError('INVALID_MANIFEST', 'Each manifest deck entry requires a non-empty id');
   }
 
@@ -102,6 +106,10 @@ function validateManifest(payload: unknown): DeckManifestPayload {
     .map((entry) => entry.id)
     .filter((id, index, allIds) => allIds.indexOf(id) !== index);
   if (duplicateIds.length > 0) {
+    recordSecurityEvent('deck.manifest_invalid', {
+      reason: 'duplicate_ids',
+      duplicateCount: Array.from(new Set(duplicateIds)).length,
+    });
     throw new DeckRepositoryError(
       'INVALID_MANIFEST',
       `Deck manifest includes duplicate ids: ${Array.from(new Set(duplicateIds)).join(', ')}`
@@ -154,6 +162,10 @@ function validateDeckPayload(deckId: string, payload: unknown): Deck {
   const validationResult = validateDeck(payload);
 
   if (!validationResult.ok) {
+    recordSecurityEvent('deck.schema_invalid', {
+      deckId,
+      errorCount: validationResult.errors.length,
+    });
     throw new DeckRepositoryError(
       'INVALID_SCHEMA',
       `Deck "${deckId}" failed validation`,
