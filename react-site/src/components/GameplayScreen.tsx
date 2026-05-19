@@ -17,6 +17,7 @@ interface GameplayScreenProps {
   onAnswerSelected: (isCorrect: boolean, points: number, selectedAnswer: string | null) => void;
   onNextRound: () => void;
   onPause?: () => void;
+  onTimeExpired?: () => void;
 }
 
 const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
@@ -31,6 +32,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   onAnswerSelected,
   onNextRound,
   onPause,
+  onTimeExpired,
 }) => {
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
@@ -74,8 +76,12 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   };
 
   const handleTimeUp = () => {
+    if (answered || timeoutOccurred) return;
     setTimeoutOccurred(true);
     onAnswerSelected(false, 0, null);
+    if (onTimeExpired) {
+      onTimeExpired();
+    }
   };
 
   const handleContinue = () => {
