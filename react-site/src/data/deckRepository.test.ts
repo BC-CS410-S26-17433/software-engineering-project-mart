@@ -44,6 +44,68 @@ describe('validateDeck', () => {
       expect(result.errors.map((error) => error.path)).toContain('cards');
     }
   });
+
+  it.each([
+    ['javascript:alert(1)'],
+    ['data:text/html,<script>alert(1)</script>'],
+    ['blob:https://evil.example/abc'],
+    ['http://insecure.example/pic.jpg'],
+    ['vbscript:msgbox(1)'],
+    ['//protocol-relative.example/pic.jpg'],
+  ])('rejects unsafe imageUrl scheme %s', (badUrl) => {
+    const result = validateDeck({
+      ...validDeckPayload,
+      cards: [{ ...validDeckPayload.cards[0], imageUrl: badUrl }],
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'cards[0].imageUrl')).toBe(true);
+    }
+  });
+
+  it.each([
+    ['/images/answers/house.jpg'],
+    ['https://example.com/pic.jpg'],
+  ])('accepts safe imageUrl %s', (goodUrl) => {
+    const result = validateDeck({
+      ...validDeckPayload,
+      cards: [{ ...validDeckPayload.cards[0], imageUrl: goodUrl }],
+    });
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.deck.cards[0].imageUrl).toBe(goodUrl);
+    }
+  });
+
+  it('rejects unsafe secondaryImageUrl and audioUrl', () => {
+    const result = validateDeck({
+      ...validDeckPayload,
+      cards: [
+        {
+          ...validDeckPayload.cards[0],
+          secondaryImageUrl: 'javascript:alert(1)',
+          audioUrl: 'data:audio/mp3;base64,AAA',
+        },
+      ],
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      const paths = result.errors.map((e) => e.path);
+      expect(paths).toContain('cards[0].secondaryImageUrl');
+      expect(paths).toContain('cards[0].audioUrl');
+    }
+  });
+
+  it('rejects non-string imageUrl when provided', () => {
+    const result = validateDeck({
+      ...validDeckPayload,
+      cards: [{ ...validDeckPayload.cards[0], imageUrl: 123 }],
+    });
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.errors.some((e) => e.path === 'cards[0].imageUrl')).toBe(true);
+    }
+  });
 });
 
 describe('loadDeckById', () => {
