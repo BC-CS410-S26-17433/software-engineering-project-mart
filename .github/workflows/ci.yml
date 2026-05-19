@@ -25,7 +25,17 @@ jobs:
           cache-dependency-path: react-site/package-lock.json
 
       - name: Install dependencies
-        run: cd react-site && npm install --no-audit --no-fund
+        run: cd react-site && npm ci --no-audit --no-fund
+
+      - name: Audit production dependencies
+        # Fail the build on high or critical advisories in runtime deps; dev
+        # findings are surfaced as warnings via the report step below.
+        run: cd react-site && npm audit --omit=dev --audit-level=high
+
+      - name: Audit report (all deps, non-blocking)
+        if: always()
+        continue-on-error: true
+        run: cd react-site && npm audit --audit-level=moderate
 
       - name: Lint
         run: cd react-site && npm run lint
