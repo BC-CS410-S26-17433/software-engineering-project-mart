@@ -16,6 +16,20 @@ interface DeckManifestPayload {
   decks: DeckManifestEntry[];
 }
 
+/**
+ * Allowed shape for a deck id. Deck ids are interpolated directly into a
+ * fetch URL (`/decks/{id}.json`), so we must reject anything that could
+ * change the URL's meaning: path separators, protocol-relative slashes,
+ * scheme markers, query strings, fragments, whitespace, or unicode. The
+ * allowed alphabet is intentionally narrower than the filesystem allows
+ * so we don't have to think about case folding or normalization.
+ */
+export const DECK_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/;
+
+export function isValidDeckId(value: unknown): value is string {
+  return typeof value === 'string' && DECK_ID_PATTERN.test(value);
+}
+
 export class DeckRepositoryError extends Error {
   code: DeckRepositoryErrorCode;
   details?: DeckValidationError[];
@@ -98,6 +112,17 @@ function validateManifest(payload: unknown): DeckManifestPayload {
 
   const decks = manifest.decks.map((entry) => ({ id: (entry as { id: string }).id.trim() }));
 
+  // Enforce the allowed-id shape on every manifest entry so an attacker who
+  // can write to public/decks/manifest.json cannot inject a path-traversal
+  // or protocol-relative id (`//evil.com/x`, `../secret`, `?.json`, ...).
+  const badId = decks.find((entry) => !isValidDeckId(entry.id));
+  if (badId) {
+    throw new DeckRepositoryError(
+      'INVALID_MANIFEST',
+      `Deck manifest contains an id with an unsupported format: "${badId.id}"`
+    );
+  }
+
   const duplicateIds = decks
     .map((entry) => entry.id)
     .filter((id, index, allIds) => allIds.indexOf(id) !== index);
@@ -118,6 +143,15 @@ export async function loadDecksFromManifest(manifestPath?: string): Promise<Deck
 }
 
 async function fetchDeck(deckId: string): Promise<Response> {
+  // Defense in depth: even if a caller bypasses loadDeckIdsFromManifest and
+  // hands us an id from somewhere else, refuse anything that could change
+  // the resolved URL.
+  if (!isValidDeckId(deckId)) {
+    throw new DeckRepositoryError(
+      'NOT_FOUND',
+      `Deck "${deckId}" was not found`
+    );
+  }
   try {
     const response = await fetch(`/decks/${deckId}.json`);
 
