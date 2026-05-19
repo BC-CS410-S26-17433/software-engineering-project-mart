@@ -1,0 +1,15 @@
+# Static-site security headers. This file is consumed automatically by
+# Netlify and Cloudflare Pages; other hosts (GitHub Pages, S3+CloudFront,
+# Vercel) ignore it and need an equivalent config -- the same CSP is also
+# embedded as a <meta> tag in index.html as a fallback.
+#
+# Header values mirror the in-document CSP so an attacker cannot bypass the
+# policy by, e.g., requesting a 404 page that lacks the meta tag.
+
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains

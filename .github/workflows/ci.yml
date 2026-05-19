@@ -6,26 +6,42 @@ on:
   pull_request:
     branches: [main, develop]
 
+# Default to least privilege; individual jobs can opt in to more if needed.
+permissions:
+  contents: read
+
 jobs:
   quality:
     runs-on: ubuntu-latest
-    
+    permissions:
+      contents: read
+
     strategy:
       matrix:
         node-version: [20.x, 22.x]
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
           cache-dependency-path: react-site/package-lock.json
 
       - name: Install dependencies
-        run: cd react-site && npm install --no-audit --no-fund
+        run: cd react-site && npm ci --no-audit --no-fund
+
+      - name: Audit production dependencies
+        # Fail the build on high or critical advisories in runtime deps; dev
+        # findings are surfaced as warnings via the report step below.
+        run: cd react-site && npm audit --omit=dev --audit-level=high
+
+      - name: Audit report (all deps, non-blocking)
+        if: always()
+        continue-on-error: true
+        run: cd react-site && npm audit --audit-level=moderate
 
       - name: Lint
         run: cd react-site && npm run lint
@@ -38,7 +54,7 @@ jobs:
 
       - name: Upload coverage
         if: matrix.node-version == '20.x'
-        uses: codecov/codecov-action@v3
+        uses: codecov/codecov-action@e79a6962e0d4c0c17b229090214935d2e33f8354 # v6.0.1
         with:
           files: ./react-site/coverage/coverage-final.json
           flags: unittests

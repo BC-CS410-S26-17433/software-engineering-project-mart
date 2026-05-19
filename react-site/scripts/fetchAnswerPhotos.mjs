@@ -23,7 +23,9 @@ const WIKI_TITLE_OVERRIDES = {
   pencil: 'Pencil',
   book: 'Book',
   car: 'Car',
-  house: 'House',
+  // 'House' resolves to a Japanese villa on Wikipedia; the single-family
+  // detached home article uses a clearer everyday house photo.
+  house: 'Single-family detached home',
   tree: 'Tree',
   dog: 'Dog',
   cat: 'Cat',
@@ -86,6 +88,10 @@ const ANSWERS_DIR = path.join(ROOT, 'public', 'images', 'answers');
 // Placeholders in this folder are ~4-9 KB. Real photos are >> 12 KB.
 const PLACEHOLDER_MAX_BYTES = 12_000;
 
+// Defensive cap so a runaway/redirected source cannot fill the repo with a
+// multi-hundred-MB "image". Real answer photos are well under this.
+const MAX_DOWNLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
+
 const WIDTH = 480;
 const HEIGHT = 360;
 
@@ -98,6 +104,52 @@ function slugify(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
+}
+
+// Defense in depth: even though slugify only emits [a-z0-9-], assert that the
+// resolved destination stays inside ANSWERS_DIR so future callers (or arg
+// parsing changes) cannot trick this script into writing outside the answers
+// folder via path traversal.
+function resolveSafeAnswerPath(slug) {
+  const dest = path.resolve(ANSWERS_DIR, `${slug}.jpg`);
+  const root = path.resolve(ANSWERS_DIR) + path.sep;
+  if (!dest.startsWith(root)) {
+    throw new Error(`Refusing to write outside ANSWERS_DIR: ${dest}`);
+  }
+  return dest;
+}
+
+// Only allow https sources. http:// is a downgrade risk and javascript:/file:/
+// data: are obviously unsafe to fetch and persist as image bytes.
+function assertHttpsUrl(url, sourceName) {
+  let parsed;
+  try {
+    parsed = new URL(url);
+  } catch {
+    throw new Error(`Invalid URL from ${sourceName}: ${url}`);
+  }
+  if (parsed.protocol !== 'https:') {
+    throw new Error(`Refusing non-https URL from ${sourceName}: ${parsed.protocol}//`);
+  }
+  return parsed;
+}
+
+// JPEG: FF D8 FF, PNG: 89 50 4E 47 0D 0A 1A 0A. Reject anything else so a
+// compromised/typosquatted host cannot ship arbitrary bytes (HTML, scripts,
+// executables) into the bundled assets folder.
+function looksLikeImageBuffer(buffer) {
+  if (buffer.length < 8) return false;
+  const isJpeg = buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff;
+  const isPng =
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a;
+  return isJpeg || isPng;
 }
 
 async function loadDeckWords() {
@@ -156,6 +208,7 @@ async function downloadPhoto(word, destPath) {
   let lastError;
   for (const source of sources) {
     try {
+      assertHttpsUrl(source.url, source.name);
       const response = await fetch(source.url, {
         redirect: 'follow',
         headers: { 'User-Agent': 'mart-deck-photo-fetcher/1.0 (local dev)' },
@@ -164,9 +217,36 @@ async function downloadPhoto(word, destPath) {
         lastError = new Error(`HTTP ${response.status} from ${source.name}`);
         continue;
       }
+      // Re-check after redirects: the final URL must still be https.
+      assertHttpsUrl(response.url || source.url, `${source.name} (final)`);
+
+      const contentType = response.headers.get('content-type') ?? '';
+      if (!/^image\//i.test(contentType)) {
+        lastError = new Error(`Non-image content-type "${contentType}" from ${source.name}`);
+        continue;
+      }
+
+      const declaredLength = Number(response.headers.get('content-length') ?? '0');
+      if (declaredLength > MAX_DOWNLOAD_BYTES) {
+        lastError = new Error(
+          `Declared size ${declaredLength} exceeds cap ${MAX_DOWNLOAD_BYTES} from ${source.name}`
+        );
+        continue;
+      }
+
       const buffer = Buffer.from(await response.arrayBuffer());
       if (buffer.length < 5_000) {
         lastError = new Error(`Suspiciously small (${buffer.length} bytes) from ${source.name}`);
+        continue;
+      }
+      if (buffer.length > MAX_DOWNLOAD_BYTES) {
+        lastError = new Error(
+          `Downloaded ${buffer.length} bytes exceeds cap ${MAX_DOWNLOAD_BYTES} from ${source.name}`
+        );
+        continue;
+      }
+      if (!looksLikeImageBuffer(buffer)) {
+        lastError = new Error(`Bytes do not match JPEG/PNG magic header from ${source.name}`);
         continue;
       }
       await fs.writeFile(destPath, buffer);
@@ -193,7 +273,14 @@ async function main() {
   for (const word of targets) {
     const slug = slugify(word);
     if (!slug) continue;
-    const dest = path.join(ANSWERS_DIR, `${slug}.jpg`);
+    let dest;
+    try {
+      dest = resolveSafeAnswerPath(slug);
+    } catch (error) {
+      console.warn(`  ! ${word.padEnd(14)} unsafe slug: ${error.message}`);
+      failed++;
+      continue;
+    }
     const existingSize = await fileSizeOrZero(dest);
 
     if (!force && existingSize > PLACEHOLDER_MAX_BYTES) {

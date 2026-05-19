@@ -3,6 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!--
+      Defense-in-depth Content Security Policy. The app is a fully static SPA that
+      only loads its own bundle and only fetches its own /decks and /images, so
+      we can be strict. 'unsafe-inline' is required under style-src because MUI /
+      emotion injects styles at runtime via <style> tags; we do NOT allow it for
+      script-src. object-src 'none' and base-uri 'self' block legacy plugin
+      injection and <base href> hijacking. frame-ancestors 'none' blocks
+      clickjacking by disallowing being iframed.
+    -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';"
+    />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
     <title>LinguaPlay - Learn Spanish Vocabulary</title>
     <style>
       * {

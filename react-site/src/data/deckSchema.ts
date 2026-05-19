@@ -2,6 +2,17 @@ import { Card, Deck } from '../types';
 
 const VALID_DIFFICULTY = new Set(['beginner', 'intermediate', 'advanced']);
 
+// Image / audio URLs from deck JSON end up directly in <img src> and <audio
+// src> attributes. To keep deck authors (or any attacker who can influence a
+// deck payload) from injecting `javascript:`, `data:`, `blob:`, or other
+// active-content URIs, restrict asset URLs to either same-origin absolute
+// paths (`/images/…`) or explicit `https://` URLs.
+const SAFE_ASSET_URL_PATTERN = /^(?:\/[^/\\]|https:\/\/)/i;
+
+export function isSafeAssetUrl(value: string): boolean {
+  return SAFE_ASSET_URL_PATTERN.test(value);
+}
+
 export interface DeckValidationError {
   path: string;
   message: string;
@@ -29,6 +40,30 @@ function getStringField(
   }
 
   return value.trim();
+}
+
+function readAssetUrl(
+  record: Record<string, unknown>,
+  field: 'imageUrl' | 'secondaryImageUrl' | 'audioUrl',
+  cardPath: string,
+  errors: DeckValidationError[]
+): string | undefined {
+  const raw = record[field];
+  if (raw === undefined || raw === null) return undefined;
+  if (typeof raw !== 'string') {
+    errors.push({ path: `${cardPath}.${field}`, message: `${field} must be a string when provided` });
+    return undefined;
+  }
+  const trimmed = raw.trim();
+  if (trimmed.length === 0) return undefined;
+  if (!isSafeAssetUrl(trimmed)) {
+    errors.push({
+      path: `${cardPath}.${field}`,
+      message: `${field} must be a same-origin path (\"/...\") or an https:// URL`,
+    });
+    return undefined;
+  }
+  return trimmed;
 }
 
 function validateCard(candidate: unknown, index: number): { card?: Card; errors: DeckValidationError[] } {
@@ -87,20 +122,9 @@ function validateCard(candidate: unknown, index: number): { card?: Card; errors:
     }
   }
 
-  const imageUrl =
-    typeof candidate.imageUrl === 'string' && candidate.imageUrl.trim().length > 0
-      ? candidate.imageUrl.trim()
-      : undefined;
-
-  const secondaryImageUrl =
-    typeof candidate.secondaryImageUrl === 'string' && candidate.secondaryImageUrl.trim().length > 0
-      ? candidate.secondaryImageUrl.trim()
-      : undefined;
-
-  const audioUrl =
-    typeof candidate.audioUrl === 'string' && candidate.audioUrl.trim().length > 0
-      ? candidate.audioUrl.trim()
-      : undefined;
+  const imageUrl = readAssetUrl(candidate, 'imageUrl', path, errors);
+  const secondaryImageUrl = readAssetUrl(candidate, 'secondaryImageUrl', path, errors);
+  const audioUrl = readAssetUrl(candidate, 'audioUrl', path, errors);
 
   if (errors.length > 0) {
     return { errors };
