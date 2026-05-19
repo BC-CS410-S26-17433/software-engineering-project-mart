@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { SettingsScreen } from '../components/SettingsScreen';
 import { SettingsProvider, useSettings } from '../contexts/SettingsContext';
+import { STORAGE_VERSION } from '../utils/storage';
 
 const wrap = (ui: React.ReactNode) => render(<SettingsProvider>{ui}</SettingsProvider>);
 
@@ -82,7 +83,7 @@ describe('SettingsScreen', () => {
   it('shows "Unknown" label when difficulty multiplier is not a known value', () => {
     localStorage.setItem(
       'linguaplay_settings',
-      JSON.stringify({ roundTimeSeconds: 30, numCards: 10, difficultyMultiplier: 99 })
+      JSON.stringify({ v: STORAGE_VERSION, data: { roundTimeSeconds: 30, numCards: 10, difficultyMultiplier: 99 } })
     );
     // Mount a fresh provider that loads settings on first effect.
     function Loader() {

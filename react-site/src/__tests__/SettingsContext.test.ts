@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { renderHook, act } from '@testing-library/react';
 import React from 'react';
 import { SettingsProvider, useSettings, DEFAULT_SETTINGS } from '../contexts/SettingsContext';
+import { STORAGE_VERSION } from '../utils/storage';
 
 const wrapper = ({ children }: { children: React.ReactNode }) =>
   React.createElement(SettingsProvider, null, children);
@@ -28,13 +29,15 @@ describe('SettingsContext', () => {
     const { result } = renderHook(() => useSettings(), { wrapper });
     act(() => result.current.updateSettings({ numCards: 25 }));
     expect(result.current.settings.numCards).toBe(25);
-    expect(JSON.parse(localStorage.getItem('linguaplay_settings')!)).toMatchObject({ numCards: 25 });
+    const stored = JSON.parse(localStorage.getItem('linguaplay_settings')!);
+    expect(stored.v).toBe(STORAGE_VERSION);
+    expect(stored.data).toMatchObject({ numCards: 25 });
   });
 
   it('loadSettings reads previously persisted values', () => {
     localStorage.setItem(
       'linguaplay_settings',
-      JSON.stringify({ roundTimeSeconds: 45, numCards: 20, difficultyMultiplier: 2 })
+      JSON.stringify({ v: STORAGE_VERSION, data: { roundTimeSeconds: 45, numCards: 20, difficultyMultiplier: 2 } })
     );
     const { result } = renderHook(() => useSettings(), { wrapper });
     act(() => result.current.loadSettings());

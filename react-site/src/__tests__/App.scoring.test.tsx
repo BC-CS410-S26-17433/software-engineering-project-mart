@@ -2,8 +2,13 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, screen, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
+import { STORAGE_VERSION } from '../utils/storage';
 
 const STORAGE_KEY = 'linguaplay_progress';
+
+function readStored(): any {
+  return JSON.parse(localStorage.getItem(STORAGE_KEY)!).data;
+}
 
 function deckPayload() {
   return {
@@ -129,7 +134,7 @@ describe('App — Needs Review counter on Results screen', () => {
     await playThroughAllRounds(user, 0); // all wrong
 
     await screen.findByText(/Session Complete/i);
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    const stored = readStored();
     expect(stored['spanish-beginner'].reviewCards).toEqual(
       expect.arrayContaining(['es-001', 'es-002'])
     );
@@ -141,12 +146,15 @@ describe('App — Needs Review counter on Results screen', () => {
     localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify({
-        'spanish-beginner': {
-          masteredCards: [],
-          reviewCards: ['es-001'],
-          lastPlayedDate: 0,
-          totalSessions: 1,
-          highScore: 0,
+        v: STORAGE_VERSION,
+        data: {
+          'spanish-beginner': {
+            masteredCards: [],
+            reviewCards: ['es-001'],
+            lastPlayedDate: 0,
+            totalSessions: 1,
+            highScore: 0,
+          },
         },
       })
     );
@@ -159,7 +167,7 @@ describe('App — Needs Review counter on Results screen', () => {
     await playThroughAllRounds(user, 1); // all correct
 
     await screen.findByText(/Session Complete/i);
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    const stored = readStored();
     // The card should be removed from review after a correct answer, but
     // not yet in mastered (requires 5 consecutive correct answers).
     expect(stored['spanish-beginner'].reviewCards).not.toContain('es-001');
