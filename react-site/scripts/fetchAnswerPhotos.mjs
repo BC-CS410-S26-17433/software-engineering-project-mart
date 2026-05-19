@@ -23,7 +23,9 @@ const WIKI_TITLE_OVERRIDES = {
   pencil: 'Pencil',
   book: 'Book',
   car: 'Car',
-  house: 'House',
+  // 'House' resolves to a Japanese villa on Wikipedia; the single-family
+  // detached home article uses a clearer everyday house photo.
+  house: 'Single-family detached home',
   tree: 'Tree',
   dog: 'Dog',
   cat: 'Cat',
