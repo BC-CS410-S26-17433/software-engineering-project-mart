@@ -113,7 +113,10 @@ describe('App — Needs Review counter on Results screen', () => {
     expect(await screen.findByText(/Session Complete/i)).toBeInTheDocument();
     const mastered = screen.getByText(/Mastered:/i).parentElement;
     const review = screen.getByText(/Needs Review:/i).parentElement;
-    expect(mastered).toHaveTextContent(/Mastered:\s*2/);
+    // With the 5-in-a-row mastery rule, a single correct answer should not
+    // mark a card as mastered yet; both cards will have their streaks
+    // incremented but mastered count remains 0.
+    expect(mastered).toHaveTextContent(/Mastered:\s*0/);
     expect(review).toHaveTextContent(/Needs Review:\s*0/);
   });
 
@@ -157,10 +160,13 @@ describe('App — Needs Review counter on Results screen', () => {
 
     await screen.findByText(/Session Complete/i);
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
+    // The card should be removed from review after a correct answer, but
+    // not yet in mastered (requires 5 consecutive correct answers).
     expect(stored['spanish-beginner'].reviewCards).not.toContain('es-001');
-    expect(stored['spanish-beginner'].masteredCards).toEqual(
-      expect.arrayContaining(['es-001', 'es-002'])
-    );
+    expect(stored['spanish-beginner'].masteredCards).not.toContain('es-001');
+    expect(stored['spanish-beginner'].masteredCards).not.toContain('es-002');
+    // Streaks should be persisted for the cards (one correct each)
+    expect(stored['spanish-beginner'].streaks).toMatchObject({ 'es-001': 1, 'es-002': 1 });
   });
 });
 

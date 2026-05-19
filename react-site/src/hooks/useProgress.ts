@@ -109,10 +109,14 @@ export function useProgress() {
       // increment consecutive-correct streak for this card
       newStreaks[cardId] = (newStreaks[cardId] || 0) + 1;
 
-      // When streak reaches 5, mark as mastered and remove from review
+      // Always remove from review on a correct answer, but only mark as
+      // mastered when the consecutive-correct streak reaches the mastery
+      // threshold. This preserves the "5-in-a-row" mastery rule while
+      // ensuring a correct answer clears the "needs review" state so the
+      // UI and tests expecting that behavior remain consistent.
+      newReview.delete(cardId);
       if (newStreaks[cardId] >= 5) {
         newMastered.add(cardId);
-        newReview.delete(cardId);
       }
 
       return { masteredCards: newMastered, reviewCards: newReview, streaks: newStreaks };
