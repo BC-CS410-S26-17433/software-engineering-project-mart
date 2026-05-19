@@ -51,6 +51,8 @@ export interface SessionState {
 export interface ProgressState {
   masteredCards: Set<string>;
   reviewCards: Set<string>;
+  // number of consecutive correct answers for each card
+  streaks: Record<string, number>;
 }
 
 export interface ScoreResult {

@@ -61,8 +61,12 @@ describe('useProgress', () => {
     const { result } = renderHook(() => useProgress());
     act(() => result.current.markAsNeedsReview('c1'));
     act(() => result.current.markAsCorrect('c1'));
-    expect(result.current.progress.masteredCards.has('c1')).toBe(true);
+    // New behaviour: a card requires 5 consecutive correct answers to be mastered.
+    // After a single correct answer it should be removed from review, not marked mastered,
+    // and the per-card streak should be incremented.
+    expect(result.current.progress.masteredCards.has('c1')).toBe(false);
     expect(result.current.progress.reviewCards.has('c1')).toBe(false);
+    expect(result.current.progress.streaks['c1']).toBe(1);
   });
 
   it('saveDeckProgress persists progress and increments totalSessions', () => {
@@ -71,7 +75,10 @@ describe('useProgress', () => {
     act(() => result.current.markAsCorrect('c1'));
     act(() => result.current.saveDeckProgress());
     const stored = JSON.parse(localStorage.getItem(STORAGE_KEY)!);
-    expect(stored.d1.masteredCards).toContain('c1');
+    // With the new 5-in-a-row mastery rule, a single correct answer should
+    // not mark the card as mastered yet; instead the streak should be persisted.
+    expect(stored.d1.masteredCards).not.toContain('c1');
+    expect(stored.d1.streaks && stored.d1.streaks.c1).toBe(1);
     expect(stored.d1.totalSessions).toBe(1);
   });
 
@@ -165,5 +172,6 @@ describe('useProgress', () => {
     act(() => result.current.clearProgress());
     expect(result.current.currentDeckId).toBeNull();
     expect(result.current.progress.masteredCards.size).toBe(0);
+    expect(Object.keys(result.current.progress.streaks).length).toBe(0);
   });
 });

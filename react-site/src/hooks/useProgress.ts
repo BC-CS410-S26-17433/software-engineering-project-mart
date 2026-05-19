@@ -10,6 +10,7 @@ interface DeckProgress {
   lastPlayedDate: number;
   totalSessions: number;
   highScore: number;
+  streaks?: { [cardId: string]: number };
 }
 
 interface StoredProgress {
@@ -22,11 +23,13 @@ const DEFAULT_DECK_PROGRESS: DeckProgress = {
   lastPlayedDate: 0,
   totalSessions: 0,
   highScore: 0,
+  streaks: {},
 };
 
 const emptyProgress = (): ProgressState => ({
   masteredCards: new Set(),
   reviewCards: new Set(),
+  streaks: {},
 });
 
 const loadAll = (): StoredProgress => readJson<StoredProgress>(STORAGE_KEY, {}, 'progress');
@@ -51,6 +54,7 @@ export function useProgress() {
     setProgress({
       masteredCards: new Set(deckProgress.masteredCards),
       reviewCards: new Set(deckProgress.reviewCards),
+      streaks: deckProgress.streaks || {},
     });
   }, []);
 
@@ -60,6 +64,7 @@ export function useProgress() {
     allProgress[currentDeckId] = {
       masteredCards: Array.from(progress.masteredCards),
       reviewCards: Array.from(progress.reviewCards),
+      streaks: progress.streaks || {},
       lastPlayedDate: Date.now(),
       totalSessions: (allProgress[currentDeckId]?.totalSessions || 0) + 1,
       highScore: allProgress[currentDeckId]?.highScore || 0,
@@ -99,17 +104,35 @@ export function useProgress() {
     setProgress((prev) => {
       const newMastered = new Set(prev.masteredCards);
       const newReview = new Set(prev.reviewCards);
-      newReview.delete(cardId);
-      newMastered.add(cardId);
-      return { masteredCards: newMastered, reviewCards: newReview };
+      const newStreaks = { ...(prev.streaks || {}) };
+
+      // increment consecutive-correct streak for this card
+      newStreaks[cardId] = (newStreaks[cardId] || 0) + 1;
+
+      // When streak reaches 5, mark as mastered and remove from review
+      if (newStreaks[cardId] >= 5) {
+        newMastered.add(cardId);
+        newReview.delete(cardId);
+      }
+
+      return { masteredCards: newMastered, reviewCards: newReview, streaks: newStreaks };
     });
   };
 
   const markAsNeedsReview = (cardId: string) => {
     setProgress((prev) => {
       const newReview = new Set(prev.reviewCards);
+      const newMastered = new Set(prev.masteredCards);
+      const newStreaks = { ...(prev.streaks || {}) };
+
+      // reset streak for this card on incorrect answer
+      newStreaks[cardId] = 0;
+
+      // ensure it's in review and not in mastered
       newReview.add(cardId);
-      return { ...prev, reviewCards: newReview };
+      newMastered.delete(cardId);
+
+      return { masteredCards: newMastered, reviewCards: newReview, streaks: newStreaks };
     });
   };
 
