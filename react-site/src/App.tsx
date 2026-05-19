@@ -95,19 +95,26 @@ const AppContent: React.FC = () => {
     setBestStreak((best) => Math.max(best, next));
   };
 
+  const finishSessionAndShowResults = useCallback(() => {
+    saveDeckProgress();
+    updateHighScore(sessionState.score);
+    if (sessionState.currentDeck) {
+      const stats = getDeckStats(sessionState.currentDeck.id);
+      setProgressStats(stats);
+    }
+    setCurrentScreen('results');
+  }, [saveDeckProgress, updateHighScore, sessionState.score, sessionState.currentDeck, getDeckStats]);
+
   const handleNextRound = () => {
     const isLastRound = sessionState.currentRoundIndex >= sessionState.rounds.length - 1;
     nextRound();
     if (isLastRound) {
-      // Save progress and get stats before showing results
-      saveDeckProgress();
-      updateHighScore(sessionState.score);
-      if (sessionState.currentDeck) {
-        const stats = getDeckStats(sessionState.currentDeck.id);
-        setProgressStats(stats);
-      }
-      setCurrentScreen('results');
+      finishSessionAndShowResults();
     }
+  };
+
+  const handleTimeExpired = () => {
+    finishSessionAndShowResults();
   };
 
   const handlePlayAgain = () => {
@@ -165,6 +172,7 @@ const AppContent: React.FC = () => {
             onAnswerSelected={handleAnswerSelected}
             onNextRound={handleNextRound}
             onPause={pauseSession}
+            onTimeExpired={handleTimeExpired}
           />
           {sessionState.isPaused && (
             <PauseScreen onResume={handleResumeFromPause} onQuit={handleQuitFromPause} />
