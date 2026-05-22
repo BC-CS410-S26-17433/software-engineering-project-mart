@@ -1,0 +1,833 @@
+{
+  "DesignDocument": {
+    "ProjectName": "LinguaPlay",
+    "DocumentTitle": "LinguaPlay Design Document",
+    "TeamName": "MART",
+    "TeamMembers": ["Megan", "Ryan", "Tristan", "Andrew"],
+    "Date": "2026-05-21",
+    "Version": "3.0",
+    "Status": "Build-current",
+    "TemplateAlignment": "Mirrors Design Doc Template.dotx 1:1. Headings 1-16 only; no appendix sections. Per-component subsections follow the template's 5.x.1 Overview / 5.x.2 Design Considerations / 5.x.3 Class Diagram / 5.x.4 Sequence Diagrams pattern.",
+    "Purpose": "Document the LinguaPlay MVP as actually built so any software engineer can reproduce it from this design alone. Replaces v2.0, which described an aspirational design that drifted from the implementation.",
+    "BuildReadinessStatus": "This revision is generated from the actual source under react-site/ on 2026-05-21 and is intended to be the authoritative as-built reference."
+  },
+
+  "Section1Introduction": {
+    "Heading": "1. Introduction",
+    "Overview": "LinguaPlay is a browser-based timed vocabulary game. A target word in a non-English language is shown and the player must pick the correct English meaning from two images before the round timer expires. The MVP supports Spanish and French at three difficulty tiers each, stores progress in the browser, and is delivered as a static React+Vite single-page application.",
+    "Purpose": "Translate the approved functional specification into an implementation that the team has shipped, and capture every decision, schema, and contract that a new developer needs to rebuild or extend the application.",
+    "Scope": "Covers the full gameplay loop, deck loading and validation, scoring, progress persistence, settings, security hardening (CSP, storage envelope, audit log, URL allowlists), testing, and deployment. Excludes user accounts, cloud sync, multiplayer, and AI-assisted authoring.",
+    "OutOfScopeAndFutureConsiderations": {
+      "OutOfScopeMVP": [
+        "Backend API and cloud persistence",
+        "User accounts and authentication",
+        "Real-time multiplayer",
+        "In-app custom deck creation",
+        "AI-assisted image tagging or content generation",
+        "Advanced gamification (achievements, leaderboards)"
+      ],
+      "FutureEnhancementOpportunities": [
+        "Cloud sync for progress across devices",
+        "Instructor dashboard for classroom decks",
+        "Mobile wrapper (React Native or Capacitor)",
+        "Spaced-repetition review scheduling"
+      ]
+    },
+    "TargetLearnerContext": "American English speakers learning Spanish or French vocabulary. All UI text, errors, and instructions are in English; target-language strings preserve their native diacritics.",
+    "IntendedAudience": [
+      "Engineers implementing or extending the application",
+      "Testers validating behavior and quality gates",
+      "Instructors and stakeholders reviewing technical completeness",
+      "Future content maintainers adding decks"
+    ]
+  },
+
+  "Section2SystemOverviewArchitecturalDesign": {
+    "Heading": "2. System Overview (Architectural Design)",
+    "ArchitectureStyle": "Client-only, modular React single-page application served as static assets.",
+    "TechnologyStack": {
+      "Language": "TypeScript 6.x (strict)",
+      "Framework": "React 18.2",
+      "Bundler": "Vite 8",
+      "TestRunner": "Vitest 4",
+      "TestLibraries": ["@testing-library/react 16", "@testing-library/user-event 14", "@testing-library/jest-dom 6", "jsdom 29"],
+      "Coverage": ["@vitest/coverage-v8", "@vitest/coverage-istanbul", "nyc"],
+      "Linter": "ESLint 10 (flat config) with typescript-eslint 8, eslint-plugin-react-hooks, eslint-plugin-react-refresh",
+      "Styling": "Inline styles plus centralized COLORS token export in src/theme.ts",
+      "Persistence": "Browser localStorage via a versioned envelope",
+      "DataFormat": "JSON for decks and stored state",
+      "Hosting": "Static HTTPS (Netlify/Cloudflare Pages style; public/_headers consumed automatically)"
+    },
+    "HighLevelDescription": "Static assets (HTML, JS bundle, deck JSON, images) are served over HTTPS. The bundle boots a single React tree wrapped in SettingsProvider. App.tsx is a screen router that owns top-level state and orchestrates the useSession and useProgress hooks. Deck JSON is fetched from /decks/{id}.json via a manifest-driven Deck Repository that validates payloads against a strict schema and a deck-id allowlist. The Gameplay Engine (sessionEngine logic inside useSession + utils/scoring.ts) pre-builds the full round list at session start. The Progress Service (useProgress + utils/storage.ts) persists per-deck progress under a versioned envelope. A security audit log records rejected payloads.",
+    "MajorComponents": [
+      {
+        "Name": "UI Layer",
+        "Source": "src/components/*.tsx, src/App.tsx",
+        "Responsibilities": ["Render screens", "Capture input", "Drive the screen router", "Pause/resume overlay", "Display HUD, feedback, results"]
+      },
+      {
+        "Name": "Gameplay Engine",
+        "Source": "src/hooks/useSession.ts, src/utils/scoring.ts, src/utils/imageLibrary.ts",
+        "Responsibilities": ["Build session round list from a deck and Settings", "Shuffle answers and resolve correctAnswerIndex", "Score answers", "Track current/best streak", "Record per-round results", "Pause/resume state"]
+      },
+      {
+        "Name": "Deck Repository",
+        "Source": "src/data/deckRepository.ts, src/data/deckSchema.ts",
+        "Responsibilities": ["Read /decks/manifest.json", "Fetch and validate each deck JSON", "Enforce deck-id allowlist and asset-URL allowlist", "Emit typed DeckRepositoryError on failure", "Record security audit events"]
+      },
+      {
+        "Name": "Progress Service",
+        "Source": "src/hooks/useProgress.ts, src/utils/storage.ts",
+        "Responsibilities": ["Load and save per-deck progress under linguaplay_progress", "Maintain per-card consecutive-correct streaks", "Promote a card to mastered after 5 consecutive correct", "Move a card to review on miss", "Track high score and session count per deck"]
+      },
+      {
+        "Name": "Settings",
+        "Source": "src/contexts/SettingsContext.tsx",
+        "Responsibilities": ["Provide React context with roundTimeSeconds, numCards, difficultyMultiplier", "Persist to linguaplay_settings", "Hydrate from storage on mount"]
+      },
+      {
+        "Name": "Security Audit",
+        "Source": "src/utils/securityAudit.ts",
+        "Responsibilities": ["Record rejected payloads to a 50-entry ring buffer", "Mirror buffer to localStorage under linguaplay_security_audit", "Expose window.__martSecurityAudit for devtools inspection"]
+      }
+    ],
+    "ArchitectureDiagramMermaid": "graph TD\n    A[User Input] --> B[UI Layer]\n    B --> SC[SettingsContext]\n    B --> US[useSession]\n    B --> UP[useProgress]\n    US --> SE[scoring.ts]\n    US --> IL[imageLibrary.ts]\n    B --> DR[deckRepository.ts]\n    DR --> DS[deckSchema.ts]\n    DR --> M[/decks/manifest.json/]\n    DR --> DJ[/decks/spanish-* and french-*.json/]\n    UP --> ST[utils/storage.ts]\n    SC --> ST\n    ST --> LS[(localStorage)]\n    DR --> SA[securityAudit.ts]\n    ST --> SA\n    DS --> SA",
+    "ProjectStructure": {
+      "Root": "react-site/",
+      "KeyFolders": [
+        "src/components/ - screens and shared UI primitives",
+        "src/contexts/ - SettingsContext provider",
+        "src/data/ - deck repository, schema validator",
+        "src/hooks/ - useSession, useProgress",
+        "src/utils/ - scoring, storage envelope, security audit, image library, theme",
+        "src/types/ - shared TypeScript interfaces (single index.ts)",
+        "src/__tests__/ - Vitest test suite",
+        "public/decks/ - manifest.json and one JSON file per language+difficulty",
+        "public/images/words/ - target-word prompt images",
+        "public/images/answers/ - English-answer tile images keyed by slug",
+        "scripts/ - fetchAnswerPhotos.mjs asset-fetch helper"
+      ],
+      "ActualSourceFiles": [
+        "src/App.tsx",
+        "src/main.tsx",
+        "src/theme.ts",
+        "src/components/StartScreen.tsx",
+        "src/components/DeckSelectScreen.tsx",
+        "src/components/GameplayScreen.tsx",
+        "src/components/HUD.tsx",
+        "src/components/PauseScreen.tsx",
+        "src/components/ResultsScreen.tsx",
+        "src/components/SettingsScreen.tsx",
+        "src/components/ScreenContainer.tsx",
+        "src/components/Button.tsx",
+        "src/contexts/SettingsContext.tsx",
+        "src/hooks/useSession.ts",
+        "src/hooks/useProgress.ts",
+        "src/data/deckRepository.ts",
+        "src/data/deckSchema.ts",
+        "src/utils/scoring.ts",
+        "src/utils/storage.ts",
+        "src/utils/securityAudit.ts",
+        "src/utils/imageLibrary.ts",
+        "src/types/index.ts",
+        "public/_headers",
+        "public/decks/manifest.json",
+        "public/decks/spanish-beginner.json",
+        "public/decks/spanish-intermediate.json",
+        "public/decks/spanish-advanced.json",
+        "public/decks/french-beginner.json",
+        "public/decks/french-intermediate.json",
+        "public/decks/french-advanced.json",
+        "scripts/fetchAnswerPhotos.mjs",
+        "eslint.config.js",
+        "tsconfig.json",
+        "tsconfig.node.json",
+        "vite.config.ts",
+        "package.json",
+        "index.html"
+      ]
+    },
+    "BuildAndRunOverview": {
+      "Prerequisites": ["Node.js LTS", "npm", "Modern Chromium, Firefox, or Edge"],
+      "Scripts": {
+        "install": "npm install",
+        "dev": "npm run dev",
+        "build": "npm run build  (runs tsc && vite build)",
+        "preview": "npm run preview",
+        "lint": "npm run lint",
+        "test": "npm test  (vitest run)",
+        "test:watch": "npm run test:watch",
+        "test:coverage": "npm run test:coverage",
+        "fetchPhotos": "npm run fetch:photos  (downloads answer-tile photos via scripts/fetchAnswerPhotos.mjs)"
+      }
+    }
+  },
+
+  "Section3StakeholdersArchitecturalDesign": {
+    "Heading": "3. Stakeholders (Architectural Design)",
+    "Stakeholders": [
+      { "Stakeholder": "Learners", "Concerns": ["Fast, responsive gameplay", "Clear correct/incorrect feedback", "Visible progress and high scores"] },
+      { "Stakeholder": "Development Team (MART)", "Concerns": ["Strict module boundaries", "Type safety", "Test coverage", "Predictable storage and validation contracts"] },
+      { "Stakeholder": "Instructor / Evaluator", "Concerns": ["Traceability from functional spec to code", "Quality gates met", "Security posture for a static SPA"] },
+      { "Stakeholder": "Future Content Maintainers", "Concerns": ["Add a new deck with one JSON file and one manifest entry", "Self-describing card schema", "Reliable image fallback when an asset is missing"] }
+    ]
+  },
+
+  "Section4QualityAttributesArchitecturalDesign": {
+    "Heading": "4. Quality Attributes (Architectural Design)",
+    "Attributes": [
+      { "Name": "Performance", "DesignResponse": "All gameplay logic is client-side; rounds are pre-built at session start; the answer-image library is built once per deck. Bundle is static and cacheable." },
+      { "Name": "Maintainability", "DesignResponse": "Deck loading, schema validation, gameplay logic, persistence, and UI are isolated modules with explicit TypeScript interfaces in src/types/index.ts." },
+      { "Name": "Reliability", "DesignResponse": "All localStorage reads use a versioned envelope and reject mismatched/corrupt values to a known-good default. Image <img> tags have an onError fallback. Deck JSON is rejected (not skipped) if it fails schema validation." },
+      { "Name": "Security", "DesignResponse": "CSP headers in public/_headers and an in-document <meta> fallback. Deck ids must match /^[a-z0-9][a-z0-9-]{0,63}$/. Image and audio URLs must be same-origin paths or https://. Audit log captures every rejection." },
+      { "Name": "Accessibility", "DesignResponse": "AnswerCard buttons have aria-label, difficulty selector is a role=radiogroup, alt text on answer images mirrors the answer word." },
+      { "Name": "Internationalization", "DesignResponse": "UTF-8 deck JSON preserves accented characters; system font stack includes Latin Extended-A glyphs." },
+      { "Name": "Testability", "DesignResponse": "24 Vitest files in src/__tests__/ cover App flow, screens, hooks, deck loading and validation, scoring, storage envelope, security audit, and asset wiring." }
+    ]
+  },
+
+  "Section5DetailedComponentDesignsDetailedDesign": {
+    "Heading": "5. Detailed Component Designs (Detailed Design)",
+
+    "5.1UILayer": {
+      "Heading": "5.1 UI Layer",
+      "5.1.1Overview": "The UI Layer is a flat React component tree rooted at App.tsx. App.tsx is a screen router driven by a currentScreen state value and owns top-level state for available decks, deck-load errors, progress stats, and current/best streak. Each screen is a presentational component that receives callbacks from App.tsx.",
+      "5.1.2DesignConsiderations": [
+        "App.tsx is the only component that knows about screen transitions; child screens never navigate themselves.",
+        "Settings are accessed via useSettings() and are global; gameplay parameters (round count, time, multiplier) all read from Settings.",
+        "Pause is rendered as an overlay on top of GameplayScreen rather than a separate route, so the round state under it is preserved.",
+        "All shared color values are imported from src/theme.ts (COLORS) rather than hard-coded.",
+        "Buttons across screens share src/components/Button.tsx with five variants (primary, success, danger, warning, secondary) and three sizes (sm, md, lg)."
+      ],
+      "5.1.3ClassDiagram": {
+        "Description": "Component tree from App.tsx down to leaf components.",
+        "Mermaid": "graph TD\n    SP[SettingsProvider] --> App[App.tsx]\n    App --> Start[StartScreen]\n    App --> DSel[DeckSelectScreen]\n    App --> Game[GameplayScreen]\n    App --> Pause[PauseScreen overlay]\n    App --> Res[ResultsScreen]\n    App --> Set[SettingsScreen]\n    Game --> HUD[HUD]\n    Game --> Btn1[Button]\n    DSel --> Btn2[Button]\n    Res --> Btn3[Button]\n    Set --> Btn4[Button]\n    Set --> SC[ScreenContainer]"
+      },
+      "5.1.4SequenceDiagrams": {
+        "AppToFirstRoundMermaid": "sequenceDiagram\n    actor User\n    participant Start as StartScreen\n    participant App\n    participant DR as DeckRepository\n    participant DSel as DeckSelectScreen\n    participant US as useSession\n    participant UP as useProgress\n    User->>Start: Click Start Learning\n    Start->>App: onStart()\n    App->>DR: loadDecksFromManifest()\n    DR-->>App: Deck[]\n    App->>DSel: render with decks\n    User->>DSel: Select deck\n    DSel->>App: onSelectDeck(deck)\n    App->>UP: loadDeckProgress(deckId)\n    App->>UP: getDeckStats(deckId) (capture previousHighScore)\n    App->>US: startSession(deck, settings)\n    App-->>User: Render GameplayScreen round 1"
+      },
+      "Components": [
+        {
+          "Component": "App.tsx",
+          "Props": "none (root)",
+          "State": ["currentScreen: 'start'|'deckSelect'|'gameplay'|'results'|'settings'", "availableDecks: Deck[]", "deckLoadError: string|null", "isDecksLoading: boolean", "progressStats: { masteredCount, reviewCount, highScore }", "bestStreak: number", "currentStreak: number", "previousHighScore: number"],
+          "Hooks": ["useSession", "useProgress", "useSettings"],
+          "Responsibilities": "Owns screen routing, deck loading lifecycle, streak tracking, and end-of-session persistence (saveDeckProgress + updateHighScore)."
+        },
+        {
+          "Component": "StartScreen.tsx",
+          "Props": ["onStart(): void"],
+          "State": "none",
+          "Responsibilities": "Renders LinguaPlay title and a single Start Learning button on a primary-blue background."
+        },
+        {
+          "Component": "DeckSelectScreen.tsx",
+          "Props": ["decks: Deck[]", "onSelectDeck(deck: Deck): void", "onOpenSettings?(): void"],
+          "Hooks": ["useProgress (for getDeckStats per deck card)", "useSettings (for the inline difficulty radiogroup)"],
+          "Responsibilities": "Renders one card per available deck with mastered/review counts and high score; inline role=radiogroup for difficultyMultiplier (1x | 1.5x | 2x); Settings button in the top-right."
+        },
+        {
+          "Component": "GameplayScreen.tsx",
+          "Props": ["round: Round", "roundNumber: number", "totalRounds: number", "currentScore: number", "streak: number", "isLastRound: boolean", "onAnswerSelected(isCorrect, points, selectedAnswer): void", "onNextRound(): void", "onPause?(): void", "onTimeExpired?(): void"],
+          "State": ["selectedAnswerIndex: number|null", "answered: boolean", "timeoutOccurred: boolean", "roundStartTimeRef (Date.now() at mount)", "elapsedTimeRef (updated by a 50ms interval)"],
+          "Hooks": ["useSettings (reads difficultyMultiplier and roundTimeSeconds)"],
+          "Responsibilities": "Renders HUD + Pause button, the target word prompt, and a 2-up grid of image AnswerCards. On click, computes timeSpent from elapsedTimeRef, calls calculateScore, then onAnswerSelected. Image tags carry an onError handler that falls back to /images/answers/unknown.jpg."
+        },
+        {
+          "Component": "HUD.tsx",
+          "Props": ["round: number", "totalRounds: number", "score: number", "timeLimit: number", "onTimeUp(): void", "streak?: number"],
+          "InternalComponents": ["Timer (1-second setTimeout decrement; shows the streak fire icon when streak>=3; text turns red when <=5 seconds)"],
+          "Responsibilities": "Display live round number, score, streak (when >=3), and countdown timer."
+        },
+        {
+          "Component": "PauseScreen.tsx",
+          "Props": ["onResume(): void", "onQuit(): void"],
+          "Responsibilities": "Fixed-position dimmed overlay with a Resume (success) and Quit (danger) button."
+        },
+        {
+          "Component": "ResultsScreen.tsx",
+          "Props": ["finalScore: number", "totalQuestions: number", "masteredCount?: number", "reviewCount?: number", "highScore?: number", "bestStreak?: number", "isNewHighScore?: boolean", "roundResults?: RoundResult[]", "onPlayAgain(): void"],
+          "Responsibilities": "Show final score, a 'NEW HIGH SCORE' ribbon when applicable, accuracy as min(100, round(finalScore / (totalQuestions*100) * 100))%, mastered/review counts, best streak, and per-round target/correct/selected breakdown."
+        },
+        {
+          "Component": "SettingsScreen.tsx",
+          "Props": ["onClose(): void"],
+          "Hooks": ["useSettings"],
+          "Responsibilities": "Editors for roundTimeSeconds (clamped 15-60), numCards (clamped 5-50), and difficultyMultiplier (1 | 1.5 | 2)."
+        },
+        {
+          "Component": "Button.tsx",
+          "Props": ["variant?: primary|success|danger|warning|secondary", "size?: sm|md|lg", "fullWidth?: boolean", "...React.ButtonHTMLAttributes"],
+          "Responsibilities": "Shared button with inline-style hover. Colors are sourced from COLORS in theme.ts."
+        },
+        {
+          "Component": "ScreenContainer.tsx",
+          "Props": ["children", "backgroundColor?", "textColor?", "padding?", "style?"],
+          "Responsibilities": "Full-viewport vertical flex container, centered on both axes. Used by Start, Settings, Results, and Pause."
+        }
+      ]
+    },
+
+    "5.2GameplayEngine": {
+      "Heading": "5.2 Gameplay Engine",
+      "5.2.1Overview": "The Gameplay Engine is split between useSession (state machine, round construction) and utils/scoring.ts (pure scoring + shuffling). useSession returns sessionState and dispatchers; GameplayScreen owns the per-round timer and calls calculateScore on submit.",
+      "5.2.2DesignConsiderations": [
+        "All rounds are constructed at startSession; subsequent state transitions are pure index advances. This makes pause/resume and tests simple.",
+        "Distractor selection is NOT runtime-computed: each card's answers[] already contains the correct answer at index 0 and one or more distractors at index 1+. Rounds use answers[1] as the distractor, with pickConfuserWord as a fallback only when answers[1] is missing.",
+        "Answer positions are randomized per round via Fisher-Yates (shuffleArray) on a [correct, distractor] pair, and correctAnswerIndex is recomputed from the shuffled order.",
+        "Scoring is deterministic and pure: same inputs always produce the same ScoreResult.",
+        "Pause is a single boolean isPaused on sessionState. The 1s Timer in HUD continues running while paused; the GameplayScreen overlay simply blocks new input. (Known limitation; see Section 8.)",
+        "Round count and per-round time come from Settings (5-50 cards, 15-60 seconds), not from the deck's difficulty field. The deck's difficulty field is metadata only and selects which deck JSON to load (e.g. spanish-beginner.json)."
+      ],
+      "5.2.3ClassDiagram": {
+        "Description": "Engine surface area.",
+        "Mermaid": "classDiagram\n    class useSession {\n      +sessionState: SessionState\n      +startSession(deck, settings)\n      +addScore(points)\n      +nextRound()\n      +resetSession()\n      +pauseSession()\n      +resumeSession()\n      +recordRoundResult(result)\n    }\n    class scoring {\n      +calculateScore(isCorrect, timeSpent, streak, timeLimit, difficultyMultiplier): ScoreResult\n      +shuffleArray<T>(array): T[]\n      +findCorrectAnswerIndex(answers, shuffled): number\n    }\n    class imageLibrary {\n      +buildImageLibrary(deck): ImageLibrary\n      +getImageForWord(word, library): string\n      +getLocalImageForWord(word): string\n      +pickConfuserWord(card, deck): string\n      +slugifyWord(value): string\n    }\n    useSession --> scoring\n    useSession --> imageLibrary"
+      },
+      "5.2.4SequenceDiagrams": {
+        "AnswerSubmissionMermaid": "sequenceDiagram\n    actor Player\n    participant GS as GameplayScreen\n    participant Score as scoring.ts\n    participant App as App.tsx\n    participant US as useSession\n    participant UP as useProgress\n    Player->>GS: Click AnswerCard\n    GS->>GS: setSelectedAnswerIndex / setAnswered=true\n    GS->>Score: calculateScore(isCorrect, elapsed, nextStreak, timeLimit, mult)\n    Score-->>GS: ScoreResult\n    GS->>App: onAnswerSelected(isCorrect, totalPoints, selectedAnswer)\n    App->>US: addScore(points) if correct\n    App->>UP: markAsCorrect | markAsNeedsReview\n    App->>US: recordRoundResult(...)\n    App->>App: setCurrentStreak / setBestStreak\n    Player->>GS: Click Continue\n    GS->>App: onNextRound()\n    App->>US: nextRound()\n    alt last round\n      App->>UP: saveDeckProgress(), updateHighScore(score)\n      App->>App: setCurrentScreen('results')\n    end",
+        "TimeoutMermaid": "sequenceDiagram\n    participant Timer as HUD Timer\n    participant GS as GameplayScreen\n    participant App as App.tsx\n    Timer->>GS: onTimeUp()\n    GS->>GS: setTimeoutOccurred=true\n    GS->>App: onAnswerSelected(false, 0, null)\n    GS->>App: onTimeExpired()\n    App->>App: saveDeckProgress, updateHighScore, finishSessionAndShowResults"
+      },
+      "ScoringContract": {
+        "Function": "calculateScore(isCorrect, timeSpent, streak, timeLimit=30, difficultyMultiplier=1)",
+        "Formulas": {
+          "basePoints": "isCorrect ? 100 : 0",
+          "speedBonus": "isCorrect ? Math.max(0, Math.floor(50 * (1 - timeSpent / timeLimit))) : 0",
+          "streakBonus": "(isCorrect && streak >= 3) ? 25 : 0",
+          "totalPoints": "Math.floor((basePoints + speedBonus + streakBonus) * difficultyMultiplier)"
+        },
+        "ReturnShape": "{ basePoints, speedBonus, streakBonus, totalPoints }",
+        "Examples": [
+          "Correct, timeSpent=3s, timeLimit=30s, streak=1, mult=1 -> base=100, speed=45, streak=0, total=145",
+          "Correct, timeSpent=0s, timeLimit=30s, streak=3, mult=1.5 -> base=100, speed=50, streak=25, total=floor(175*1.5)=262",
+          "Incorrect -> 0 across the board",
+          "Timeout (handled outside calculateScore by passing isCorrect=false and not invoking it directly) -> 0"
+        ],
+        "StreakTracking": "App.tsx owns currentStreak; it is set to streak+1 on correct or 0 on incorrect/timeout. bestStreak = max(bestStreak, currentStreak). useProgress separately maintains per-card streaks for mastery."
+      },
+      "SessionConstructionContract": {
+        "startSession": "Inputs: deck: Deck, settings: GameSettings. Effects: builds Round[] by shuffling deck.cards, slicing to settings.numCards; for each card, builds a [correct, distractor] pair, shuffles via Fisher-Yates, derives shuffledAnswers + answerImageUrls + correctAnswerIndex, sets timeLimit = settings.roundTimeSeconds. Initializes score=0, currentRoundIndex=0, completed=false, isPaused=false, roundResults=[].",
+        "recordRoundResult": "Appends RoundResult { cardId, targetWord, correctAnswer, selectedAnswer|null, isCorrect } to sessionState.roundResults.",
+        "nextRound": "Increments currentRoundIndex; sets completed=true if newIndex >= rounds.length.",
+        "pauseSession / resumeSession": "Toggle sessionState.isPaused.",
+        "resetSession": "Restore to initial empty SessionState."
+      }
+    },
+
+    "5.3DeckRepository": {
+      "Heading": "5.3 Deck Repository",
+      "5.3.1Overview": "Loads deck JSON from /decks/. Discovery is manifest-driven: /decks/manifest.json lists every available deck id and the repository fetches each /decks/{id}.json on demand. Every deck is validated against a strict schema; failures throw DeckRepositoryError and record a security audit event.",
+      "5.3.2DesignConsiderations": [
+        "Deck ids are interpolated into a fetch URL, so they must match DECK_ID_PATTERN = /^[a-z0-9][a-z0-9-]{0,63}$/. This is enforced (a) when reading the manifest and (b) again inside fetchDeck as defense in depth.",
+        "Image and audio URLs in deck JSON are written directly into <img src> and <audio src>. The schema rejects anything that does not match SAFE_ASSET_URL_PATTERN = /^(?:\\/[^/\\\\]|https:\\/\\/)/i, which permits same-origin paths (e.g. /images/words/es-001.jpg) and explicit https:// URLs only. javascript:, data:, blob:, and protocol-relative // are rejected.",
+        "Validation accumulates errors instead of failing fast so the audit log captures the full picture, but a deck with any validation error is rejected (not partially loaded).",
+        "Duplicate card ids inside a deck and duplicate deck ids inside the manifest are both rejection errors.",
+        "All rejections record a structured event via recordSecurityEvent; values logged are shape/classification metadata only, never raw user-controlled content."
+      ],
+      "5.3.3ClassDiagram": {
+        "Mermaid": "classDiagram\n    class DeckRepository {\n      +loadDeckById(deckId): Promise~Deck~\n      +loadDecks(deckIds?): Promise~Deck[]~\n      +loadDeckIdsFromManifest(manifestPath?): Promise~string[]~\n      +loadDecksFromManifest(manifestPath?): Promise~Deck[]~\n      +isValidDeckId(value): boolean\n      +DECK_ID_PATTERN\n    }\n    class DeckRepositoryError {\n      +code: NOT_FOUND|NETWORK|INVALID_JSON|INVALID_SCHEMA|INVALID_MANIFEST\n      +message: string\n      +details?: DeckValidationError[]\n    }\n    class DeckSchema {\n      +validateDeck(payload): DeckValidationResult\n      +isSafeAssetUrl(value): boolean\n      +SAFE_ASSET_URL_PATTERN\n    }\n    class SecurityAudit {\n      +recordSecurityEvent(type, detail)\n    }\n    DeckRepository --> DeckSchema\n    DeckRepository --> SecurityAudit\n    DeckRepository --> DeckRepositoryError"
+      },
+      "5.3.4SequenceDiagrams": {
+        "Mermaid": "sequenceDiagram\n    participant App\n    participant DR as DeckRepository\n    participant FS as fetch(/decks/manifest.json)\n    participant DJ as fetch(/decks/{id}.json)\n    participant DS as DeckSchema\n    participant SA as SecurityAudit\n    App->>DR: loadDecksFromManifest()\n    DR->>FS: GET manifest.json\n    FS-->>DR: payload\n    DR->>DR: validateManifest (shape, ids, duplicates)\n    alt invalid\n      DR->>SA: deck.manifest_invalid\n      DR-->>App: throw INVALID_MANIFEST\n    end\n    loop each deck id\n      DR->>DR: isValidDeckId(id) defense-in-depth\n      DR->>DJ: GET /decks/{id}.json\n      DJ-->>DR: payload\n      DR->>DS: validateDeck(payload)\n      alt invalid\n        DR->>SA: deck.schema_invalid (deckId, errorCount)\n        DR-->>App: throw INVALID_SCHEMA + details\n      end\n      DS-->>DR: Deck\n    end\n    DR-->>App: Deck[]"
+      },
+      "ManifestContract": {
+        "Path": "/decks/manifest.json",
+        "Shape": "{ decks: [{ id: string }, ...] }",
+        "Constraints": ["non-empty decks[]", "every id must match DECK_ID_PATTERN", "no duplicate ids"]
+      },
+      "ErrorCodes": [
+        { "Code": "NOT_FOUND", "Cause": "404 on the manifest or a deck JSON" },
+        { "Code": "NETWORK", "Cause": "Non-OK HTTP status (other than 404) or fetch throw" },
+        { "Code": "INVALID_JSON", "Cause": "Response body could not be parsed as JSON" },
+        { "Code": "INVALID_MANIFEST", "Cause": "Manifest shape failed validation (missing decks[], bad id, duplicates)" },
+        { "Code": "INVALID_SCHEMA", "Cause": "Deck payload failed validateDeck; details[] contains per-field DeckValidationError entries" }
+      ]
+    },
+
+    "5.4ProgressService": {
+      "Heading": "5.4 Progress Service",
+      "5.4.1Overview": "Per-deck progress is stored as a map under one localStorage key (linguaplay_progress), with per-card consecutive-correct streaks driving the mastery promotion rule. Reads and writes go through a versioned envelope helper that rejects mismatched payloads.",
+      "5.4.2DesignConsiderations": [
+        "Every stored value is wrapped as { v: STORAGE_VERSION, data: T }. Reads that do not match the current version are dropped and audited (storage.version_mismatch or storage.envelope_rejected). Bumping STORAGE_VERSION cleanly retires old payloads.",
+        "Mastery rule: a card is added to masteredCards only when its consecutive-correct streak reaches 5. A correct answer always removes the card from reviewCards even before mastery.",
+        "Review rule: any incorrect answer resets the card's streak to 0, removes it from masteredCards, and adds it to reviewCards.",
+        "Per-deck high score is updated only on session completion via updateHighScore(score), which takes max(existing, score).",
+        "All write failures (quota exceeded, disabled storage) log a warning and return; the game continues."
+      ],
+      "5.4.3ClassDiagram": {
+        "Mermaid": "classDiagram\n    class useProgress {\n      +progress: ProgressState\n      +currentDeckId: string|null\n      +loadDeckProgress(deckId)\n      +saveDeckProgress()\n      +updateHighScore(score)\n      +getDeckStats(deckId): {masteredCount, reviewCount, lastPlayedDate, totalSessions, highScore}\n      +markAsCorrect(cardId)\n      +markAsNeedsReview(cardId)\n      +clearProgress()\n    }\n    class storage {\n      +readJson<T>(key, fallback, label): T\n      +writeJson<T>(key, value, label)\n      +removeKey(key, label)\n      +STORAGE_VERSION = 1\n    }\n    useProgress --> storage"
+      },
+      "5.4.4SequenceDiagrams": {
+        "Mermaid": "sequenceDiagram\n    participant App\n    participant UP as useProgress\n    participant ST as storage.ts\n    participant LS as localStorage\n    App->>UP: loadDeckProgress(deckId)\n    UP->>ST: readJson('linguaplay_progress', {})\n    ST->>LS: getItem\n    LS-->>ST: envelope\n    ST-->>UP: data (or {} if mismatched)\n    App->>UP: markAsCorrect(cardId)\n    UP->>UP: streaks[cardId]++; if >=5 mastered.add\n    App->>UP: saveDeckProgress()\n    UP->>ST: writeJson('linguaplay_progress', allProgress)\n    ST->>LS: setItem(JSON.stringify({v:1, data}))"
+      },
+      "StorageKeys": ["linguaplay_settings", "linguaplay_progress", "linguaplay_security_audit"],
+      "StoredProgressShape": "{ [deckId]: { masteredCards: string[], reviewCards: string[], streaks: { [cardId]: number }, lastPlayedDate: number, totalSessions: number, highScore: number } }",
+      "MasteryThreshold": 5,
+      "FailureHandling": ["Unparseable JSON -> envelope replaced; warning logged; audit event storage.parse_error", "Envelope shape wrong -> dropped; audit storage.envelope_rejected", "Wrong v -> dropped; audit storage.version_mismatch", "Quota exceeded on write -> warning logged; gameplay continues"]
+    },
+
+    "5.5SettingsContext": {
+      "Heading": "5.5 Settings Context",
+      "5.5.1Overview": "SettingsProvider exposes a React context with three persisted settings used everywhere gameplay parameters are needed. App.tsx hydrates on mount via loadSettings(); DeckSelectScreen and SettingsScreen are the editors.",
+      "5.5.2DesignConsiderations": [
+        "Settings are global because GameplayScreen, useSession.startSession, and DeckSelectScreen all read them; prop-drilling would touch every screen.",
+        "All edits clamp into a valid range (roundTimeSeconds 15-60, numCards 5-50) inside the editor before calling updateSettings.",
+        "Persistence uses the same versioned envelope as progress (key linguaplay_settings)."
+      ],
+      "5.5.3ClassDiagram": {
+        "Mermaid": "classDiagram\n    class GameSettings {\n      roundTimeSeconds: number  // 15-60\n      numCards: number          // 5-50\n      difficultyMultiplier: 1 | 1.5 | 2\n    }\n    class SettingsContextType {\n      +settings: GameSettings\n      +updateSettings(partial)\n      +resetSettings()\n      +loadSettings()\n    }\n    SettingsContextType --> GameSettings"
+      },
+      "5.5.4SequenceDiagrams": {
+        "Mermaid": "sequenceDiagram\n    participant App\n    participant SP as SettingsProvider\n    participant ST as storage.ts\n    App->>SP: loadSettings() on mount\n    SP->>ST: readJson('linguaplay_settings', null)\n    ST-->>SP: stored | null\n    SP->>SP: setState(stored ?? DEFAULT_SETTINGS)\n    participant SS as SettingsScreen\n    SS->>SP: updateSettings({roundTimeSeconds: 45})\n    SP->>ST: writeJson('linguaplay_settings', merged)"
+      },
+      "Defaults": { "roundTimeSeconds": 30, "numCards": 10, "difficultyMultiplier": 1 }
+    },
+
+    "5.6ImageLibrary": {
+      "Heading": "5.6 Image Library",
+      "5.6.1Overview": "Answer-tile images are derived from the answer word via a slug, not stored per-card. The image library is built once per deck and provides a stable lookup from English answer word to /images/answers/{slug}.jpg.",
+      "5.6.2DesignConsiderations": [
+        "slugifyWord lowercases, replaces non-alphanumerics with hyphens, and trims leading/trailing hyphens.",
+        "If no slug can be produced or the file is missing, /images/answers/unknown.jpg is the fallback (also wired as the onError fallback in GameplayScreen).",
+        "Target-word prompt images are separate: they live at card.imageUrl (e.g. /images/words/es-001-primary.jpg) and are NOT reused as answer tiles.",
+        "pickConfuserWord exists as a runtime fallback when a card.answers[] does not contain a second entry, by sampling another card's answers[0] from the same deck."
+      ],
+      "5.6.3ClassDiagram": {
+        "Mermaid": "classDiagram\n    class ImageLibrary {\n      +word: string\n      +correctImageUrl: string\n      +confuserImageUrls: string[]\n    }\n    class imageLibrary {\n      +buildImageLibrary(deck): Record~string, ImageLibrary~\n      +getImageForWord(word, library): string\n      +getLocalImageForWord(word): string\n      +pickConfuserWord(card, deck): string\n      +slugifyWord(value): string\n    }"
+      },
+      "5.6.4SequenceDiagrams": {
+        "Mermaid": "sequenceDiagram\n    participant US as useSession.startSession\n    participant IL as imageLibrary\n    US->>IL: buildImageLibrary(deck)\n    IL-->>US: Record<word, ImageLibraryEntry>\n    loop each round\n      US->>IL: getImageForWord(correctWord, library)\n      US->>IL: getImageForWord(distractorWord, library)\n    end"
+      },
+      "AssetFetchScript": "scripts/fetchAnswerPhotos.mjs downloads tile images keyed by slug; invoked via npm run fetch:photos."
+    }
+  },
+
+  "Section6DataModelDetailedDesign": {
+    "Heading": "6. Data Model (Detailed Design)",
+    "Entities": [
+      { "Entity": "Deck", "Attributes": ["id", "name", "description", "language", "cards"] },
+      { "Entity": "Card", "Attributes": ["id", "targetWord", "targetPronunciation", "answers (string[] >=2, answers[0]=correct)", "difficulty (beginner|intermediate|advanced)", "topic", "imageUrl?", "secondaryImageUrl?", "audioUrl?"] },
+      { "Entity": "Round (runtime only)", "Attributes": ["cardId", "targetWord", "targetPronunciation", "targetImageUrl?", "shuffledAnswers", "answerImageUrls", "correctAnswerIndex", "timeLimit"] },
+      { "Entity": "RoundResult", "Attributes": ["cardId", "targetWord", "correctAnswer", "selectedAnswer (string|null)", "isCorrect"] },
+      { "Entity": "SessionState", "Attributes": ["currentDeck (Deck|null)", "currentRoundIndex", "rounds (Round[])", "score", "completed", "startTime", "isPaused", "roundResults"] },
+      { "Entity": "ProgressState (in-memory)", "Attributes": ["masteredCards (Set<string>)", "reviewCards (Set<string>)", "streaks (Record<cardId, number>)"] },
+      { "Entity": "StoredProgress (persisted)", "Attributes": ["Map keyed by deckId of { masteredCards (string[]), reviewCards (string[]), streaks, lastPlayedDate, totalSessions, highScore }"] },
+      { "Entity": "GameSettings", "Attributes": ["roundTimeSeconds (15-60)", "numCards (5-50)", "difficultyMultiplier (1 | 1.5 | 2)"] },
+      { "Entity": "ScoreResult", "Attributes": ["basePoints", "speedBonus", "streakBonus", "totalPoints"] },
+      { "Entity": "SecurityAuditEntry", "Attributes": ["timestamp (ISO-8601 UTC)", "type", "detail?: Record<string, string|number|boolean|null>"] }
+    ],
+    "Relationships": [
+      "Deck contains many Card.",
+      "A SessionState references one Deck and produces many RoundResult.",
+      "StoredProgress is keyed by deckId; one record per deck the player has touched.",
+      "GameSettings is global and orthogonal to the deck."
+    ],
+    "EntityRelationshipDiagramMermaid": "erDiagram\n    DECK ||--o{ CARD : contains\n    SESSION_STATE ||--o{ ROUND : has\n    ROUND }o--|| CARD : derived_from\n    SESSION_STATE ||--o{ ROUND_RESULT : produces\n    STORED_PROGRESS ||--|{ DECK : keyed_by\n    DECK {\n      string id\n      string name\n      string description\n      string language\n      Card[] cards\n    }\n    CARD {\n      string id\n      string targetWord\n      string targetPronunciation\n      string[] answers\n      string difficulty\n      string topic\n      string imageUrl\n      string secondaryImageUrl\n      string audioUrl\n    }\n    SESSION_STATE {\n      string currentDeckId\n      int currentRoundIndex\n      int score\n      bool completed\n      bool isPaused\n      number startTime\n    }\n    ROUND_RESULT {\n      string cardId\n      string targetWord\n      string correctAnswer\n      string selectedAnswer\n      bool isCorrect\n    }",
+    "TypeScriptInterfacesAsBuilt": {
+      "Card": "{ id: string; targetWord: string; targetPronunciation: string; answers: string[]; difficulty: 'beginner'|'intermediate'|'advanced'; topic: string; imageUrl?: string; secondaryImageUrl?: string; audioUrl?: string; }",
+      "Deck": "{ id: string; name: string; description: string; language: string; cards: Card[]; }",
+      "Round": "{ cardId: string; targetWord: string; targetPronunciation: string; targetImageUrl?: string; shuffledAnswers: string[]; answerImageUrls: string[]; correctAnswerIndex: number; timeLimit: number; }",
+      "RoundResult": "{ cardId: string; targetWord: string; correctAnswer: string; selectedAnswer: string | null; isCorrect: boolean; }",
+      "SessionState": "{ currentDeck: Deck | null; currentRoundIndex: number; rounds: Round[]; score: number; completed: boolean; startTime: number; isPaused: boolean; roundResults: RoundResult[]; }",
+      "ProgressState": "{ masteredCards: Set<string>; reviewCards: Set<string>; streaks: Record<string, number>; }",
+      "ScoreResult": "{ basePoints: number; speedBonus: number; streakBonus: number; totalPoints: number; }",
+      "GameSettings": "{ roundTimeSeconds: number; numCards: number; difficultyMultiplier: 1 | 1.5 | 2; }"
+    },
+    "DeckJsonSchemaConstraints": [
+      "Top-level required string fields: id, name, description, language.",
+      "cards is a non-empty array; every id within is unique.",
+      "Each card requires non-empty id, targetWord, targetPronunciation, topic; difficulty must be one of beginner|intermediate|advanced.",
+      "answers must be an array of at least 2 non-empty strings (answers[0]=correct, answers[1..]=distractors).",
+      "imageUrl, secondaryImageUrl, audioUrl are optional but, if present, must satisfy SAFE_ASSET_URL_PATTERN."
+    ],
+    "SampleDeckJsonSpanishBeginner": {
+      "id": "spanish-beginner",
+      "name": "Spanish Beginner",
+      "description": "Beginner level: common home, food, and animal words",
+      "language": "Spanish",
+      "cards": [
+        {
+          "id": "es-001",
+          "targetWord": "casa",
+          "targetPronunciation": "KAH-sah",
+          "answers": ["house", "car", "tree", "book"],
+          "difficulty": "beginner",
+          "topic": "home",
+          "imageUrl": "/images/words/es-001-primary.jpg",
+          "secondaryImageUrl": "/images/words/es-001-secondary.jpg"
+        },
+        {
+          "id": "es-002",
+          "targetWord": "gato",
+          "targetPronunciation": "GAH-toh",
+          "answers": ["cat", "dog", "bird", "fish"],
+          "difficulty": "beginner",
+          "topic": "animals",
+          "imageUrl": "/images/words/es-002-primary.jpg",
+          "secondaryImageUrl": "/images/words/es-002-secondary.jpg"
+        }
+      ]
+    },
+    "SampleDeckJsonFrenchBeginner": {
+      "id": "french-beginner",
+      "name": "French Beginner",
+      "description": "Beginner level: common home, food, and animal words",
+      "language": "French",
+      "cards": [
+        {
+          "id": "fr-001",
+          "targetWord": "maison",
+          "targetPronunciation": "meh-ZOHN",
+          "answers": ["house", "car", "tree", "book"],
+          "difficulty": "beginner",
+          "topic": "home"
+        }
+      ]
+    },
+    "SampleManifestJson": {
+      "decks": [
+        { "id": "spanish-beginner" },
+        { "id": "spanish-intermediate" },
+        { "id": "spanish-advanced" },
+        { "id": "french-beginner" },
+        { "id": "french-intermediate" },
+        { "id": "french-advanced" }
+      ]
+    }
+  },
+
+  "Section7UserInterfaceDesignDetailedDesign": {
+    "Heading": "7. User Interface Design (Detailed Design)",
+    "ScreenFlowMermaid": "stateDiagram-v2\n    [*] --> Start\n    Start --> DeckSelect : Start Learning\n    DeckSelect --> Settings : gear icon\n    Settings --> DeckSelect : close\n    DeckSelect --> Gameplay : select deck\n    Gameplay --> Gameplay : answer / next round\n    Gameplay --> Pause : Pause button\n    Pause --> Gameplay : Resume\n    Pause --> Start : Quit (saves progress + high score)\n    Gameplay --> Results : last round or time expired\n    Results --> Start : Play Again",
+    "Screens": [
+      { "Screen": "Start", "Elements": ["LinguaPlay title", "Start Learning button (success/green)"], "Notes": "Background COLORS.PRIMARY (#4A90D9)." },
+      { "Screen": "Deck Select", "Elements": ["Page title", "Difficulty multiplier role=radiogroup (1x | 1.5x | 2x)", "One card per deck with mastered/review counts and high score", "Settings gear button (top right)"], "Notes": "Decks are filtered/listed by the manifest order; clicking a deck transitions to Gameplay." },
+      { "Screen": "Gameplay", "Elements": ["HUD: round X of Y, Score: N pts, optional streak (>=3 shows fire icon), Timer", "Pause button (warning/orange)", "Target word prompt", "2-up image grid (AnswerCard) with aria-label per answer"], "Notes": "Selected answer gets a 3px green border if correct, red if incorrect. After answer or timeout, a Continue button advances." },
+      { "Screen": "Pause overlay", "Elements": ["Dimmed full-viewport background", "Resume (success)", "Quit (danger)"], "Notes": "Rendered above GameplayScreen; preserves underlying state." },
+      { "Screen": "Results", "Elements": ["Final score (large)", "'NEW HIGH SCORE' ribbon (gold) when score > previousHighScore && previousHighScore > 0", "Accuracy %", "Best streak", "Mastered count, Review count", "Per-round breakdown (target word, correct answer, your answer)", "Play Again button"], "AccuracyFormula": "Math.min(100, Math.round((finalScore / (totalQuestions * 100)) * 100))" },
+      { "Screen": "Settings", "Elements": ["roundTimeSeconds editor (clamped 15-60)", "numCards editor (clamped 5-50)", "difficultyMultiplier (1 | 1.5 | 2 with labels Beginner / Normal / Advanced)", "Reset to defaults button", "Close button"] }
+    ],
+    "InteractionRules": [
+      "After an answer is selected, further AnswerCard clicks are ignored until Continue is pressed.",
+      "Pause toggles isPaused on sessionState; the GameplayScreen overlay blocks input. (Known limitation: the HUD's 1s timer is not paused; see Section 8.)",
+      "On the last round, completing the round automatically transitions to Results."
+    ],
+    "VisualDesignTokens": {
+      "Source": "src/theme.ts (COLORS const)",
+      "Palette": {
+        "PRIMARY": "#4A90D9",
+        "PRIMARY_DARK": "#3A78B8",
+        "SUCCESS": "#2ECC71",
+        "SUCCESS_DARK": "#27AE60",
+        "DANGER": "#E74C3C",
+        "DANGER_DARK": "#C0392B",
+        "WARNING": "#FFA500",
+        "WARNING_DARK": "#E69500",
+        "SECONDARY": "#95A5A6",
+        "SECONDARY_DARK": "#7F8C8D",
+        "WHITE": "#FFFFFF",
+        "BACKGROUND_LIGHT": "#F5F5F5",
+        "HUD_BACKGROUND": "#F9F9F9",
+        "TEXT_DARK": "#1F2D3D",
+        "TEXT_MUTED": "#4A5568",
+        "HIGHLIGHT_GOLD": "#FFD700"
+      },
+      "Typography": {
+        "FontFamily": "Arial, sans-serif (inline) plus system-ui fallback. Must support Latin Extended-A for accented characters.",
+        "Sizes": { "Heading": "48px", "Score": "64px", "Prompt": "40px", "Body": "18-20px", "HUD label": "16-20px" }
+      },
+      "ButtonVariants": ["primary", "success", "danger", "warning", "secondary"],
+      "ButtonSizes": ["sm (8px/16px, 14px font)", "md (10px/20px, 16px font)", "lg (15px/40px, 20px font)"]
+    },
+    "Accessibility": {
+      "AsBuilt": [
+        "Each AnswerCard button has aria-label='Answer option: <answer>' and an alt attribute on the inner <img>.",
+        "Difficulty selector on DeckSelectScreen is a role=radiogroup with role=radio buttons and aria-checked.",
+        "Images carry an onError fallback to /images/answers/unknown.jpg so a missing file does not break layout.",
+        "Disabled state for already-answered AnswerCards uses native button disabled + opacity 0.8 + cursor not-allowed."
+      ],
+      "KnownGaps": [
+        "No focus management on round transition (next-round Continue button is not auto-focused).",
+        "No aria-live region for round outcome announcements yet.",
+        "Inline styles instead of CSS classes prevent users overriding contrast via stylesheet.",
+        "prefers-reduced-motion is not yet honored."
+      ]
+    }
+  },
+
+  "Section8ErrorHandlingAndExceptionManagementDetailedDesign": {
+    "Heading": "8. Error Handling and Exception Management (Detailed Design)",
+    "Strategies": [
+      "Deck loading: throw a typed DeckRepositoryError with a discriminated code; App.tsx catches DeckRepositoryError instances and renders a friendly message plus a Retry button on the Deck Select screen.",
+      "Schema validation: errors[] accumulate per-field; the user-facing message hides path detail; full details[] are available to the audit log and devtools.",
+      "Image load failure: <img onError> swaps to /images/answers/unknown.jpg without unmounting the AnswerCard; gameplay continues.",
+      "Storage failure: readJson swallows parse/envelope failures and returns the fallback; writeJson swallows quota exceptions and logs a warning. The audit log itself swallows its own write failures so that auditing can never break the app.",
+      "Settings load failure: SettingsProvider falls back to DEFAULT_SETTINGS silently."
+    ],
+    "ErrorCodes": [
+      { "Code": "NOT_FOUND", "Surface": "Deck Select error message + Retry" },
+      { "Code": "NETWORK", "Surface": "Deck Select error message + Retry" },
+      { "Code": "INVALID_JSON", "Surface": "Deck Select error message" },
+      { "Code": "INVALID_MANIFEST", "Surface": "Deck Select error message" },
+      { "Code": "INVALID_SCHEMA", "Surface": "Deck Select error message; details stored in audit log" }
+    ],
+    "KnownLimitations": [
+      "PauseScreen does not currently pause the HUD timer interval; the timer continues counting down while the overlay is shown. Recommended fix: gate HUD's Timer setTimeout on a paused prop.",
+      "There is no global ErrorBoundary; an unexpected render error would blank the page. Adding a top-level boundary that recovers to Start is a recommended next step."
+    ]
+  },
+
+  "Section9SecurityDesignDetailedDesign": {
+    "Heading": "9. Security Design (Detailed Design)",
+    "ThreatModel": "Static SPA, no backend, no user accounts. The realistic attacker can: (a) tamper with localStorage on a shared device, (b) influence deck/manifest payloads in transit (defeated by HTTPS but considered as defense-in-depth), or (c) submit a malicious deck JSON via a future content-upload feature. The MVP must (i) never execute attacker-controlled URIs, (ii) refuse malformed local state, and (iii) leave an audit trail for any rejection.",
+    "ContentSecurityPolicy": {
+      "DeliveryFiles": ["public/_headers (Netlify/Cloudflare Pages)", "<meta http-equiv> in index.html as fallback for hosts that ignore _headers"],
+      "Policy": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';",
+      "OtherHeaders": ["Referrer-Policy: strict-origin-when-cross-origin", "X-Content-Type-Options: nosniff", "X-Frame-Options: DENY", "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()", "Strict-Transport-Security: max-age=31536000; includeSubDomains"]
+    },
+    "DeckIdAllowlist": {
+      "Pattern": "/^[a-z0-9][a-z0-9-]{0,63}$/",
+      "Enforcement": ["validateManifest rejects any non-conforming id", "fetchDeck re-checks defense-in-depth before interpolating into /decks/{id}.json"],
+      "Rationale": "Prevents path traversal (../secret), protocol-relative URLs (//evil.com/x), and query/fragment injection."
+    },
+    "AssetUrlAllowlist": {
+      "Pattern": "/^(?:\\/[^/\\\\]|https:\\/\\/)/i",
+      "Enforcement": "deckSchema.readAssetUrl rejects javascript:, data:, blob:, protocol-relative //, and Windows backslashes for every imageUrl, secondaryImageUrl, and audioUrl in a deck.",
+      "Rationale": "Card payloads end up in <img src> and <audio src>. The allowlist guarantees nothing other than same-origin or explicit https:// can render."
+    },
+    "VersionedStorageEnvelope": {
+      "Shape": "{ v: number, data: T }",
+      "CurrentVersion": 1,
+      "Behavior": "readJson returns the fallback when the envelope is missing, malformed, or v differs from STORAGE_VERSION. The corrupted value is removed and an audit event recorded.",
+      "Rationale": "An attacker with localStorage write access cannot inject a hand-crafted payload that bypasses our deserializer. Schema migrations are clean: bump v and old payloads are silently discarded."
+    },
+    "SecurityAuditLog": {
+      "StorageKey": "linguaplay_security_audit",
+      "RingBufferSize": 50,
+      "Module": "src/utils/securityAudit.ts",
+      "EventTypes": [
+        "storage.envelope_rejected",
+        "storage.version_mismatch",
+        "storage.parse_error",
+        "deck.schema_invalid",
+        "deck.manifest_invalid",
+        "deck.id_rejected",
+        "asset.url_rejected"
+      ],
+      "Accessor": "window.__martSecurityAudit() (installed by installSecurityAuditGlobal())",
+      "DetailPolicy": "Only shape/classification information. Never raw user input, never secrets.",
+      "FailureMode": "recordSecurityEvent catches its own errors and returns silently; audit logging must never break the app."
+    },
+    "AnswerAuthorityDecision": {
+      "Decision": "Answer key lives on the client inside the bundled deck JSON; validation also happens on the client.",
+      "Rationale": ["MVP has no backend by design", "Client-side validation supports immediate feedback for the timed loop", "Offline-capable after first load"],
+      "Tradeoff": "Suitable for an educational MVP, not for anti-cheat. A future server-backed validator could be added without changing the UI contract.",
+      "ReferenceDocs": ["SECURITY.md", "SECURITY-AUDIT.md"]
+    },
+    "ExplicitlyOutOfScope": ["Authentication", "Authorization", "Server-side auditing", "Encryption at rest (localStorage is plaintext)"]
+  },
+
+  "Section10PerformanceOptimizationDetailedDesign": {
+    "Heading": "10. Performance Optimization (Detailed Design)",
+    "Strategies": [
+      "Rounds are pre-built at session start; the per-round render path performs no shuffling or image lookup work.",
+      "buildImageLibrary runs once per session; image URLs are cached in a flat Record<word, entry>.",
+      "Timer updates use setTimeout per second (1s granularity) so re-renders are minimal; elapsed-time tracking for scoring uses a ref + 50ms setInterval (refs do not trigger re-render).",
+      "All assets are static and cache-friendly. Vite produces hashed bundle filenames for long-term caching.",
+      "No external runtime dependencies beyond React and React-DOM."
+    ],
+    "Targets": ["First contentful paint under 2s on standard broadband", "Round transition under 300ms", "Answer feedback within 200ms of click"]
+  },
+
+  "Section11DeploymentArchitectureDetailedDesign": {
+    "Heading": "11. Deployment Architecture (Detailed Design)",
+    "Model": "Static SPA. The Vite build emits a hashed JS bundle plus the contents of public/ verbatim.",
+    "Artifacts": ["dist/index.html", "dist/assets/*.js, *.css", "dist/decks/manifest.json", "dist/decks/*.json", "dist/images/words/*", "dist/images/answers/*", "dist/_headers"],
+    "Hosting": "Any static host. Netlify and Cloudflare Pages consume public/_headers automatically; GitHub Pages and S3+CloudFront require the equivalent CSP/HSTS rules to be set at the host. The same CSP is embedded in index.html as a <meta http-equiv> fallback.",
+    "EnvironmentConfiguration": {
+      "Development": "vite dev server (npm run dev). Vite serves public/ unchanged.",
+      "Production": "vite build (npm run build) -> dist/. tsc runs first to fail the build on type errors."
+    },
+    "DeploymentDiagramMermaid": "graph LR\n    A[Developer] -->|npm run build| B[tsc + Vite]\n    B --> C[dist/]\n    C --> D[Static host (Netlify, CF Pages, GH Pages, S3+CF)]\n    D --> E[Browser]\n    E -->|loads| C\n    E -->|XHR| C2[/decks/manifest.json + deck JSONs/]\n    E -->|<img>| C3[/images/.../]\n    E -->|read/write| LS[(localStorage)]"
+  },
+
+  "Section12IntegrationAndInterfacesDetailedDesign": {
+    "Heading": "12. Integration and Interfaces (Detailed Design)",
+    "Interfaces": [
+      {
+        "Interface": "Deck data fetch",
+        "Type": "Internal static fetch",
+        "Format": "JSON",
+        "Endpoints": ["GET /decks/manifest.json", "GET /decks/{deckId}.json"],
+        "Contract": "Manifest -> { decks: [{ id: string }] }; deck -> Deck. See Section 5.3."
+      },
+      {
+        "Interface": "localStorage",
+        "Type": "Browser API",
+        "Format": "JSON inside a versioned envelope",
+        "Keys": ["linguaplay_settings", "linguaplay_progress", "linguaplay_security_audit"],
+        "Contract": "All reads/writes go through readJson/writeJson in utils/storage.ts. See Section 5.4."
+      },
+      {
+        "Interface": "Asset fetch script",
+        "Type": "Build-time Node script",
+        "File": "scripts/fetchAnswerPhotos.mjs",
+        "Trigger": "npm run fetch:photos",
+        "Contract": "Downloads English-answer tile images into public/images/answers/{slug}.jpg matching slugifyWord output."
+      }
+    ],
+    "FutureIntegrations": ["Backend for account-based progress sync", "Server-side answer validation for anti-cheat", "Optional analytics endpoint (post-MVP)"]
+  },
+
+  "Section13TestingStrategyDetailedDesign": {
+    "Heading": "13. Testing Strategy (Detailed Design)",
+    "Tools": ["Vitest 4", "@testing-library/react", "@testing-library/user-event", "@testing-library/jest-dom", "jsdom"],
+    "Commands": ["npm test", "npm run test:watch", "npm run test:coverage"],
+    "TestFilesAsBuilt": [
+      "src/__tests__/App.flow.test.tsx",
+      "src/__tests__/App.scoring.test.tsx",
+      "src/__tests__/App.unexpectedError.test.tsx",
+      "src/__tests__/answerImages.assets.test.ts",
+      "src/__tests__/coverage-fill.test.ts",
+      "src/__tests__/deckRepository.test.ts",
+      "src/__tests__/decks.french.test.ts",
+      "src/__tests__/decks.manifest.assets.test.ts",
+      "src/__tests__/DeckSelectScreen.test.tsx",
+      "src/__tests__/GameplayScreen.branches.test.tsx",
+      "src/__tests__/GameplayScreen.test.tsx",
+      "src/__tests__/HUD.test.tsx",
+      "src/__tests__/imageLibrary.test.ts",
+      "src/__tests__/PauseScreen.test.tsx",
+      "src/__tests__/ResultsScreen.test.tsx",
+      "src/__tests__/scoring.test.ts",
+      "src/__tests__/securityAudit.test.ts",
+      "src/__tests__/SettingsContext.test.ts",
+      "src/__tests__/SettingsScreen.test.tsx",
+      "src/__tests__/StartScreen.test.tsx",
+      "src/__tests__/storage.test.ts",
+      "src/__tests__/useProgress.test.ts",
+      "src/__tests__/useSession.test.ts",
+      "src/data/deckRepository.test.ts",
+      "src/App.test.tsx"
+    ],
+    "Approach": {
+      "Unit": ["calculateScore across correct / incorrect / streak / multiplier branches", "shuffleArray determinism contract (length, content preservation)", "deckSchema validators for every required field", "storage envelope round-trip + rejection paths", "securityAudit ring buffer behavior", "useProgress mastery threshold, review demotion, high-score update"],
+      "Integration": ["DeckRepository manifest-driven loading + error codes", "Settings persistence + load-on-mount", "useSession startSession -> nextRound -> completion lifecycle"],
+      "Component": ["Each screen renders given representative props", "Disabled state on AnswerCard after answer", "Pause overlay blocks input"],
+      "Flow": ["App.flow: Start -> DeckSelect -> Gameplay -> Results", "App.scoring: end-to-end score calculation through real screens", "App.unexpectedError: deck-load failure path"]
+    },
+    "QualityGates": [
+      "All Vitest suites pass (npm test)",
+      "ESLint passes with --max-warnings 0 (npm run lint)",
+      "tsc passes during npm run build",
+      "Coverage thresholds enforced per docs/issues/0007-mvp-quality-gates.md"
+    ],
+    "AcceptanceCriteria": [
+      "Player can start a session, choose a deck and difficulty multiplier, complete configurable rounds, and see results.",
+      "Local progress persists per deckId after reload when storage is available.",
+      "Deck load failures show a friendly error with retry, never a blank screen.",
+      "Spanish and French accented characters render correctly across Chrome, Firefox, and Edge.",
+      "All rejected payloads (storage and deck) appear in window.__martSecurityAudit()."
+    ]
+  },
+
+  "Section14MaintenanceAndSupportDetailedDesign": {
+    "Heading": "14. Maintenance and Support (Detailed Design)",
+    "Ownership": [
+      "UI Layer and component primitives: Megan",
+      "Gameplay Engine and scoring: Andrew",
+      "Deck Repository and content: Ryan",
+      "Progress Service and persistence + security audit: Tristan"
+    ],
+    "GitWorkflow": [
+      "main is protected; one PR review required before merge.",
+      "Feature branches named feat/<short-description> or fix/<short-description>.",
+      "Commit prefix convention: [COMPONENT] short description.",
+      "Squash merge for a clean history."
+    ],
+    "CodeReviewCriteria": [
+      "Changes are scoped to one feature or component.",
+      "Tests added/updated for new logic.",
+      "No console.log left in production code.",
+      "No hardcoded asset paths; use COLORS / storage keys / config constants.",
+      "Diacritics preserved verbatim in deck JSON."
+    ],
+    "DebuggingTools": [
+      "DEBUG_MODE flag (or ?debug=1) for verbose logging in future.",
+      "window.__martSecurityAudit() returns the current SecurityAuditEntry[] for the operator.",
+      "clearSecurityAuditLog() and resetSettings() for manual reset during testing."
+    ],
+    "ContentAuthoringChecklist": [
+      "Add the new deck JSON under public/decks/{language}-{difficulty}.json.",
+      "Register the deck id in public/decks/manifest.json.",
+      "Ensure every card.answers[] has at least 2 entries with answers[0] as the correct meaning.",
+      "Place per-card target prompt images under public/images/words/ and use the imageUrl field.",
+      "Run npm run fetch:photos to populate /images/answers/{slug}.jpg for any new answer word, or add the file manually.",
+      "Run npm test and npm run lint."
+    ],
+    "BuildAndRunCommands": {
+      "install": "npm install",
+      "dev": "npm run dev",
+      "build": "npm run build",
+      "preview": "npm run preview",
+      "lint": "npm run lint",
+      "test": "npm test",
+      "test:watch": "npm run test:watch",
+      "test:coverage": "npm run test:coverage",
+      "fetch:photos": "npm run fetch:photos"
+    },
+    "Assumptions": [
+      "Deck JSON ships with the bundle and is well-formed at build time (no runtime authoring in MVP).",
+      "Browser supports ES2020+ and localStorage.",
+      "Players are American English speakers learning Spanish or French."
+    ],
+    "Constraints": [
+      "No backend, no accounts, no cross-device sync in MVP.",
+      "localStorage is plaintext; not suitable for sensitive data.",
+      "Deck updates require a new build and redeploy."
+    ]
+  },
+
+  "Section15Glossary": {
+    "Heading": "15. Glossary",
+    "Terms": [
+      { "Term": "Deck", "Definition": "A JSON file of vocabulary cards for one language at one difficulty tier." },
+      { "Term": "Manifest", "Definition": "public/decks/manifest.json; the catalog of available decks the app may load." },
+      { "Term": "Card", "Definition": "A vocabulary entry containing a target-language word, pronunciation, answer set, and metadata." },
+      { "Term": "Round", "Definition": "A runtime object representing one timed match; constructed at session start from a Card." },
+      { "Term": "Session", "Definition": "A configured run of N rounds from a single deck." },
+      { "Term": "Mastery", "Definition": "Five consecutive correct answers on the same card." },
+      { "Term": "Review", "Definition": "A card the player most recently missed; persisted and listed on the Results screen." },
+      { "Term": "Envelope", "Definition": "The { v, data } wrapper used by every localStorage read/write." },
+      { "Term": "Audit log", "Definition": "Bounded ring buffer of payloads rejected by the schema or envelope validators." },
+      { "Term": "Distractor", "Definition": "The wrong answer shown alongside the correct one; comes from card.answers[1]." }
+    ]
+  },
+
+  "Section16References": {
+    "Heading": "16. References",
+    "Internal": [
+      "Design Doc Template.dotx (template this document mirrors 1:1)",
+      "Functional Specification Template.dotx",
+      "linguaplay-functional-specification.json",
+      "linguaplay-design-document.json (v2; superseded)",
+      "react-site/README.md",
+      "SECURITY.md",
+      "SECURITY-AUDIT.md",
+      "docs/issues/0001-mart-project-bootstrap.md",
+      "docs/issues/0002-react-vite-foundation.md",
+      "docs/issues/0003-deck-schema-and-repository.md",
+      "docs/issues/0004-session-engine-and-scoring.md",
+      "docs/issues/0005-gameplay-screen-flow.md",
+      "docs/issues/0006-results-and-progress-persistence.md",
+      "docs/issues/0007-mvp-quality-gates.md"
+    ],
+    "External": [
+      "React 18 documentation (https://react.dev)",
+      "Vite documentation (https://vitejs.dev)",
+      "Vitest documentation (https://vitest.dev)",
+      "MDN Web Docs - Web Storage API",
+      "MDN Web Docs - Content Security Policy",
+      "WCAG 2.1 (target level AA for future work)"
+    ]
+  }
+}
