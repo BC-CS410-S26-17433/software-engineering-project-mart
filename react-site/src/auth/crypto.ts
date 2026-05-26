@@ -76,9 +76,9 @@ async function derive(
     {
       name: 'PBKDF2',
       hash: 'SHA-256',
-      // structuredClone on some browsers chokes on a Uint8Array view of a
-      // SharedArrayBuffer; always pass a fresh ArrayBuffer.
-      salt: salt.slice().buffer as ArrayBuffer,
+      // Pass a copied Uint8Array so browsers and Node's Web Crypto agree on a
+      // plain BufferSource instance.
+      salt: new Uint8Array(salt),
       iterations,
     },
     baseKey,
