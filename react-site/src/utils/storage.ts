@@ -136,7 +136,8 @@ function mirrorWriteToDb<T>(key: string, value: T): void {
             detail?: Record<string, string | number | boolean | null>;
           }>;
           if (!Array.isArray(arr) || arr.length === 0) return;
-          const newest = arr.slice(-AUDIT_LOG_MAX_ENTRIES).at(-1);
+          const sliced = arr.slice(-AUDIT_LOG_MAX_ENTRIES);
+          const newest = sliced[sliced.length - 1];
           if (!newest) return;
           return appendAuditEntry(newest);
         }
