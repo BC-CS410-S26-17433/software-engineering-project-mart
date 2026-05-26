@@ -620,8 +620,7 @@
     "AnswerAuthorityDecision": {
       "Decision": "Answer key lives on the client inside the bundled deck JSON; validation also happens on the client.",
       "Rationale": ["MVP has no backend by design", "Client-side validation supports immediate feedback for the timed loop", "Offline-capable after first load"],
-      "Tradeoff": "Suitable for an educational MVP, not for anti-cheat. A future server-backed validator could be added without changing the UI contract.",
-      "ReferenceDocs": ["SECURITY.md", "SECURITY-AUDIT.md"]
+      "Tradeoff": "Suitable for an educational MVP, not for anti-cheat. A future server-backed validator could be added without changing the UI contract."
     },
     "ExplicitlyOutOfScope": ["Authentication", "Authorization", "Server-side auditing", "Encryption at rest (localStorage is plaintext)"]
   },
@@ -811,8 +810,6 @@
       "linguaplay-functional-specification.json",
       "linguaplay-design-document.json (v2; superseded)",
       "react-site/README.md",
-      "SECURITY.md",
-      "SECURITY-AUDIT.md",
       "docs/issues/0001-mart-project-bootstrap.md",
       "docs/issues/0002-react-vite-foundation.md",
       "docs/issues/0003-deck-schema-and-repository.md",
