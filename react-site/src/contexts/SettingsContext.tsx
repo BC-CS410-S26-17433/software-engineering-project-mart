@@ -1,6 +1,7 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useEffect, useState, useContext } from 'react';
 import { readJson, writeJson, removeKey } from '../utils/storage';
+import { onScopeChange } from '../auth/scope';
 
 export interface GameSettings {
   roundTimeSeconds: number; // 15-60 seconds
@@ -32,8 +33,19 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     const stored = readJson<GameSettings | null>(STORAGE_KEY, null, 'settings');
     if (stored) {
       setSettings(stored);
+    } else {
+      // No settings exist for the new scope -- fall back to defaults so
+      // signing in/out doesn't leak the previous account's preferences.
+      setSettings(DEFAULT_SETTINGS);
     }
   };
+
+  // Re-load on auth scope change so each user gets their own settings.
+  useEffect(() => {
+    return onScopeChange(() => {
+      loadSettings();
+    });
+  }, []);
 
   const updateSettings = (newSettings: Partial<GameSettings>) => {
     setSettings((prev) => {
