@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "fetch:photos": "node scripts/fetchAnswerPhotos.mjs"
+    "fetch:photos": "node scripts/fetchAnswerPhotos.mjs",
+    "audit:decks": "node scripts/auditDecks.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.2",
