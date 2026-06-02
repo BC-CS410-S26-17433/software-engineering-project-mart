@@ -97,6 +97,7 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
       <div style={{ display: 'grid', gap: '20px', maxWidth: '600px' }}>
         {decks.map((deck) => {
           const stats = getDeckStats(deck.id);
+          const theme = getDeckTheme(deck.id);
           return (
             <button
               key={deck.id}
@@ -104,24 +105,65 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
               style={{
                 padding: '20px',
                 fontSize: '18px',
-                backgroundColor: '#4A90D9',
-                color: 'white',
+                background: theme.background,
+                color: theme.textColor,
                 border: 'none',
-                borderRadius: '8px',
+                borderRadius: '12px',
                 cursor: 'pointer',
                 fontWeight: 'bold',
                 minWidth: '300px',
                 textAlign: 'left',
+                boxShadow: theme.shadow,
+                transition: 'transform 120ms ease, box-shadow 120ms ease',
+                textShadow: theme.textShadow,
+              }}
+              onMouseEnter={(e) => {
+                e.currentTarget.style.transform = 'translateY(-2px)';
+                e.currentTarget.style.boxShadow = theme.hoverShadow;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.transform = 'translateY(0)';
+                e.currentTarget.style.boxShadow = theme.shadow;
               }}
             >
-              <div style={{ marginBottom: '8px' }}>{deck.name}</div>
+              <div
+                style={{
+                  marginBottom: '8px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '10px',
+                  fontSize: '20px',
+                }}
+              >
+                <span style={{ fontSize: '26px' }} aria-hidden>
+                  {theme.flag}
+                </span>
+                <span>{deck.name}</span>
+                {theme.levelBadge && (
+                  <span
+                    style={{
+                      marginLeft: 'auto',
+                      fontSize: '11px',
+                      padding: '2px 8px',
+                      borderRadius: '999px',
+                      background: 'rgba(255,255,255,0.25)',
+                      color: theme.textColor,
+                      letterSpacing: '0.5px',
+                      textTransform: 'uppercase',
+                    }}
+                  >
+                    {theme.levelBadge}
+                  </span>
+                )}
+              </div>
               <div
                 style={{
                   fontSize: '14px',
-                  opacity: 0.9,
+                  opacity: 0.95,
                   display: 'flex',
                   gap: '16px',
                   justifyContent: 'space-between',
+                  flexWrap: 'wrap',
                 }}
               >
                 <span>📚 {deck.cards.length} cards</span>
@@ -140,3 +182,71 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
     </div>
   );
 };
+
+interface DeckTheme {
+  background: string;
+  textColor: string;
+  textShadow?: string;
+  shadow: string;
+  hoverShadow: string;
+  flag: string;
+  levelBadge?: string;
+}
+
+function getDeckTheme(deckId: string): DeckTheme {
+  const id = deckId.toLowerCase();
+  const isSpanish = id.includes('spanish');
+  const isFrench = id.includes('french');
+  const level: 'beginner' | 'intermediate' | 'advanced' | undefined = id.includes('beginner')
+    ? 'beginner'
+    : id.includes('intermediate')
+    ? 'intermediate'
+    : id.includes('advanced')
+    ? 'advanced'
+    : undefined;
+  const levelBadge = level ? level.charAt(0).toUpperCase() + level.slice(1) : undefined;
+
+  if (isSpanish) {
+    // Spanish flag-inspired red → gold gradient. Brighter for beginner, deeper for advanced.
+    const palettes = {
+      beginner: 'linear-gradient(135deg, #FF7A45 0%, #FFC400 100%)',
+      intermediate: 'linear-gradient(135deg, #E63946 0%, #FFB400 100%)',
+      advanced: 'linear-gradient(135deg, #B71C1C 0%, #FF8F00 100%)',
+    };
+    return {
+      background: palettes[level ?? 'intermediate'],
+      textColor: '#FFFFFF',
+      textShadow: '0 1px 2px rgba(0,0,0,0.35)',
+      shadow: '0 6px 14px rgba(198, 11, 30, 0.25)',
+      hoverShadow: '0 10px 22px rgba(198, 11, 30, 0.35)',
+      flag: '🇪🇸',
+      levelBadge,
+    };
+  }
+  if (isFrench) {
+    // French tricolore-inspired blue → red gradient (skip white middle so text stays readable).
+    const palettes = {
+      beginner: 'linear-gradient(135deg, #4A90D9 0%, #F06A6A 100%)',
+      intermediate: 'linear-gradient(135deg, #0055A4 0%, #EF4135 100%)',
+      advanced: 'linear-gradient(135deg, #0A2C6B 0%, #B71C2F 100%)',
+    };
+    return {
+      background: palettes[level ?? 'intermediate'],
+      textColor: '#FFFFFF',
+      textShadow: '0 1px 2px rgba(0,0,0,0.35)',
+      shadow: '0 6px 14px rgba(0, 85, 164, 0.25)',
+      hoverShadow: '0 10px 22px rgba(0, 85, 164, 0.35)',
+      flag: '🇫🇷',
+      levelBadge,
+    };
+  }
+  // Generic fallback (keeps the original blue look)
+  return {
+    background: '#4A90D9',
+    textColor: '#FFFFFF',
+    shadow: '0 4px 10px rgba(0,0,0,0.15)',
+    hoverShadow: '0 8px 18px rgba(0,0,0,0.2)',
+    flag: '🌐',
+    levelBadge,
+  };
+}
