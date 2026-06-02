@@ -1,0 +1,399 @@
+{
+  "SecurityModel": {
+    "ProjectName": "LinguaPlay",
+    "DocumentTitle": "LinguaPlay Security Model (DFD + STRIDE)",
+    "TeamName": "MART",
+    "TeamMembers": ["Megan", "Ryan", "Tristan", "Andrew"],
+    "Date": "2026-06-02",
+    "Version": "1.0",
+    "Status": "Live (updated as the project evolves)",
+    "Purpose": "Satisfies the STRIDE / security-modeling assignment by documenting (a) a data-flow diagram (DFD) of LinguaPlay's key components, trust boundaries, data stores, and external entities, and (b) a per-component STRIDE threat analysis with mitigations as built. This document is the authoritative security artifact and is kept in sync with the as-built code under react-site/.",
+    "RelatedDocuments": [
+      "linguaplay-design-document-v4.json (Section 9 Security Design - source of truth for STRIDE rows)",
+      "linguaplay-functional-specification.json",
+      "react-site/public/_headers (CSP and security headers)",
+      "react-site/src/auth/ (auth, scope, crypto)",
+      "react-site/src/data/deckSchema.ts (input validation)",
+      "react-site/src/utils/securityAudit.ts (audit log)"
+    ]
+  },
+
+  "Section1Scope": {
+    "Heading": "1. Scope and Assets",
+    "SystemUnderEvaluation": "LinguaPlay MVP - a static React+Vite single-page application that runs entirely in the browser, with local user accounts (PBKDF2 hashed) and Dexie/IndexedDB persistence. No backend API exists in MVP; deck JSON and images are static assets served over HTTPS.",
+    "AssetsToProtect": [
+      { "Asset": "User credentials (passwordHash, salt)", "Sensitivity": "High", "Location": "IndexedDB users table" },
+      { "Asset": "Per-user progress, settings, audit log", "Sensitivity": "Medium", "Location": "IndexedDB (scoped) + localStorage envelope" },
+      { "Asset": "Session identifier (current user id)", "Sensitivity": "Medium", "Location": "sessionStorage key 'mart.current_user_id'" },
+      { "Asset": "Deck content integrity (correct answer key)", "Sensitivity": "Medium", "Location": "Static JSON under /decks/" },
+      { "Asset": "Static bundle integrity", "Sensitivity": "High", "Location": "Static host (HTTPS)" }
+    ],
+    "ActorsAndRoles": [
+      { "Actor": "Guest learner", "Trust": "Untrusted", "Capabilities": "Play with bare-key (guest-scope) progress; no auth context" },
+      { "Actor": "Authenticated learner", "Trust": "Self-trusted", "Capabilities": "Read/write own scoped data only" },
+      { "Actor": "Local admin (first registered user)", "Trust": "Self-trusted", "Capabilities": "Same as learner today; admin-gated screens are future work" },
+      { "Actor": "Network attacker (MITM)", "Trust": "Untrusted", "Capabilities": "Tampers with or observes traffic between browser and static host" },
+      { "Actor": "Local attacker (shared device)", "Trust": "Untrusted", "Capabilities": "Reads or edits the browser profile (localStorage, IndexedDB, sessionStorage)" },
+      { "Actor": "Static host (Netlify / Cloudflare Pages)", "Trust": "Trusted (delivery)", "Capabilities": "Serves bundle, deck JSON, images, _headers" }
+    ]
+  },
+
+  "Section2DataFlowDiagram": {
+    "Heading": "2. Data Flow Diagram (DFD)",
+    "Notation": "Numbered Level-1 DFD: External Entity (rectangle), Process (rounded), Data Store (open rectangle / cylinder), Data Flow (arrow). Trust boundaries are dashed lines grouping nodes by trust zone.",
+    "TrustZones": [
+      {
+        "Id": "TZ1",
+        "Name": "External Network",
+        "Members": ["User (Browser Client)", "Static Asset Host (HTTPS)"],
+        "Notes": "All data crossing TZ1 <-> TZ2 traverses HTTPS (HSTS preloadable)."
+      },
+      {
+        "Id": "TZ2",
+        "Name": "Browser Process (same-origin sandbox)",
+        "Members": ["UI Layer", "Auth Module", "Gameplay Engine", "Deck Repository", "Progress Service", "Settings", "Security Audit"],
+        "Notes": "All processes run in the same JS context; isolation is enforced by TypeScript types and tested invariants, not by OS boundaries."
+      },
+      {
+        "Id": "TZ3",
+        "Name": "Browser Storage (per-origin)",
+        "Members": ["IndexedDB (Dexie)", "localStorage", "sessionStorage"],
+        "Notes": "Per-origin storage. Per-user namespaces inside this zone are enforced by scopedKey() prefixes and the Dexie 'scope' index."
+      }
+    ],
+    "ExternalEntities": [
+      { "Id": "E1", "Name": "User (human)", "TrustZone": "TZ1" },
+      { "Id": "E2", "Name": "Static Asset Host", "TrustZone": "TZ1" }
+    ],
+    "Processes": [
+      { "Id": "P1", "Name": "UI Layer", "Source": "src/App.tsx, src/components/*.tsx", "TrustZone": "TZ2" },
+      { "Id": "P2", "Name": "Auth Module (sign-in, scope, crypto)", "Source": "src/auth/*, src/contexts/AuthContext.tsx", "TrustZone": "TZ2" },
+      { "Id": "P3", "Name": "Gameplay Engine", "Source": "src/hooks/useSession.ts, src/utils/scoring.ts", "TrustZone": "TZ2" },
+      { "Id": "P4", "Name": "Deck Repository (fetch + validate)", "Source": "src/data/deckRepository.ts, src/data/deckSchema.ts", "TrustZone": "TZ2" },
+      { "Id": "P5", "Name": "Progress Service", "Source": "src/hooks/useProgress.ts, src/db/repository.ts", "TrustZone": "TZ2" },
+      { "Id": "P6", "Name": "Settings", "Source": "src/contexts/SettingsContext.tsx", "TrustZone": "TZ2" },
+      { "Id": "P7", "Name": "Security Audit", "Source": "src/utils/securityAudit.ts, src/db/repository.ts", "TrustZone": "TZ2" }
+    ],
+    "DataStores": [
+      { "Id": "DS1", "Name": "IndexedDB users table", "Holds": "User row { id, username, passwordHash, salt, role, createdAt }", "TrustZone": "TZ3" },
+      { "Id": "DS2", "Name": "IndexedDB progress table", "Holds": "Progress rows keyed by '<userId>::<deckId>' with scope index", "TrustZone": "TZ3" },
+      { "Id": "DS3", "Name": "IndexedDB auditLog table", "Holds": "Per-scope ring buffer of security events (max 50 / scope)", "TrustZone": "TZ3" },
+      { "Id": "DS4", "Name": "localStorage (kv envelope)", "Holds": "linguaplay_settings, linguaplay_progress (legacy mirror), linguaplay_security_audit (mirror)", "TrustZone": "TZ3" },
+      { "Id": "DS5", "Name": "sessionStorage", "Holds": "mart.current_user_id (current session)", "TrustZone": "TZ3" },
+      { "Id": "DS6", "Name": "Static deck JSON + images", "Holds": "/decks/manifest.json, /decks/{id}.json, /images/...", "TrustZone": "TZ1" }
+    ],
+    "DataFlows": [
+      { "Id": "F1", "From": "E1", "To": "P1", "Data": "Click / keyboard input", "CrossesTrustBoundary": "TZ1 -> TZ2 (DOM event boundary)" },
+      { "Id": "F2", "From": "P1", "To": "E1", "Data": "Rendered DOM (React text / images)", "CrossesTrustBoundary": "TZ2 -> TZ1" },
+      { "Id": "F3", "From": "P1", "To": "P2", "Data": "username + password (in-memory only)", "CrossesTrustBoundary": "Within TZ2" },
+      { "Id": "F4", "From": "P2", "To": "DS1", "Data": "createUser / getUserById / verifyPassword reads", "CrossesTrustBoundary": "TZ2 -> TZ3" },
+      { "Id": "F5", "From": "P2", "To": "DS5", "Data": "set/get current_user_id (session)", "CrossesTrustBoundary": "TZ2 -> TZ3" },
+      { "Id": "F6", "From": "P4", "To": "E2", "Data": "GET /decks/manifest.json, GET /decks/{id}.json over HTTPS", "CrossesTrustBoundary": "TZ2 -> TZ1" },
+      { "Id": "F7", "From": "E2", "To": "P4", "Data": "Manifest + deck JSON payloads (validated against deckSchema)", "CrossesTrustBoundary": "TZ1 -> TZ2" },
+      { "Id": "F8", "From": "P4", "To": "P3", "Data": "Validated Deck object", "CrossesTrustBoundary": "Within TZ2" },
+      { "Id": "F9", "From": "P3", "To": "P5", "Data": "Round results (score, streak, per-card outcome)", "CrossesTrustBoundary": "Within TZ2" },
+      { "Id": "F10", "From": "P5", "To": "DS2", "Data": "saveAllProgress (transactional, scoped by '<userId>::<deckId>')", "CrossesTrustBoundary": "TZ2 -> TZ3" },
+      { "Id": "F11", "From": "P5", "To": "DS4", "Data": "Versioned-envelope mirror writes", "CrossesTrustBoundary": "TZ2 -> TZ3" },
+      { "Id": "F12", "From": "P6", "To": "DS4", "Data": "linguaplay_settings reads / writes via { v, data } envelope", "CrossesTrustBoundary": "TZ2 -> TZ3" },
+      { "Id": "F13", "From": "P4", "To": "P7", "Data": "deck.schema_invalid / deck.id_rejected / asset.url_rejected events", "CrossesTrustBoundary": "Within TZ2" },
+      { "Id": "F14", "From": "P5", "To": "P7", "Data": "storage.envelope_rejected / version_mismatch / parse_error events", "CrossesTrustBoundary": "Within TZ2" },
+      { "Id": "F15", "From": "P7", "To": "DS3", "Data": "appendAuditEntry (per scope, ring-buffer trimmed in same transaction)", "CrossesTrustBoundary": "TZ2 -> TZ3" },
+      { "Id": "F16", "From": "P7", "To": "DS4", "Data": "linguaplay_security_audit mirror write", "CrossesTrustBoundary": "TZ2 -> TZ3" }
+    ],
+    "DiagramMermaid": "flowchart LR\n    %% External (TZ1)\n    E1([User])\n    E2([Static Asset Host /HTTPS/])\n\n    %% Browser process (TZ2)\n    subgraph TZ2[Browser Process - TZ2]\n      P1[UI Layer]\n      P2[Auth Module]\n      P3[Gameplay Engine]\n      P4[Deck Repository]\n      P5[Progress Service]\n      P6[Settings]\n      P7[Security Audit]\n    end\n\n    %% Browser storage (TZ3)\n    subgraph TZ3[Browser Storage - TZ3]\n      DS1[(IDB users)]\n      DS2[(IDB progress)]\n      DS3[(IDB auditLog)]\n      DS4[(localStorage)]\n      DS5[(sessionStorage)]\n    end\n\n    E1 -- F1 input --> P1\n    P1 -- F2 render --> E1\n    P1 -- F3 creds --> P2\n    P2 -- F4 hash/verify --> DS1\n    P2 -- F5 session --> DS5\n    P4 -- F6 GET --> E2\n    E2 -- F7 JSON --> P4\n    P4 -- F8 Deck --> P3\n    P3 -- F9 results --> P5\n    P5 -- F10 scoped --> DS2\n    P5 -- F11 mirror --> DS4\n    P6 -- F12 envelope --> DS4\n    P4 -- F13 events --> P7\n    P5 -- F14 events --> P7\n    P7 -- F15 append --> DS3\n    P7 -- F16 mirror --> DS4",
+    "DiagramAsciiFallback": [
+      "+---------+        F1 input         +-----------------------------------+",
+      "|  User   | -----------------------> |             UI Layer              |",
+      "|  (E1)   | <----------------------- |             (P1)                  |",
+      "+---------+        F2 render         +---+------+----------+-------------+",
+      "                                          |      |          |",
+      "                                  F3 creds|  F8  |  F9      |",
+      "                                          v      v results  v",
+      "                                       +-----+ +----+   +---------+",
+      "                                       | P2  | | P3 |-->|   P5    |",
+      "                                       | Auth| |Game|   |Progress |",
+      "                                       +--+--+ +----+   +----+----+",
+      "                                          |  \\                |",
+      "                                       F4 |   \\F5             |F10 / F11",
+      "                                          v    v              v",
+      "                                       [DS1]  [DS5]         [DS2]/[DS4]",
+      "                                       users  session       progress / mirror",
+      "",
+      "                       F6 GET (HTTPS)       F7 JSON",
+      "          (P4 Deck Repo) <-----------> (E2 Static Host) <- TZ1 boundary",
+      "          P4 -- F13 events -> P7 Security Audit -- F15 -> [DS3] / F16 -> [DS4]",
+      "          P5 -- F14 events -> P7 Security Audit"
+    ],
+    "TrustBoundaryCrossings": [
+      { "Boundary": "TZ1 <-> TZ2 (network)", "Flows": ["F6", "F7"], "PrimaryControls": ["HTTPS / HSTS", "CSP connect-src 'self'", "deckSchema strict validation on receipt", "DECK_ID_PATTERN allowlist", "SAFE_ASSET_URL_PATTERN allowlist"] },
+      { "Boundary": "TZ2 <-> TZ3 (browser storage)", "Flows": ["F4", "F5", "F10", "F11", "F12", "F15", "F16"], "PrimaryControls": ["Versioned { v, data } envelope on every kv read", "scopedKey() prefixing", "Dexie 'scope' index + per-scope queries", "PBKDF2-hashed credentials only (no plaintext)", "Audit ring-buffer cap (50 entries / scope)"] },
+      { "Boundary": "TZ1 <-> TZ2 (DOM input)", "Flows": ["F1", "F2"], "PrimaryControls": ["React auto-escaping for text", "No dangerouslySetInnerHTML", "CSP script-src 'self' (no unsafe-inline, no eval)", "Username regex /^[A-Za-z0-9_.-]+$/"] }
+    ]
+  },
+
+  "Section3StrideThreatAnalysis": {
+    "Heading": "3. STRIDE Threat Analysis",
+    "Methodology": "For each STRIDE category we list the asset / DFD element at risk, the threat scenario, and the as-built mitigation. 'Man-in-the-Middle' is captured under Tampering (F6/F7) and Information Disclosure (network traffic).",
+    "RiskScale": { "Likelihood": ["Low", "Medium", "High"], "Impact": ["Low", "Medium", "High"], "Residual": "After-mitigation rating" },
+    "Threats": [
+      {
+        "Id": "T-S1",
+        "Category": "Spoofing",
+        "DFDElement": "P2 Auth, DS1 users",
+        "Asset": "User account",
+        "Threat": "Attacker submits another user's credentials to log in as them.",
+        "Mitigation": "PBKDF2-HMAC-SHA256 (600,000 iterations, per-user 16-byte salt) password hashing in src/auth/crypto.ts; constant-time verifyPassword; case-insensitive username uniqueness; generic 'username or password incorrect' error to prevent enumeration.",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-S2",
+        "Category": "Spoofing",
+        "DFDElement": "DS5 sessionStorage, P2 Auth",
+        "Asset": "Session",
+        "Threat": "Attacker writes a fake mart.current_user_id value into sessionStorage to impersonate a logged-in user.",
+        "Mitigation": "AuthContext hydrates by calling getUserById() against the Dexie users table; an id with no matching row resolves to null and falls back to GUEST_SCOPE.",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-S3",
+        "Category": "Spoofing",
+        "DFDElement": "F6/F7 (Client <-> Static Host), MITM",
+        "Asset": "Static asset origin",
+        "Threat": "Network attacker serves a tampered bundle or deck JSON impersonating the legitimate origin.",
+        "Mitigation": "HTTPS + HSTS (max-age=31536000; includeSubDomains, preloadable), CSP base-uri 'self', DECK_ID_PATTERN allowlist, SAFE_ASSET_URL_PATTERN allowlist. Subresource Integrity (SRI) for the JS bundle is the recommended next hardening step.",
+        "Likelihood": "Low", "Impact": "High", "Residual": "Low"
+      },
+
+      {
+        "Id": "T-T1",
+        "Category": "Tampering",
+        "DFDElement": "DS2/DS3/DS4 storage",
+        "Asset": "localStorage / IndexedDB rows",
+        "Threat": "Local attacker edits stored progress, settings, audit log, or user record.",
+        "Mitigation": "All kv values wrapped in { v, data } envelope; readJson rejects malformed/wrong-version payloads and records storage.envelope_rejected / version_mismatch / parse_error. Dexie progress rows partitioned by 'scope' index and PK '<userId>::<deckId>'; saveAllProgress is transactional and never deletes rows outside the current scope. Residual: a local attacker with write access can always overwrite raw rows (acknowledged - no encryption at rest in MVP).",
+        "Likelihood": "Medium", "Impact": "Medium", "Residual": "Medium"
+      },
+      {
+        "Id": "T-T2",
+        "Category": "Tampering",
+        "DFDElement": "DS1 users",
+        "Asset": "User password hash",
+        "Threat": "Attacker swaps a known PBKDF2 hash into the users row to log in.",
+        "Mitigation": "PBKDF2 600k iterations + per-user salt make precomputed attacks expensive; constant-time verify defeats timing leaks. Same residual risk as T-T1 for raw IndexedDB write.",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Medium"
+      },
+      {
+        "Id": "T-T3",
+        "Category": "Tampering",
+        "DFDElement": "F6/F7 (MITM)",
+        "Asset": "Deck / manifest payload in transit",
+        "Threat": "MITM injects a malicious deck JSON containing javascript: image URLs or oversized arrays.",
+        "Mitigation": "HTTPS + HSTS; on receipt, validateDeck enforces strict schema; SAFE_ASSET_URL_PATTERN blocks javascript:/data:/blob:/protocol-relative URLs in image and audio fields; validateManifest enforces DECK_ID_PATTERN and rejects duplicate ids. Failures emit deck.schema_invalid / deck.manifest_invalid / asset.url_rejected to the audit log.",
+        "Likelihood": "Low", "Impact": "High", "Residual": "Low"
+      },
+      {
+        "Id": "T-T4",
+        "Category": "Tampering",
+        "DFDElement": "P1 UI",
+        "Asset": "DOM via injected content",
+        "Threat": "Reflected/stored XSS via a crafted deck word, image URL, or username.",
+        "Mitigation": "React escapes all interpolated text by default; no dangerouslySetInnerHTML in the codebase. CSP script-src 'self' (no 'unsafe-inline', no eval), object-src 'none', base-uri 'self', frame-ancestors 'none'. Username regex /^[A-Za-z0-9_.-]+$/ excludes < > ' \" /.",
+        "Likelihood": "Low", "Impact": "High", "Residual": "Low"
+      },
+
+      {
+        "Id": "T-R1",
+        "Category": "Repudiation",
+        "DFDElement": "P7 Security Audit, DS3 auditLog",
+        "Asset": "Security-relevant events",
+        "Threat": "Operator or attacker denies that a rejected payload, schema failure, or storage corruption occurred.",
+        "Mitigation": "SecurityAudit ring buffer (50 entries / scope) records storage.envelope_rejected, storage.version_mismatch, storage.parse_error, deck.schema_invalid, deck.manifest_invalid, deck.id_rejected, asset.url_rejected. Mirrored to IndexedDB so it survives reload. window.__martSecurityAudit() lets the operator inspect.",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-R2",
+        "Category": "Repudiation",
+        "DFDElement": "P2 Auth",
+        "Asset": "Auth events",
+        "Threat": "User denies a sign-in, sign-out, or password change.",
+        "Mitigation": "Acknowledged gap - auth.sign_in / auth.sign_in_failed / auth.password_changed events are planned to be emitted into the same audit ring with scope = acting userId (or 'guest' for failures). Tracked as a future enhancement; today only data-layer events are recorded.",
+        "Likelihood": "Medium", "Impact": "Low", "Residual": "Medium"
+      },
+
+      {
+        "Id": "T-I1",
+        "Category": "InformationDisclosure",
+        "DFDElement": "DS2 progress, DS4 localStorage, scope module",
+        "Asset": "Other users' progress / settings",
+        "Threat": "User A reads User B's data through the UI or storage API.",
+        "Mitigation": "scopedKey() + Dexie 'scope' index ensure every read is filtered by current scope; useProgress and SettingsContext subscribe to onScopeChange and reset in-memory state on user switch. Tests in src/__tests__/auth.test.ts assert per-scope isolation between user-A, user-B, and guest.",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-I2",
+        "Category": "InformationDisclosure",
+        "DFDElement": "P2 Auth",
+        "Asset": "Existence of an account (enumeration)",
+        "Threat": "Attacker probes the sign-in form to learn which usernames exist.",
+        "Mitigation": "authenticate throws AuthError(PASSWORD_INCORRECT) for both 'user not found' and 'wrong password'. Same response time enforced by always running a PBKDF2 verify (real or dummy hash) before returning the error.",
+        "Likelihood": "Medium", "Impact": "Low", "Residual": "Low"
+      },
+      {
+        "Id": "T-I3",
+        "Category": "InformationDisclosure",
+        "DFDElement": "P2 Auth (in-memory)",
+        "Asset": "Password material",
+        "Threat": "Plaintext password observed in memory, logs, or persisted by mistake.",
+        "Mitigation": "Plaintext password is held only for the duration of hashPassword/verifyPassword; never logged, never written to storage, never sent over the wire (no network in MVP). PublicUser projection strips passwordHash before returning from userRepository.",
+        "Likelihood": "Low", "Impact": "High", "Residual": "Low"
+      },
+      {
+        "Id": "T-I4",
+        "Category": "InformationDisclosure",
+        "DFDElement": "F6/F7 (MITM)",
+        "Asset": "Network traffic",
+        "Threat": "Eavesdropper on the wire reads deck data or auth flow.",
+        "Mitigation": "HTTPS + HSTS preloadable; no third-party connect-src; no credentials in URLs (auth is fully local in MVP). Residual: a future remote-auth feature must use SRP / OPAQUE or TLS-encrypted POST.",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-I5",
+        "Category": "InformationDisclosure",
+        "DFDElement": "DS1-DS5 (storage at rest)",
+        "Asset": "localStorage / IndexedDB at rest",
+        "Threat": "Another user of the same machine reads the browser profile.",
+        "Mitigation": "Documented residual risk: browser storage is plaintext per the browser sandbox; the app stores no secrets beyond a salted PBKDF2 hash. Mitigation depends on OS-level account isolation. Encrypted-at-rest IndexedDB is out of scope for MVP.",
+        "Likelihood": "Medium", "Impact": "Medium", "Residual": "Medium"
+      },
+
+      {
+        "Id": "T-D1",
+        "Category": "DenialOfService",
+        "DFDElement": "P7 Security Audit, DS3 auditLog",
+        "Asset": "Audit log unbounded growth",
+        "Threat": "Attacker triggers many invalid payloads to fill storage.",
+        "Mitigation": "Ring buffer hard-capped per scope at AUDIT_LOG_MAX_ENTRIES = 50; oldest entries bulkDeleted in one transaction on overflow. localStorage mirror is also capped.",
+        "Likelihood": "Low", "Impact": "Low", "Residual": "Low"
+      },
+      {
+        "Id": "T-D2",
+        "Category": "DenialOfService",
+        "DFDElement": "DS2/DS4 storage",
+        "Asset": "Storage quota exhaustion",
+        "Threat": "Attacker writes large progress / settings values until the browser quota is hit.",
+        "Mitigation": "Schema validation rejects oversized deck payloads; writeJson and repository functions catch QuotaExceededError and degrade gracefully (in-memory continues, write is dropped, warning logged).",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-D3",
+        "Category": "DenialOfService",
+        "DFDElement": "P3 Gameplay Engine",
+        "Asset": "Round-construction loop",
+        "Threat": "Malicious deck JSON with thousands of cards or huge strings exhausts CPU.",
+        "Mitigation": "validateDeck enforces type and shape; settings.numCards clamps round count to 5-50; rounds are pre-built once at session start (no per-frame allocation).",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-D4",
+        "Category": "DenialOfService",
+        "DFDElement": "P2 Auth",
+        "Asset": "Login brute force",
+        "Threat": "Attacker repeatedly tries passwords on a shared device.",
+        "Mitigation": "PBKDF2 600k iterations imposes a per-attempt CPU cost (hundreds of ms on a modern laptop). Acknowledged gap: progressive lockout / delay after N failures is future work.",
+        "Likelihood": "Medium", "Impact": "Medium", "Residual": "Medium"
+      },
+
+      {
+        "Id": "T-E1",
+        "Category": "ElevationOfPrivilege",
+        "DFDElement": "P2 Auth, DS1 users",
+        "Asset": "Admin role",
+        "Threat": "A learner promotes themselves to admin via the in-app API.",
+        "Mitigation": "The 'role' field is written only inside userRepository.createUser; the first user is admin, subsequent users are learner; no in-app code path lets a learner mutate their own role. Future admin-gated screens will re-check role via getUserById on every render. Raw IndexedDB write remains an acknowledged residual risk (see T-T1).",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Medium"
+      },
+      {
+        "Id": "T-E2",
+        "Category": "ElevationOfPrivilege",
+        "DFDElement": "scope module, DS2/DS4",
+        "Asset": "Cross-user data access",
+        "Threat": "Guest mode or a misconfigured scope leaks authenticated-user data.",
+        "Mitigation": "scope module is the single source of truth and is reset to GUEST_SCOPE on signOut. scopedKey('x', 'guest') returns bare 'x' so guest cannot accidentally read '<x>::<userId>'. Tests assert per-scope isolation between user-A, user-B, and guest.",
+        "Likelihood": "Low", "Impact": "Medium", "Residual": "Low"
+      },
+      {
+        "Id": "T-E3",
+        "Category": "ElevationOfPrivilege",
+        "DFDElement": "P1 UI, browser",
+        "Asset": "Same-origin script execution",
+        "Threat": "Injected <script> escalates to full DOM control over the user's session.",
+        "Mitigation": "CSP script-src 'self' (no eval, no inline), object-src 'none', frame-ancestors 'none', form-action 'self'. React's auto-escaping for text interpolation. No dangerouslySetInnerHTML in the codebase.",
+        "Likelihood": "Low", "Impact": "High", "Residual": "Low"
+      }
+    ]
+  },
+
+  "Section4SecurityControlsSummary": {
+    "Heading": "4. Security Controls Summary",
+    "Transport": {
+      "HTTPS": "Enforced by host. HSTS: max-age=31536000; includeSubDomains (preloadable).",
+      "CSP": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self';",
+      "OtherHeaders": ["Referrer-Policy: strict-origin-when-cross-origin", "X-Content-Type-Options: nosniff", "X-Frame-Options: DENY", "Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"],
+      "DeliveryFiles": ["public/_headers", "<meta http-equiv> in index.html as fallback"]
+    },
+    "InputValidation": {
+      "DeckIdAllowlist": "/^[a-z0-9][a-z0-9-]{0,63}$/ enforced in validateManifest and re-checked in fetchDeck.",
+      "AssetUrlAllowlist": "/^(?:\\/[^/\\\\]|https:\\/\\/)/i enforced in deckSchema.readAssetUrl for every imageUrl, secondaryImageUrl, audioUrl.",
+      "UsernamePattern": "/^[A-Za-z0-9_.-]+$/ (case-insensitive uniqueness)."
+    },
+    "Storage": {
+      "Envelope": "{ v: number, data: T }; STORAGE_VERSION = 1; mismatched / malformed payloads are removed and audited.",
+      "Scoping": "scopedKey() + Dexie 'scope' index; guest scope uses bare keys for backwards compatibility.",
+      "AuditLog": "src/utils/securityAudit.ts + Dexie auditLog table; 50 entries / scope; window.__martSecurityAudit() accessor."
+    },
+    "Auth": {
+      "Hashing": "PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte salt, 32-byte derived key, base64 encoded, constant-time verify.",
+      "SessionPolicy": "sessionStorage 'mart.current_user_id'; logout on tab close, explicit signOut, or scope reset.",
+      "Authorization": "Per-scope namespace; PublicUser projection strips passwordHash."
+    }
+  },
+
+  "Section5ResidualRisksAndFutureWork": {
+    "Heading": "5. Residual Risks and Future Work",
+    "Residual": [
+      "No encryption at rest for localStorage / IndexedDB (browser-sandbox plaintext).",
+      "No server-side auditing or anti-cheat for gameplay scoring.",
+      "No brute-force lockout / rate limiting on the local sign-in form (acknowledged gap behind PBKDF2 600k).",
+      "No multi-device account sync (no remote auth surface yet).",
+      "No Subresource Integrity (SRI) for the JS bundle - recommended next hardening step.",
+      "Auth events (sign-in success/failure, password change) are not yet emitted to the audit log."
+    ],
+    "PlannedHardening": [
+      { "Item": "Add SRI hashes to the bundle <script> tag at build time", "Priority": "High" },
+      { "Item": "Emit auth.* events into SecurityAudit", "Priority": "Medium" },
+      { "Item": "Progressive sign-in lockout (e.g., exponential backoff after 5 failures)", "Priority": "Medium" },
+      { "Item": "Optional encryption-at-rest layer for IndexedDB if a remote-auth feature is added", "Priority": "Low (depends on roadmap)" }
+    ]
+  },
+
+  "Section6References": {
+    "Heading": "6. References",
+    "Internal": [
+      "linguaplay-design-document-v4.json - Section 9 Security Design (canonical STRIDE rows)",
+      "linguaplay-design-document-v4.json - Section 2 System Overview (architecture diagram, whiteboard tiers)",
+      "react-site/public/_headers - CSP and security headers as deployed",
+      "react-site/src/auth/crypto.ts - PBKDF2 implementation",
+      "react-site/src/auth/scope.ts - scope module",
+      "react-site/src/data/deckSchema.ts - deck and asset URL validation",
+      "react-site/src/utils/storage.ts - versioned envelope",
+      "react-site/src/utils/securityAudit.ts - audit ring buffer",
+      "react-site/src/db/repository.ts - Dexie repositories with per-scope queries",
+      "react-site/src/__tests__/auth.test.ts - per-scope isolation tests"
+    ],
+    "External": [
+      "Microsoft STRIDE threat model (Howard & LeBlanc, Writing Secure Code, 2nd ed.)",
+      "OWASP Top 10 (2021) - cross-walk: A01 Broken Access Control (T-E1, T-E2), A02 Cryptographic Failures (T-T2, T-I3), A03 Injection / XSS (T-T4, T-E3), A05 Security Misconfiguration (CSP, _headers), A07 Identification and Authentication Failures (T-S1, T-D4)",
+      "OWASP Application Security Verification Standard (ASVS) v4.0.3 - Sections V2 Authentication, V3 Session, V8 Data Protection"
+    ]
+  }
+}
