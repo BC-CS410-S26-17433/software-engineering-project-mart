@@ -18,7 +18,10 @@
 // resolves to a disambiguation page or unrelated topic.
 const WIKI_TITLE_OVERRIDES = {
   apple: 'Apple',
-  pen: 'Pen',
+  // 'Pen' on Wikipedia currently resolves to an article whose lead image
+  // is a star-trail night sky — not at all readable as a writing pen.
+  // 'Ballpoint pen' opens with a clean photo of a single ballpoint pen.
+  pen: 'Ballpoint pen',
   paper: 'Paper',
   pencil: 'Pencil',
   book: 'Book',
@@ -38,10 +41,11 @@ const WIKI_TITLE_OVERRIDES = {
   orange: 'Orange (fruit)',
   milk: 'Milk',
   juice: 'Juice',
-  // 'Water' resolves to a generic blue water surface that's hard to
-  // distinguish from sky/ocean. 'Drinking water' opens with a person
-  // drinking from a clear glass — unambiguously the answer category.
-  water: 'Drinking water',
+  // 'Water' resolves to a generic blue water surface (sky/ocean look).
+  // 'Drinking water' opened with a tap that read more like plumbing than
+  // a drink. 'Bottled water' opens with a clear plastic water bottle —
+  // immediately recognizable as drinkable water.
+  water: 'Bottled water',
   coffee: 'Coffee',
   bed: 'Bed',
   chair: 'Chair',
