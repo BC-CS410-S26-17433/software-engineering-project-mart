@@ -28,13 +28,16 @@ export const AccountHeader: React.FC<AccountHeaderProps> = ({ onSignInClick, onL
       style={{
         position: 'fixed',
         top: 12,
-        right: 12,
+        left: 12,
         color: 'white',
         fontFamily: 'Arial, sans-serif',
         fontSize: 14,
         display: 'flex',
         alignItems: 'center',
         gap: 8,
+        padding: '4px 8px',
+        borderRadius: 6,
+        background: 'rgba(0, 0, 0, 0.35)',
         zIndex: 1000,
       }}
     >
