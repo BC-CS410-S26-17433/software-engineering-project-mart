@@ -6,6 +6,7 @@ import { ResultsScreen } from './components/ResultsScreen';
 import { PauseScreen } from './components/PauseScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 import { AuthScreen } from './components/AuthScreen';
+import { AccountHeader } from './components/AccountHeader';
 import { useSession } from './hooks/useSession';
 import { useProgress } from './hooks/useProgress';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
@@ -16,7 +17,7 @@ import { DeckRepositoryError, loadDecksFromManifest } from './data/deckRepositor
 type AppScreen = 'auth' | 'start' | 'deckSelect' | 'gameplay' | 'results' | 'settings';
 
 const AppContent: React.FC = () => {
-  const { status: authStatus, user, signOut } = useAuth();
+  const { status: authStatus, user } = useAuth();
   // Start at the Start screen by default; the auth screen is opt-in via
   // a "Sign in" button. Guest mode is the default so the game is
   // immediately playable and pre-auth tests / users are unaffected.
@@ -149,48 +150,30 @@ const AppContent: React.FC = () => {
     setCurrentScreen('start');
   };
 
+  // Logging out should drop any in-progress session and return the user
+  // to the login page so they can sign in as a different account or as
+  // a guest.
+  const handleLogOut = useCallback(() => {
+    resetSession();
+    setCurrentScreen('auth');
+  }, [resetSession]);
+
+  const showAccountHeader =
+    currentScreen === 'start' ||
+    currentScreen === 'deckSelect' ||
+    currentScreen === 'settings' ||
+    currentScreen === 'results';
+
   return (
     <>
-      {currentScreen === 'start' && (
-        <>
-          <StartScreen onStart={handleStartClick} />
-          <div
-            style={{
-              position: 'fixed',
-              top: 12,
-              right: 12,
-              color: 'white',
-              fontFamily: 'Arial, sans-serif',
-              fontSize: 14,
-              display: 'flex',
-              alignItems: 'center',
-              gap: 8,
-            }}
-          >
-            {user ? (
-              <>
-                <span>Signed in as <strong>{user.displayName}</strong></span>
-                <button
-                  onClick={() => {
-                    resetSession();
-                    signOut();
-                  }}
-                  style={accountButtonStyle}
-                >
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <button
-                onClick={() => setCurrentScreen('auth')}
-                style={accountButtonStyle}
-              >
-                Sign in / Sign up
-              </button>
-            )}
-          </div>
-        </>
+      {showAccountHeader && (
+        <AccountHeader
+          onSignInClick={() => setCurrentScreen('auth')}
+          onLogOut={handleLogOut}
+        />
       )}
+
+      {currentScreen === 'start' && <StartScreen onStart={handleStartClick} />}
 
       {currentScreen === 'auth' && (
         <AuthScreen onContinue={() => setCurrentScreen('start')} />
@@ -268,11 +251,3 @@ export const App: React.FC = () => {
   );
 };
 
-const accountButtonStyle: React.CSSProperties = {
-  background: 'transparent',
-  color: 'white',
-  border: '1px solid rgba(255,255,255,0.6)',
-  borderRadius: 6,
-  padding: '4px 10px',
-  cursor: 'pointer',
-};
