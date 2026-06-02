@@ -38,11 +38,17 @@ const WIKI_TITLE_OVERRIDES = {
   orange: 'Orange (fruit)',
   milk: 'Milk',
   juice: 'Juice',
-  water: 'Water',
+  // 'Water' resolves to a generic blue water surface that's hard to
+  // distinguish from sky/ocean. 'Drinking water' opens with a person
+  // drinking from a clear glass — unambiguously the answer category.
+  water: 'Drinking water',
   coffee: 'Coffee',
   bed: 'Bed',
   chair: 'Chair',
-  table: 'Table (furniture)',
+  // 'Table (furniture)' uses an ornate antique table that doesn't read
+  // as the everyday "table" a learner expects. 'Picnic table' opens with
+  // a plain wooden table photo that unambiguously reads as a table.
+  table: 'Picnic table',
   desk: 'Desk',
   door: 'Door',
   window: 'Window',
@@ -187,11 +193,11 @@ async function fetchWikipediaThumbnail(word) {
   });
   if (!response.ok) return null;
   const json = await response.json();
-  // Prefer originalimage (full-size) but cap by request width below.
-  const imageUrl = json?.originalimage?.source ?? json?.thumbnail?.source ?? null;
+  // Prefer the sized thumbnail (typically 320px wide, ~30-80 KB) over the
+  // originalimage which can be multi-MB. Fall back to originalimage only
+  // if no thumbnail exists.
+  const imageUrl = json?.thumbnail?.source ?? json?.originalimage?.source ?? null;
   if (!imageUrl) return null;
-  // Wikipedia thumbnail URLs accept a trailing /<width>px-... transform; if we
-  // got an originalimage, request a sized thumbnail for bandwidth.
   return imageUrl;
 }
 
