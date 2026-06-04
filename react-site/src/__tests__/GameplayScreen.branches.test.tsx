@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { GameplayScreen } from '../components/GameplayScreen';
 import { SettingsProvider } from '../contexts/SettingsContext';
@@ -63,13 +63,15 @@ describe('GameplayScreen branches', () => {
     expect(img.src).toContain('/images/answers/unknown.jpg');
   });
 
-  it('continue button advances to next round', async () => {
+  it('advances to the next round automatically without a manual continue button', async () => {
     const user = userEvent.setup();
-    const { onAnswerSelected, onNextRound } = renderScreen();
+    const { onAnswerSelected, onNextRound } = renderScreen({ isLastRound: false, totalRounds: 2 });
     await user.click(screen.getAllByLabelText(/Answer option:/)[0]);
     expect(onAnswerSelected).toHaveBeenCalled();
-    const next = screen.getByRole('button', { name: /next question|see results/i });
-    await user.click(next);
+    expect(screen.queryByRole('button', { name: /next question|see results/i })).not.toBeInTheDocument();
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 900));
+    });
     expect(onNextRound).toHaveBeenCalled();
   });
 });

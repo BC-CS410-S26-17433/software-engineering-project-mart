@@ -223,17 +223,6 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         {timeoutOccurred && (
           <p style={{ color: 'red', fontSize: '18px', marginTop: '20px' }}>⏰ Time's up!</p>
         )}
-
-        {(answered || timeoutOccurred) && (
-          <Button
-            variant="primary"
-            size="lg"
-            onClick={handleContinue}
-            style={{ marginTop: '30px' }}
-          >
-            {isLastRound ? 'See Results' : 'Next Question'}
-          </Button>
-        )}
       </div>
     </div>
   );

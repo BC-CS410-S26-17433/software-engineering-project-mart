@@ -120,12 +120,14 @@ const AppContent: React.FC = () => {
     setCurrentScreen('results');
   }, [saveDeckProgress, updateHighScore, sessionState.score, sessionState.currentDeck, getDeckStats]);
 
-  const handleNextRound = () => {
-    const isLastRound = sessionState.currentRoundIndex >= sessionState.rounds.length - 1;
-    nextRound();
-    if (isLastRound) {
+  useEffect(() => {
+    if (sessionState.completed && currentScreen === 'gameplay') {
       finishSessionAndShowResults();
     }
+  }, [sessionState.completed, currentScreen, finishSessionAndShowResults]);
+
+  const handleNextRound = () => {
+    nextRound();
   };
 
   const handleTimeExpired = () => {
