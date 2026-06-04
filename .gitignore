@@ -1,1 +1,31 @@
+# Dependencies
+node_modules/
+
+# Build / generated outputs
+dist/
+build/
+coverage/
+audit/
+.nyc_output/
+
+# Logs / scratch
+*.log
+t.log
+test-out.log
+test-output.txt
+test-result.log
+cov2err.txt
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Editor / IDE / OS
 /.vs/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Office lockfiles (Word / Excel / PowerPoint open-document markers)
+~$*
