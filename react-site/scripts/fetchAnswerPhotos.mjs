@@ -62,15 +62,28 @@ const WIKI_TITLE_OVERRIDES = {
   run: 'Running',
   jump: 'Jumping',
   sit: 'Sitting',
-  sleep: 'Sleep',
+  // 'Sleep' opens with a 17th-century oil painting. 'Nap' opens with a clean,
+  // modern photograph of a person napping in a hammock — immediately
+  // recognizable as the act of sleeping.
+  sleep: 'Nap',
   cook: 'Cooking',
   read: 'Reading',
-  write: 'Writing',
+  // 'Writing' resolves to an article whose lead image is the Rosetta Stone — an
+  // ancient artifact, not someone in the act of writing. 'Penmanship' opens
+  // with a clean photo of cursive on lined paper, which reads unambiguously
+  // as the act of writing.
+  write: 'Penmanship',
   draw: 'Drawing',
   erase: 'Eraser',
   count: 'Counting',
-  speak: 'Speech',
-  listen: 'Hearing',
+  // 'Speech' uses a generic abstract diagram. 'Public speaking' opens with a
+  // photo of a person at a podium giving a speech, which clearly depicts the
+  // act of speaking.
+  speak: 'Public speaking',
+  // 'Hearing' opens with a video-still diagram of how sound travels to the
+  // brain — abstract, not visually recognizable as the act of listening.
+  // 'Listening' opens with a photo of a person actively listening.
+  listen: 'Listening',
   measure: 'Measurement',
   predict: 'Prediction',
   analyze: 'Analysis',
@@ -213,7 +226,13 @@ async function downloadPhoto(word, destPath) {
   const sources = [];
   const wiki = await fetchWikipediaThumbnail(word);
   if (wiki) sources.push({ name: 'wikipedia', url: wiki });
-  sources.push({ name: 'loremflickr', url: await fetchLoremFlickr(word) });
+  // NOTE: We intentionally do not fall back to LoremFlickr here. Random Flickr
+  // photos tagged with a short English verb (e.g. "listen", "speak", "draw")
+  // are heavily polluted with unrelated content (album titles, place names,
+  // tour photos), which produced wildly misleading answer images. If a word
+  // has no usable Wikipedia thumbnail, the file is left untouched and the
+  // operator should add a WIKI_TITLE_OVERRIDES entry pointing at a better
+  // article.
 
   let lastError;
   for (const source of sources) {
@@ -245,7 +264,10 @@ async function downloadPhoto(word, destPath) {
       }
 
       const buffer = Buffer.from(await response.arrayBuffer());
-      if (buffer.length < 5_000) {
+      // Wikipedia 330px thumbnails for simple line-art / diagram leads can be
+      // as small as ~2 KB but are still legitimate. We only reject responses
+      // that are too small to be a real image header + a few pixels.
+      if (buffer.length < 1_500) {
         lastError = new Error(`Suspiciously small (${buffer.length} bytes) from ${source.name}`);
         continue;
       }
@@ -279,6 +301,7 @@ async function main() {
   let downloaded = 0;
   let skipped = 0;
   let failed = 0;
+  let firstNetworkCall = true;
 
   for (const word of targets) {
     const slug = slugify(word);
@@ -297,6 +320,14 @@ async function main() {
       skipped++;
       continue;
     }
+
+    // Wikipedia's REST API will start returning 429 if we hammer it back to
+    // back. A short delay between fetches keeps us comfortably under the
+    // public rate limit while still finishing the full word list quickly.
+    if (!firstNetworkCall) {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    }
+    firstNetworkCall = false;
 
     try {
       const result = await downloadPhoto(word, dest);
