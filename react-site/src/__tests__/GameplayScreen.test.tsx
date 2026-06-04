@@ -113,6 +113,32 @@ describe('GameplayScreen', () => {
     expect(screen.getByRole('button', { name: /next question/i })).toBeInTheDocument();
   });
 
+  it('automatically advances to the next round after answering', () => {
+    const onAnswer = vi.fn();
+    const onNext = vi.fn();
+    wrap(
+      <GameplayScreen
+        round={rounds[0]}
+        roundNumber={1}
+        totalRounds={rounds.length}
+        streak={0}
+        isLastRound={false}
+        currentScore={0}
+        onAnswerSelected={onAnswer}
+        onNextRound={onNext}
+      />
+    );
+
+    fireEvent.click(screen.getByLabelText(/Answer option: house/));
+    expect(onAnswer).toHaveBeenCalledTimes(1);
+
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+
+    expect(onNext).toHaveBeenCalledTimes(1);
+  });
+
   it('shows "See Results" on the last round and triggers onNextRound', () => {
     const onNext = vi.fn();
     wrap(
