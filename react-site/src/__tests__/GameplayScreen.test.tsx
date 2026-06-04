@@ -96,7 +96,7 @@ describe('GameplayScreen', () => {
     expect(onAnswer.mock.calls[0][0]).toBe(false);
   });
 
-  it('shows "Next Question" when there are more rounds', () => {
+  it('does not show a manual continue button after answering', () => {
     wrap(
       <GameplayScreen
         round={rounds[0]}
@@ -110,7 +110,8 @@ describe('GameplayScreen', () => {
       />
     );
     fireEvent.click(screen.getByLabelText(/Answer option: house/));
-    expect(screen.getByRole('button', { name: /next question/i })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /next question/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /see results/i })).not.toBeInTheDocument();
   });
 
   it('automatically advances to the next round after answering', () => {
@@ -139,7 +140,7 @@ describe('GameplayScreen', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it('shows "See Results" on the last round and triggers onNextRound', () => {
+  it('automatically advances to results on the last round', () => {
     const onNext = vi.fn();
     wrap(
       <GameplayScreen
@@ -154,9 +155,11 @@ describe('GameplayScreen', () => {
       />
     );
     fireEvent.click(screen.getByLabelText(/Answer option: dog/));
-    const continueBtn = screen.getByRole('button', { name: /see results/i });
-    fireEvent.click(continueBtn);
-    expect(onNext).toHaveBeenCalled();
+    expect(screen.queryByRole('button', { name: /see results/i })).not.toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(900);
+    });
+    expect(onNext).toHaveBeenCalledTimes(1);
   });
 
   it('handles timeout and ignores answer clicks afterward', () => {

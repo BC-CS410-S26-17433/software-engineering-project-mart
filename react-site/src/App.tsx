@@ -120,12 +120,22 @@ const AppContent: React.FC = () => {
     setCurrentScreen('results');
   }, [saveDeckProgress, updateHighScore, sessionState.score, sessionState.currentDeck, getDeckStats]);
 
-  const handleNextRound = () => {
-    const isLastRound = sessionState.currentRoundIndex >= sessionState.rounds.length - 1;
-    nextRound();
-    if (isLastRound) {
-      finishSessionAndShowResults();
+  useEffect(() => {
+    if (sessionState.completed && currentScreen === 'gameplay') {
+      let isCancelled = false;
+      queueMicrotask(() => {
+        if (!isCancelled) {
+          finishSessionAndShowResults();
+        }
+      });
+      return () => {
+        isCancelled = true;
+      };
     }
+  }, [sessionState.completed, currentScreen, finishSessionAndShowResults]);
+
+  const handleNextRound = () => {
+    nextRound();
   };
 
   const handleTimeExpired = () => {
@@ -250,4 +260,3 @@ export const App: React.FC = () => {
     </AuthProvider>
   );
 };
-

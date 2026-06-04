@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 import { STORAGE_VERSION } from '../utils/storage';
@@ -74,18 +74,21 @@ async function playThroughAllRounds(user: ReturnType<typeof userEvent.setup>, an
   for (let safety = 0; safety < 30; safety++) {
     const answerBtns = screen.queryAllByLabelText(/Answer option:/);
     if (answerBtns.length === 0) break;
+    const currentQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+    console.log('ROUND', safety, 'question=', currentQuestion, 'answers=', answerBtns.map((b) => b.getAttribute('aria-label')));
     await user.click(answerBtns[answerOffset]);
-    const next = screen.queryByRole('button', { name: /next question/i });
-    const see = screen.queryByRole('button', { name: /see results/i });
-    if (see) {
-      await user.click(see);
-      break;
-    }
-    if (next) {
-      await user.click(next);
-    } else {
-      break;
-    }
+
+    await waitFor(() => {
+      if (screen.queryByText(/Session Complete/i)) {
+        return;
+      }
+      const nextQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+      if (nextQuestion !== currentQuestion) {
+        return;
+      }
+      throw new Error('waiting for next round or results');
+    }, { timeout: 3000 });
+    console.log('ROUND', safety, 'advanced');
   }
 }
 
