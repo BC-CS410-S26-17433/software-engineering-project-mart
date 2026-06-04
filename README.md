@@ -19,6 +19,43 @@ built with Vite and delivered as plain static assets.
 
 ---
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="react-site/docs/screenshots/01-start-screen.png" alt="Start screen with sign-in pill and Start Learning button" />
+      <br /><sub><b>Start &mdash; pick up where you left off or play as guest</b></sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="react-site/docs/screenshots/03-deck-select.png" alt="Deck Select screen showing six gradient deck cards across Spanish and French" />
+      <br /><sub><b>Deck Select &mdash; six decks across two languages and three tiers</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="react-site/docs/screenshots/04-gameplay.png" alt="Gameplay screen prompting What does puerta mean? with two image answers and a 30-second timer" />
+      <br /><sub><b>Gameplay &mdash; timed image multiple-choice with scoring HUD</b></sub>
+    </td>
+    <td align="center">
+      <img src="react-site/docs/screenshots/06-results.png" alt="Results screen showing final score, accuracy, best streak, and a per-card review of right and wrong answers" />
+      <br /><sub><b>Results &mdash; per-round answer review and mastered/needs-review counts</b></sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center">
+      <img src="react-site/docs/screenshots/07-settings.png" alt="Settings screen with sliders for round time and cards per session and a difficulty toggle" />
+      <br /><sub><b>Settings &mdash; round time, cards per session, difficulty multiplier</b></sub>
+    </td>
+    <td align="center">
+      <img src="react-site/docs/screenshots/05-pause-overlay.png" alt="Pause overlay with Resume and Quit buttons over a dimmed gameplay screen" />
+      <br /><sub><b>Pause &mdash; freeze the timer mid-round; resume or quit</b></sub>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## Table of Contents
 
 - [Highlights](#highlights)
