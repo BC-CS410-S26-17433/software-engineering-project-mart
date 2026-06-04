@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
     "fetch:photos": "node scripts/fetchAnswerPhotos.mjs",
-    "audit:decks": "node scripts/auditDecks.mjs"
+    "audit:decks": "node scripts/auditDecks.mjs",
+    "resize:photos": "node scripts/resizeAnswerPhotos.mjs"
   },
   "dependencies": {
     "dexie": "^4.4.3",
@@ -36,6 +37,7 @@
     "fake-indexeddb": "^6.2.5",
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
+    "sharp": "^0.34.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.60.1",
     "vite": "^8.0.16",
