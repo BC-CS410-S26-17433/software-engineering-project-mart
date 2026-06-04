@@ -122,7 +122,15 @@ const AppContent: React.FC = () => {
 
   useEffect(() => {
     if (sessionState.completed && currentScreen === 'gameplay') {
-      finishSessionAndShowResults();
+      let isCancelled = false;
+      queueMicrotask(() => {
+        if (!isCancelled) {
+          finishSessionAndShowResults();
+        }
+      });
+      return () => {
+        isCancelled = true;
+      };
     }
   }, [sessionState.completed, currentScreen, finishSessionAndShowResults]);
 
@@ -252,4 +260,3 @@ export const App: React.FC = () => {
     </AuthProvider>
   );
 };
-

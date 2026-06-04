@@ -109,6 +109,10 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     setSelectedAnswerIndex(null);
     setAnswered(false);
     setTimeoutOccurred(false);
+    if (isLastRound) {
+      onNextRound();
+      return;
+    }
     onNextRound();
   };
 
