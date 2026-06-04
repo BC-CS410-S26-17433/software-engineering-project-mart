@@ -39,6 +39,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   const [timeoutOccurred, setTimeoutOccurred] = useState(false);
   const roundStartTimeRef = useRef<number>(0);
   const elapsedTimeRef = useRef<number>(0);
+  const nextRoundTimeoutRef = useRef<number | null>(null);
   const { settings } = useSettings();
 
   useEffect(() => {
@@ -53,6 +54,14 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
       window.clearInterval(intervalId);
     };
   }, [roundNumber]);
+
+  useEffect(() => {
+    return () => {
+      if (nextRoundTimeoutRef.current) {
+        window.clearTimeout(nextRoundTimeoutRef.current);
+      }
+    };
+  }, []);
 
   const handleAnswer = (index: number) => {
     if (answered || timeoutOccurred) return;
@@ -73,6 +82,14 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     );
 
     onAnswerSelected(isCorrect, scoreResult.totalPoints, round.shuffledAnswers[index]);
+
+    if (nextRoundTimeoutRef.current) {
+      window.clearTimeout(nextRoundTimeoutRef.current);
+    }
+
+    nextRoundTimeoutRef.current = window.setTimeout(() => {
+      handleContinue();
+    }, 900);
   };
 
   const handleTimeUp = () => {
@@ -85,6 +102,10 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   };
 
   const handleContinue = () => {
+    if (nextRoundTimeoutRef.current) {
+      window.clearTimeout(nextRoundTimeoutRef.current);
+      nextRoundTimeoutRef.current = null;
+    }
     setSelectedAnswerIndex(null);
     setAnswered(false);
     setTimeoutOccurred(false);
