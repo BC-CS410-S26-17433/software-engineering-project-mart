@@ -143,9 +143,10 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
         <div
           style={{
             display: 'grid',
-            gridTemplateColumns: 'repeat(2, 1fr)',
-            gap: '8px',
-            maxWidth: '520px',
+            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gap: '14px',
+            width: '100%',
+            maxWidth: '880px',
           }}
         >
           {round.shuffledAnswers.map((answer, index) => (
@@ -173,13 +174,16 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
               <img
                 src={round.answerImageUrls[index]}
                 alt={answer}
+                loading="lazy"
+                decoding="async"
                 onError={(event) => {
                   event.currentTarget.onerror = null;
                   event.currentTarget.src = FALLBACK_IMAGE;
                 }}
                 style={{
-                  width: '220px',
-                  height: '170px',
+                  width: '100%',
+                  height: 'auto',
+                  aspectRatio: '4 / 3',
                   borderRadius: '8px',
                   objectFit: 'cover',
                   display: 'block',
