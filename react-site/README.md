@@ -1,7 +1,5 @@
 ﻿# LinguaPlay React App
 
-[![CI](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/ci.yml)
-[![React Site CI](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/react-site-ci.yml/badge.svg?branch=main)](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/react-site-ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-99%25%20lines-brightgreen)](coverage/coverage-summary.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](tsconfig.json)
 [![React](https://img.shields.io/badge/React-19-61DAFB)](package.json)
@@ -109,12 +107,10 @@ Based on the LinguaPlay Design Document v4.0:
 ## Engineering Practices
 
 - **TypeScript strict mode** across the codebase.
-- **ESLint flat config**, `--max-warnings 0`. Lint failures block CI.
+- **ESLint flat config**, `--max-warnings 0`. Lint failures block the build.
 - **Vitest** with `@testing-library/react` and `fake-indexeddb`. ~99%
   line coverage; high-value flows (session lifecycle, scoring, deck
   loading, auth) covered by integration tests.
-- **GitHub Actions CI** runs lint + test + build on every push and PR.
-  Node 20 and 22 are tested in matrix.
 - **Strict Content Security Policy** declared in [index.html](index.html)
   &mdash; no inline scripts, no remote origins, `frame-ancestors 'none'`.
 - **Versioned storage envelopes** so that an older client's data is
