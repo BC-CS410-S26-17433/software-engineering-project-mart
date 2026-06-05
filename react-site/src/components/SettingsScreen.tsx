@@ -2,6 +2,8 @@ import React from 'react';
 import { useSettings } from '../contexts/SettingsContext';
 import { Button } from './Button';
 import { COLORS } from '../theme';
+import { DIFFICULTY_LABELS, DIFFICULTY_OPTIONS, difficultyLabelWithMultiplier } from '../lib/constants';
+import { SETTINGS_RANGES, clampRoundTime, clampNumCards } from '../lib/validation';
 
 interface SettingsScreenProps {
   onClose: () => void;
@@ -11,28 +13,15 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onClose }) => {
   const { settings, updateSettings, resetSettings } = useSettings();
 
   const handleTimeChange = (time: number) => {
-    updateSettings({ roundTimeSeconds: Math.max(15, Math.min(60, time)) });
+    updateSettings({ roundTimeSeconds: clampRoundTime(time) });
   };
 
   const handleCardsChange = (count: number) => {
-    updateSettings({ numCards: Math.max(5, Math.min(50, count)) });
+    updateSettings({ numCards: clampNumCards(count) });
   };
 
   const handleDifficultyChange = (multiplier: 1 | 1.5 | 2) => {
     updateSettings({ difficultyMultiplier: multiplier });
-  };
-
-  const getDifficultyLabel = (mult: number) => {
-    switch (mult) {
-      case 1:
-        return 'Beginner (1x)';
-      case 1.5:
-        return 'Normal (1.5x)';
-      case 2:
-        return 'Advanced (2x)';
-      default:
-        return 'Unknown';
-    }
   };
 
   return (
@@ -67,8 +56,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onClose }) => {
           </label>
           <input
             type="range"
-            min="15"
-            max="60"
+            min={SETTINGS_RANGES.roundTimeSeconds.min}
+            max={SETTINGS_RANGES.roundTimeSeconds.max}
             value={settings.roundTimeSeconds}
             onChange={(e) => handleTimeChange(parseInt(e.target.value))}
             style={{
@@ -94,8 +83,8 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onClose }) => {
           </label>
           <input
             type="range"
-            min="5"
-            max="50"
+            min={SETTINGS_RANGES.numCards.min}
+            max={SETTINGS_RANGES.numCards.max}
             step="5"
             value={settings.numCards}
             onChange={(e) => handleCardsChange(parseInt(e.target.value))}
@@ -121,11 +110,7 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onClose }) => {
             🎯 Difficulty Level
           </label>
           <div style={{ display: 'flex', gap: '10px' }}>
-            {[
-              { label: 'Beginner', value: 1 as const },
-              { label: 'Normal', value: 1.5 as const },
-              { label: 'Advanced', value: 2 as const },
-            ].map((option) => {
+            {DIFFICULTY_OPTIONS.map((option) => {
               const active = settings.difficultyMultiplier === option.value;
               return (
                 <button
@@ -144,13 +129,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onClose }) => {
                     transition: 'background-color 0.2s',
                   }}
                 >
-                  {option.label}
+                  {DIFFICULTY_LABELS[option.value]}
                 </button>
               );
             })}
           </div>
           <div style={{ fontSize: '12px', color: COLORS.TEXT_MUTED, marginTop: '8px' }}>
-            {getDifficultyLabel(settings.difficultyMultiplier)} - Points multiplied by this value
+            {difficultyLabelWithMultiplier(settings.difficultyMultiplier)} - Points multiplied by this value
           </div>
         </div>
 
