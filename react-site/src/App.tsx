@@ -11,71 +11,33 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { useSession } from './hooks/useSession';
 import { useProgress } from './hooks/useProgress';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { Deck } from './types';
-import { DeckRepositoryError, loadDecksFromManifest } from './data/deckRepository';
-
-type AppScreen = 'auth' | 'start' | 'deckSelect' | 'gameplay' | 'results' | 'settings';
+import { AuthProvider } from './contexts/AuthContext';
+import { NavigationProvider, useNavigation } from './contexts/NavigationContext';
+import { DeckCatalogProvider, useDeckCatalog } from './contexts/DeckCatalogContext';
 
 const AppContent: React.FC = () => {
-  const { status: authStatus, user } = useAuth();
-  // Start at the Start screen by default; the auth screen is opt-in via
-  // a "Sign in" button. Guest mode is the default so the game is
-  // immediately playable and pre-auth tests / users are unaffected.
-  const [currentScreen, setCurrentScreen] = useState<AppScreen>('start');
-
-  // After signing in or out, snap back to the Start screen so the user
-  // sees their (now-correct) progress instead of stale state.
-  useEffect(() => {
-    if (authStatus === 'loading') return;
-    // Coming back from the auth screen on success is handled by AuthScreen
-    // itself; this effect only kicks in if the user signs out mid-session.
-  }, [authStatus, user]);
-  const [availableDecks, setAvailableDecks] = useState<Deck[]>([]);
-  const [deckLoadError, setDeckLoadError] = useState<string | null>(null);
-  const [isDecksLoading, setIsDecksLoading] = useState(false);
+  const { currentScreen, goToStart, goToAuth, goToDeckSelect, goToGameplay, goToResults, goToSettings } = useNavigation();
+  const { decks, isLoading: isDecksLoading, error: deckLoadError, ensureLoaded, reload: reloadDecks } = useDeckCatalog();
   const [progressStats, setProgressStats] = useState({ masteredCount: 0, reviewCount: 0, highScore: 0 });
   const [bestStreak, setBestStreak] = useState(0);
   const [currentStreak, setCurrentStreak] = useState(0);
   const [previousHighScore, setPreviousHighScore] = useState(0);
   const { sessionState, startSession, addScore, nextRound, resetSession, pauseSession, resumeSession, recordRoundResult } = useSession();
   const { loadDeckProgress, saveDeckProgress, updateHighScore, getDeckStats, markAsCorrect, markAsNeedsReview } = useProgress();
-    const { settings } = useSettings();
-  const { loadSettings } = useSettings();
+  const { settings, loadSettings } = useSettings();
 
   useEffect(() => {
     loadSettings();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const loadDeckData = useCallback(async () => {
-    setIsDecksLoading(true);
-    setDeckLoadError(null);
-
-    try {
-      const decks = await loadDecksFromManifest();
-      setAvailableDecks(decks);
-    } catch (error) {
-      if (error instanceof DeckRepositoryError) {
-        setDeckLoadError(error.message);
-      } else {
-        setDeckLoadError('Unexpected error while loading decks');
-      }
-      setAvailableDecks([]);
-    } finally {
-      setIsDecksLoading(false);
-    }
-  }, []);
-
   const handleStartClick = async () => {
-    if (availableDecks.length === 0 && !isDecksLoading) {
-      await loadDeckData();
-    }
-    setCurrentScreen('deckSelect');
+    await ensureLoaded();
+    goToDeckSelect();
   };
 
   const handleDeckSelect = (deckId: string) => {
-    const selectedDeck = availableDecks.find((d) => d.id === deckId);
+    const selectedDeck = decks.find((d) => d.id === deckId);
     if (selectedDeck) {
       loadDeckProgress(deckId);
       const stats = getDeckStats(deckId);
@@ -83,7 +45,7 @@ const AppContent: React.FC = () => {
       setBestStreak(0);
       setCurrentStreak(0);
       startSession(selectedDeck, settings);
-      setCurrentScreen('gameplay');
+      goToGameplay();
     }
   };
 
@@ -118,8 +80,8 @@ const AppContent: React.FC = () => {
       const stats = getDeckStats(sessionState.currentDeck.id);
       setProgressStats(stats);
     }
-    setCurrentScreen('results');
-  }, [saveDeckProgress, updateHighScore, sessionState.score, sessionState.currentDeck, getDeckStats]);
+    goToResults();
+  }, [saveDeckProgress, updateHighScore, sessionState.score, sessionState.currentDeck, getDeckStats, goToResults]);
 
   useEffect(() => {
     if (sessionState.completed && currentScreen === 'gameplay') {
@@ -147,7 +109,7 @@ const AppContent: React.FC = () => {
     saveDeckProgress();
     updateHighScore(sessionState.score);
     resetSession();
-    setCurrentScreen('start');
+    goToStart();
   };
 
   const handleResumeFromPause = () => {
@@ -158,7 +120,7 @@ const AppContent: React.FC = () => {
     saveDeckProgress();
     updateHighScore(sessionState.score);
     resetSession();
-    setCurrentScreen('start');
+    goToStart();
   };
 
   // Logging out should drop any in-progress session and return the user
@@ -166,8 +128,8 @@ const AppContent: React.FC = () => {
   // a guest.
   const handleLogOut = useCallback(() => {
     resetSession();
-    setCurrentScreen('auth');
-  }, [resetSession]);
+    goToAuth();
+  }, [resetSession, goToAuth]);
 
   const showAccountHeader =
     currentScreen === 'start' ||
@@ -179,7 +141,7 @@ const AppContent: React.FC = () => {
     <>
       {showAccountHeader && (
         <AccountHeader
-          onSignInClick={() => setCurrentScreen('auth')}
+          onSignInClick={goToAuth}
           onLogOut={handleLogOut}
         />
       )}
@@ -187,7 +149,7 @@ const AppContent: React.FC = () => {
       {currentScreen === 'start' && <StartScreen onStart={handleStartClick} />}
 
       {currentScreen === 'auth' && (
-        <AuthScreen onContinue={() => setCurrentScreen('start')} />
+        <AuthScreen onContinue={goToStart} />
       )}
 
       {currentScreen === 'deckSelect' && (
@@ -197,15 +159,15 @@ const AppContent: React.FC = () => {
           {!isDecksLoading && deckLoadError && (
             <div style={{ textAlign: 'center', padding: '24px' }}>
               <p role="alert">{deckLoadError}</p>
-              <button onClick={() => void loadDeckData()}>Retry loading decks</button>
+              <button onClick={() => void reloadDecks()}>Retry loading decks</button>
             </div>
           )}
 
           {!isDecksLoading && !deckLoadError && (
-            <DeckSelectScreen 
-              decks={availableDecks} 
+            <DeckSelectScreen
+              decks={decks}
               onSelectDeck={(deck) => handleDeckSelect(deck.id)}
-              onOpenSettings={() => setCurrentScreen('settings')}
+              onOpenSettings={goToSettings}
             />
           )}
         </>
@@ -246,7 +208,7 @@ const AppContent: React.FC = () => {
       )}
 
       {currentScreen === 'settings' && (
-        <SettingsScreen onClose={() => setCurrentScreen('deckSelect')} />
+        <SettingsScreen onClose={goToDeckSelect} />
       )}
     </>
   );
@@ -257,7 +219,11 @@ export const App: React.FC = () => {
     <ErrorBoundary>
       <AuthProvider>
         <SettingsProvider>
-          <AppContent />
+          <NavigationProvider>
+            <DeckCatalogProvider>
+              <AppContent />
+            </DeckCatalogProvider>
+          </NavigationProvider>
         </SettingsProvider>
       </AuthProvider>
     </ErrorBoundary>
