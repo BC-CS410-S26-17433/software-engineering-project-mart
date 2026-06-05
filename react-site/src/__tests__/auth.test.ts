@@ -14,13 +14,13 @@ import {
   scopedKey,
   setScope,
 } from '../auth/scope';
-import { __resetDbForTests } from '../db/database';
 import {
   getAllProgress,
   getSettings,
   saveAllProgress,
   saveSettings,
 } from '../db/repository';
+import { resetAllTestState } from '../test/resetAll';
 
 describe('auth/crypto', () => {
   it('hashes and verifies a password with PBKDF2', async () => {
@@ -60,8 +60,7 @@ describe('auth/scope', () => {
 
 describe('auth/userRepository', () => {
   beforeEach(async () => {
-    __resetScopeForTests();
-    await __resetDbForTests();
+    await resetAllTestState();
   });
 
   it('creates a user and rejects duplicate usernames', async () => {
@@ -122,9 +121,8 @@ describe('auth/userRepository', () => {
 
 describe('per-scope storage isolation', () => {
   beforeEach(async () => {
-    __resetScopeForTests();
     localStorage.clear();
-    await __resetDbForTests();
+    await resetAllTestState();
   });
 
   it('keeps progress and settings separated between two user scopes', async () => {
