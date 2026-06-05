@@ -2,6 +2,7 @@ import React from 'react';
 import { useSettings } from '../contexts/SettingsContext';
 import { Button } from './Button';
 import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
 import { DIFFICULTY_LABELS, DIFFICULTY_OPTIONS, difficultyLabelWithMultiplier } from '../lib/constants';
 import { SETTINGS_RANGES, clampRoundTime, clampNumCards } from '../lib/validation';
 
@@ -25,17 +26,10 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onClose }) => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: COLORS.BACKGROUND_LIGHT,
-        padding: '20px',
-        fontFamily: 'Arial, sans-serif',
-      }}
+    <ScreenContainer
+      backgroundColor={COLORS.BACKGROUND_LIGHT}
+      textColor={COLORS.TEXT_DARK}
+      padding="20px"
     >
       <div
         style={{
@@ -163,6 +157,6 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({ onClose }) => {
           </Button>
         </div>
       </div>
-    </div>
+    </ScreenContainer>
   );
 };

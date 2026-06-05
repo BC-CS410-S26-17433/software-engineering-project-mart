@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthError } from '../auth/userRepository';
 import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
 import type { AuthMode } from '../types';
 
 interface AuthScreenProps {
@@ -55,19 +56,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: COLORS.PRIMARY,
-        color: COLORS.WHITE,
-        fontFamily: 'Arial, sans-serif',
-        padding: '24px',
-      }}
-    >
+    <ScreenContainer padding="24px">
       <h1 style={{ fontSize: '40px', marginBottom: '8px' }}>🎓 LinguaPlay</h1>
       <p style={{ marginTop: 0, marginBottom: '24px', opacity: 0.9 }}>
         {mode === 'signIn' ? 'Sign in to keep your progress.' : 'Create an account.'}
@@ -160,7 +149,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
         password reset because there is no server -- choose something you
         will remember.
       </p>
-    </div>
+    </ScreenContainer>
   );
 };
 

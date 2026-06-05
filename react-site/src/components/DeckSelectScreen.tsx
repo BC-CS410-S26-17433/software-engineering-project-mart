@@ -4,6 +4,7 @@ import { useProgress } from '../hooks/useProgress';
 import { useSettings } from '../contexts/SettingsContext';
 import { Button } from './Button';
 import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
 import { DIFFICULTY_OPTIONS, getDeckTheme } from '../lib/constants';
 
 interface DeckSelectScreenProps {
@@ -17,17 +18,10 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
   const { settings, updateSettings } = useSettings();
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: COLORS.BACKGROUND_LIGHT,
-        fontFamily: 'Arial, sans-serif',
-        padding: '20px',
-      }}
+    <ScreenContainer
+      backgroundColor={COLORS.BACKGROUND_LIGHT}
+      textColor={COLORS.TEXT_DARK}
+      padding="20px"
     >
       <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
         {onOpenSettings && (
@@ -162,6 +156,6 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
           );
         })}
       </div>
-    </div>
+    </ScreenContainer>
   );
 };
