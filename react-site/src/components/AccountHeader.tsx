@@ -15,7 +15,7 @@ interface AccountHeaderProps {
 }
 
 /**
- * Small fixed-position account widget shown in the top-right of post-login
+ * Small fixed-position account widget shown in the top-left of post-login
  * screens. When signed in it shows the display name plus a "Log out" button
  * that returns the user to the login page. When signed out it shows a single
  * "Sign in / Sign up" button.

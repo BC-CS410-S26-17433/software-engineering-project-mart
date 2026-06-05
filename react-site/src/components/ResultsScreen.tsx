@@ -44,7 +44,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         padding: '20px',
       }}
     >
-      <h1 style={{ fontSize: '48px', marginBottom: '20px' }}>🎉 Session Complete!</h1>
+      <h1 style={{ fontSize: 'clamp(32px, 6vw, 48px)', marginBottom: '20px', textAlign: 'center' }}>🎉 Session Complete!</h1>
 
       {isNewHighScore && (
         <div
@@ -110,7 +110,7 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
             width: '100%',
             maxWidth: '720px',
             display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
             gap: '20px',
           }}
         >

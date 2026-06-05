@@ -1,9 +1,10 @@
 # LinguaPlay
 
-[![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](react-site/src/__tests__)
+[![CI](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/ci.yml)
+[![React Site CI](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/react-site-ci.yml/badge.svg?branch=main)](https://github.com/BC-CS410-S26-17433/software-engineering-project-mart/actions/workflows/react-site-ci.yml)
 [![Coverage](https://img.shields.io/badge/coverage-99%25%20lines-brightgreen)](react-site/coverage/coverage-summary.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](react-site/tsconfig.json)
-[![React](https://img.shields.io/badge/React-18-61DAFB)](react-site/package.json)
+[![React](https://img.shields.io/badge/React-19-61DAFB)](react-site/package.json)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF)](react-site/vite.config.ts)
 
 > A fast-paced, browser-based vocabulary game. See a Spanish or French word,
