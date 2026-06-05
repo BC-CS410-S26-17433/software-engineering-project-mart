@@ -1,4 +1,6 @@
 import React from 'react';
+import { Button } from './Button';
+import { COLORS } from '../theme';
 
 interface PauseScreenProps {
   onResume: () => void;
@@ -24,7 +26,7 @@ export const PauseScreen: React.FC<PauseScreenProps> = ({ onResume, onQuit }) =>
     >
       <div
         style={{
-          backgroundColor: 'white',
+          backgroundColor: COLORS.WHITE,
           padding: '40px',
           borderRadius: '12px',
           boxShadow: '0 10px 40px rgba(0, 0, 0, 0.3)',
@@ -32,49 +34,18 @@ export const PauseScreen: React.FC<PauseScreenProps> = ({ onResume, onQuit }) =>
           fontFamily: 'Arial, sans-serif',
         }}
       >
-        <h1 style={{ fontSize: '48px', marginBottom: '30px', color: '#333' }}>⏸ PAUSED</h1>
-        <p style={{ fontSize: '18px', marginBottom: '40px', color: '#666' }}>
+        <h1 style={{ fontSize: '48px', marginBottom: '30px', color: COLORS.TEXT_DARK }}>⏸ PAUSED</h1>
+        <p style={{ fontSize: '18px', marginBottom: '40px', color: COLORS.TEXT_MUTED }}>
           Game is paused. Resume to continue playing.
         </p>
 
         <div style={{ display: 'flex', gap: '20px', justifyContent: 'center' }}>
-          <button
-            onClick={onResume}
-            style={{
-              padding: '15px 40px',
-              fontSize: '18px',
-              backgroundColor: '#2ECC71',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-              transition: 'background-color 0.2s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#27AE60')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#2ECC71')}
-          >
+          <Button variant="success" size="lg" onClick={onResume}>
             Resume
-          </button>
-
-          <button
-            onClick={onQuit}
-            style={{
-              padding: '15px 40px',
-              fontSize: '18px',
-              backgroundColor: '#E74C3C',
-              color: 'white',
-              border: 'none',
-              borderRadius: '8px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-              transition: 'background-color 0.2s',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#C0392B')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#E74C3C')}
-          >
+          </Button>
+          <Button variant="danger" size="lg" onClick={onQuit}>
             Quit
-          </button>
+          </Button>
         </div>
       </div>
     </div>

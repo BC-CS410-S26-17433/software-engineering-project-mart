@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthError } from '../auth/userRepository';
+import { COLORS } from '../theme';
 
 interface AuthScreenProps {
   onContinue: () => void;
@@ -62,8 +63,8 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
         justifyContent: 'center',
         alignItems: 'center',
         minHeight: '100vh',
-        backgroundColor: '#4A90D9',
-        color: 'white',
+        backgroundColor: COLORS.PRIMARY,
+        color: COLORS.WHITE,
         fontFamily: 'Arial, sans-serif',
         padding: '24px',
       }}
@@ -177,8 +178,8 @@ const primaryButton: React.CSSProperties = {
   padding: '12px 18px',
   fontSize: '16px',
   fontWeight: 'bold',
-  backgroundColor: '#2ECC71',
-  color: 'white',
+  backgroundColor: COLORS.SUCCESS,
+  color: COLORS.WHITE,
   border: 'none',
   borderRadius: '8px',
   cursor: 'pointer',
@@ -186,7 +187,7 @@ const primaryButton: React.CSSProperties = {
 
 const linkButton: React.CSSProperties = {
   background: 'transparent',
-  color: 'white',
+  color: COLORS.WHITE,
   border: 'none',
   textDecoration: 'underline',
   cursor: 'pointer',
@@ -195,7 +196,7 @@ const linkButton: React.CSSProperties = {
 
 const ghostButton: React.CSSProperties = {
   background: 'transparent',
-  color: 'white',
+  color: COLORS.WHITE,
   border: '1px solid rgba(255,255,255,0.5)',
   borderRadius: '8px',
   padding: '10px 18px',

@@ -63,7 +63,7 @@ describe('GameplayScreen branches', () => {
     expect(img.src).toContain('/images/answers/unknown.jpg');
   });
 
-  it('advances to the next round automatically after answering', async () => {
+  it('shows a continue button and also auto-advances to the next round', async () => {
     const user = userEvent.setup();
     const { onAnswerSelected, onNextRound } = renderScreen({ isLastRound: false, totalRounds: 2 });
     await user.click(screen.getAllByLabelText(/Answer option:/)[0]);

@@ -96,7 +96,7 @@ describe('GameplayScreen', () => {
     expect(onAnswer.mock.calls[0][0]).toBe(false);
   });
 
-  it('shows Next Question button after answering on a non-last round', () => {
+  it('shows a Next Question button after answering a non-final round', () => {
     wrap(
       <GameplayScreen
         round={rounds[0]}
@@ -140,7 +140,7 @@ describe('GameplayScreen', () => {
     expect(onNext).toHaveBeenCalledTimes(1);
   });
 
-  it('shows See Results button on the last round and advances after timer', () => {
+  it('shows a See Results button on the last round and auto-advances after timeout', () => {
     const onNext = vi.fn();
     wrap(
       <GameplayScreen

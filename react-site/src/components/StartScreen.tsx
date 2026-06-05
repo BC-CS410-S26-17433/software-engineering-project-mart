@@ -1,4 +1,6 @@
 import React from 'react';
+import { ScreenContainer } from './ScreenContainer';
+import { Button } from './Button';
 
 interface StartScreenProps {
   onStart: () => void;
@@ -6,34 +8,11 @@ interface StartScreenProps {
 
 export const StartScreen: React.FC<StartScreenProps> = ({ onStart }) => {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        backgroundColor: '#4A90D9',
-        color: 'white',
-        fontFamily: 'Arial, sans-serif',
-      }}
-    >
+    <ScreenContainer style={{ height: '100vh' }}>
       <h1 style={{ fontSize: '48px', marginBottom: '20px' }}>🎓 LinguaPlay</h1>
-      <button
-        onClick={onStart}
-        style={{
-          padding: '15px 40px',
-          fontSize: '20px',
-          backgroundColor: '#2ECC71',
-          color: 'white',
-          border: 'none',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          fontWeight: 'bold',
-        }}
-      >
+      <Button variant="success" size="lg" onClick={onStart}>
         Start Learning
-      </button>
-    </div>
+      </Button>
+    </ScreenContainer>
   );
 };

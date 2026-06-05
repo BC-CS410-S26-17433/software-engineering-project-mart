@@ -226,7 +226,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
 
         {(answered || timeoutOccurred) && (
           <Button
-            variant="primary"
+            variant={isLastRound ? 'success' : 'primary'}
             size="md"
             onClick={handleContinue}
             style={{ marginTop: '20px' }}
