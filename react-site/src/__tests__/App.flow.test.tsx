@@ -110,15 +110,15 @@ describe('App E2E flow', () => {
     while (safety < 20) {
       const answerBtns = screen.queryAllByLabelText(/Answer option:/);
       if (answerBtns.length === 0) break;
-      const currentQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+      const currentQuestion = screen.queryByRole('heading', { name: /What does "/ })?.textContent ?? '';
       await user.click(answerBtns[0]);
       await waitFor(
         () => {
-          if (screen.queryByText(/Session Complete/i)) {
+          if (screen.queryByText(/Session Complete/i) !== null) {
             return;
           }
-          const nextQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
-          if (nextQuestion !== currentQuestion) {
+          const nextQuestion = screen.queryByRole('heading', { name: /What does "/ })?.textContent ?? '';
+          if (nextQuestion !== '' && nextQuestion !== currentQuestion) {
             return;
           }
           throw new Error('waiting for next round or results');
