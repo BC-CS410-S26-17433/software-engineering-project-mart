@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 
@@ -103,22 +103,28 @@ describe('App E2E flow', () => {
     await user.click(screen.getByRole('button', { name: /start learning/i }));
     await user.click(await screen.findByRole('button', { name: /Spanish Beginner/i }));
 
-    // Answer all rounds (numCards default 10, but deck only has 2 cards so 2 rounds)
-    // Loop through rounds using "Next Question"/"See Results" buttons.
-    // Click first answer button with role=button and aria-label starting with "Answer option:"
+    // Answer all rounds (numCards default 10, but deck only has 2 cards so 2 rounds).
+    // Gameplay now auto-advances after an answer, so wait until either results
+    // are shown or the next question is displayed.
     let safety = 0;
     while (safety < 20) {
       const answerBtns = screen.queryAllByLabelText(/Answer option:/);
       if (answerBtns.length === 0) break;
+      const currentQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
       await user.click(answerBtns[0]);
-      const next = screen.queryByRole('button', { name: /next question/i });
-      const see = screen.queryByRole('button', { name: /see results/i });
-      if (next) {
-        await user.click(next);
-      } else if (see) {
-        await user.click(see);
-        break;
-      }
+      await waitFor(
+        () => {
+          if (screen.queryByText(/Session Complete/i)) {
+            return;
+          }
+          const nextQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+          if (nextQuestion !== currentQuestion) {
+            return;
+          }
+          throw new Error('waiting for next round or results');
+        },
+        { timeout: 3000 }
+      );
       safety++;
     }
 
