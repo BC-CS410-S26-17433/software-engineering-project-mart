@@ -2,12 +2,11 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthError } from '../auth/userRepository';
 import { COLORS } from '../theme';
+import type { AuthMode } from '../types';
 
 interface AuthScreenProps {
   onContinue: () => void;
 }
-
-type Mode = 'signIn' | 'signUp';
 
 /**
  * Combined sign-in / sign-up screen with a "continue as guest" escape
@@ -17,7 +16,7 @@ type Mode = 'signIn' | 'signUp';
  */
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
   const { signIn, signUp, continueAsGuest } = useAuth();
-  const [mode, setMode] = useState<Mode>('signIn');
+  const [mode, setMode] = useState<AuthMode>('signIn');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
