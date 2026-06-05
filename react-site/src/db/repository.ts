@@ -21,6 +21,11 @@ import {
   type DeckProgressRecord,
 } from './database';
 import { GUEST_SCOPE, getScope } from '../auth/scope';
+import {
+  PROGRESS_KEY,
+  SETTINGS_KEY,
+  AUDIT_LOG_KEY,
+} from '../lib/storageKeys';
 
 const SETTINGS_KV_BASE = 'settings';
 
@@ -260,5 +265,59 @@ export async function clearAuditLog(): Promise<void> {
     }
   } catch (error) {
     warn('clearAuditLog', error);
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* Mirror facade                                                              */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * Persist a value coming from the synchronous `localStorage` writer into
+ * the corresponding IndexedDB table. Centralizes the per-domain routing
+ * so `utils/storage.ts` doesn't need to know which keys map to which
+ * tables -- it just calls `mirrorWrite(key, value)` and forgets.
+ *
+ * Unknown keys fall through to the generic `kv` table verbatim.
+ */
+export async function mirrorWrite(key: string, value: unknown): Promise<void> {
+  switch (key) {
+    case PROGRESS_KEY:
+      // Callers always write the StoredProgressMap shape under this key.
+      return saveAllProgress(value as StoredProgressMap);
+    case SETTINGS_KEY:
+      return saveSettings(value);
+    case AUDIT_LOG_KEY: {
+      // The audit log is rewritten in full by the caller as a sliced
+      // array. Translate that into "append the most recent entry and
+      // let the repository enforce the cap." If the caller passed an
+      // empty array (clearSecurityAuditLog), do nothing -- a dedicated
+      // clear is exposed elsewhere.
+      const arr = value as AuditEntryInput[];
+      if (!Array.isArray(arr) || arr.length === 0) return;
+      const sliced = arr.slice(-AUDIT_LOG_MAX_ENTRIES);
+      const newest = sliced[sliced.length - 1];
+      if (!newest) return;
+      return appendAuditEntry(newest);
+    }
+    default:
+      return kvPut(key, value);
+  }
+}
+
+/**
+ * Remove a value from IndexedDB to mirror a `localStorage` removal.
+ * Same per-domain routing rules as `mirrorWrite`.
+ */
+export async function mirrorRemove(key: string): Promise<void> {
+  switch (key) {
+    case PROGRESS_KEY:
+      return saveAllProgress({});
+    case SETTINGS_KEY:
+      return clearSettings();
+    case AUDIT_LOG_KEY:
+      return clearAuditLog();
+    default:
+      return kvDelete(key);
   }
 }

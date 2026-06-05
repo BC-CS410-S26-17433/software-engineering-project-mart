@@ -3,6 +3,7 @@ import React, { createContext, useState, useContext } from 'react';
 import { readJson, writeJson, removeKey } from '../utils/storage';
 import { useScopeAware } from '../hooks/useScopeAware';
 import type { GameSettings } from '../types';
+import { SETTINGS_KEY as STORAGE_KEY } from '../lib/storageKeys';
 
 // Re-exported so existing `import { GameSettings } from '../contexts/SettingsContext'`
 // callers continue to work; the canonical definition lives in `types/`.
@@ -13,8 +14,6 @@ export const DEFAULT_SETTINGS: GameSettings = {
   numCards: 10,
   difficultyMultiplier: 1,
 };
-
-const STORAGE_KEY = 'linguaplay_settings';
 
 interface SettingsContextType {
   settings: GameSettings;
