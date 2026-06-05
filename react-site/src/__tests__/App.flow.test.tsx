@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 
@@ -50,6 +50,29 @@ function setupFetch({ failManifest = false }: { failManifest?: boolean } = {}) {
   });
 }
 
+async function playThroughAllRounds(user: ReturnType<typeof userEvent.setup>) {
+  for (let safety = 0; safety < 30; safety++) {
+    const answerBtns = screen.queryAllByLabelText(/Answer option:/);
+    if (answerBtns.length === 0) break;
+
+    const currentQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+    await user.click(answerBtns[0]);
+
+    await waitFor(() => {
+      if (screen.queryByText(/Session Complete/i)) {
+        return;
+      }
+
+      const nextQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+      if (nextQuestion !== currentQuestion) {
+        return;
+      }
+
+      throw new Error('waiting for next round or results');
+    }, { timeout: 3000 });
+  }
+}
+
 describe('App E2E flow', () => {
   beforeEach(() => {
     localStorage.clear();
@@ -95,7 +118,7 @@ describe('App E2E flow', () => {
   });
 
   it('plays through gameplay → results → play again', async () => {
-    // deterministic shuffle so first answer is correct
+    // deterministic shuffle so the answer order is stable across rounds
     vi.spyOn(Math, 'random').mockReturnValue(0);
     vi.stubGlobal('fetch', setupFetch());
     const user = userEvent.setup();
@@ -103,24 +126,7 @@ describe('App E2E flow', () => {
     await user.click(screen.getByRole('button', { name: /start learning/i }));
     await user.click(await screen.findByRole('button', { name: /Spanish Beginner/i }));
 
-    // Answer all rounds (numCards default 10, but deck only has 2 cards so 2 rounds)
-    // Loop through rounds using "Next Question"/"See Results" buttons.
-    // Click first answer button with role=button and aria-label starting with "Answer option:"
-    let safety = 0;
-    while (safety < 20) {
-      const answerBtns = screen.queryAllByLabelText(/Answer option:/);
-      if (answerBtns.length === 0) break;
-      await user.click(answerBtns[0]);
-      const next = screen.queryByRole('button', { name: /next question/i });
-      const see = screen.queryByRole('button', { name: /see results/i });
-      if (next) {
-        await user.click(next);
-      } else if (see) {
-        await user.click(see);
-        break;
-      }
-      safety++;
-    }
+    await playThroughAllRounds(user);
 
     expect(await screen.findByText(/Session Complete/i)).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /play again/i }));
