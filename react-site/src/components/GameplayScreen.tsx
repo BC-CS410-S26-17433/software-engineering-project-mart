@@ -28,6 +28,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   totalRounds,
   currentScore,
   streak,
+  isLastRound,
   onAnswerSelected,
   onNextRound,
   onPause,
@@ -221,6 +222,17 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
 
         {timeoutOccurred && (
           <p style={{ color: 'red', fontSize: '18px', marginTop: '20px' }}>⏰ Time's up!</p>
+        )}
+
+        {(answered || timeoutOccurred) && (
+          <Button
+            variant="primary"
+            size="md"
+            onClick={handleContinue}
+            style={{ marginTop: '20px' }}
+          >
+            {isLastRound ? 'See Results' : 'Next Question'}
+          </Button>
         )}
       </div>
     </div>

@@ -63,12 +63,12 @@ describe('GameplayScreen branches', () => {
     expect(img.src).toContain('/images/answers/unknown.jpg');
   });
 
-  it('advances to the next round automatically without a manual continue button', async () => {
+  it('advances to the next round automatically after answering', async () => {
     const user = userEvent.setup();
     const { onAnswerSelected, onNextRound } = renderScreen({ isLastRound: false, totalRounds: 2 });
     await user.click(screen.getAllByLabelText(/Answer option:/)[0]);
     expect(onAnswerSelected).toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: /next question|see results/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /next question/i })).toBeInTheDocument();
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 900));
     });
