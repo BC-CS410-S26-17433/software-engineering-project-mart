@@ -7,6 +7,7 @@ import { PauseScreen } from './components/PauseScreen';
 import { SettingsScreen } from './components/SettingsScreen';
 import { AuthScreen } from './components/AuthScreen';
 import { AccountHeader } from './components/AccountHeader';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { useSession } from './hooks/useSession';
 import { useProgress } from './hooks/useProgress';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
@@ -253,10 +254,12 @@ const AppContent: React.FC = () => {
 
 export const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <SettingsProvider>
-        <AppContent />
-      </SettingsProvider>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <SettingsProvider>
+          <AppContent />
+        </SettingsProvider>
+      </AuthProvider>
+    </ErrorBoundary>
   );
 };

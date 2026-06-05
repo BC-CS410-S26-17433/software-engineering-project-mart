@@ -30,7 +30,8 @@ export type SecurityAuditEventType =
   | 'deck.schema_invalid'
   | 'deck.manifest_invalid'
   | 'deck.id_rejected'
-  | 'asset.url_rejected';
+  | 'asset.url_rejected'
+  | 'app.unhandled_error';
 
 export interface SecurityAuditEntry {
   /** ISO-8601 UTC timestamp. */
