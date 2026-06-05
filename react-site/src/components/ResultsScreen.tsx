@@ -1,5 +1,7 @@
 import React from 'react';
 import { RoundResult } from '../types';
+import { Button } from './Button';
+import { COLORS } from '../theme';
 
 interface ResultsScreenProps {
   finalScore: number;
@@ -36,8 +38,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         justifyContent: 'center',
         alignItems: 'center',
         height: '100vh',
-        backgroundColor: '#4A90D9',
-        color: 'white',
+        backgroundColor: COLORS.PRIMARY,
+        color: COLORS.WHITE,
         fontFamily: 'Arial, sans-serif',
         padding: '20px',
       }}
@@ -47,8 +49,8 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
       {isNewHighScore && (
         <div
           style={{
-            backgroundColor: '#FFD700',
-            color: '#1f2d3d',
+            backgroundColor: COLORS.HIGHLIGHT_GOLD,
+            color: COLORS.TEXT_DARK,
             padding: '8px 24px',
             borderRadius: '20px',
             fontWeight: 'bold',
@@ -96,21 +98,9 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         )}
       </div>
 
-      <button
-        onClick={onPlayAgain}
-        style={{
-          padding: '15px 40px',
-          fontSize: '20px',
-          backgroundColor: '#2ECC71',
-          color: 'white',
-          border: 'none',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          fontWeight: 'bold',
-        }}
-      >
+      <Button variant="success" size="lg" onClick={onPlayAgain}>
         Play Again
-      </button>
+      </Button>
 
       {roundResults.length > 0 && (
         <section
