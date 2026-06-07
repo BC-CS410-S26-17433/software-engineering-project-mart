@@ -10,26 +10,18 @@ import { AccountHeader } from './components/AccountHeader';
 import { useSession } from './hooks/useSession';
 import { useProgress } from './hooks/useProgress';
 import { SettingsProvider, useSettings } from './contexts/SettingsContext';
-import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { AuthProvider } from './contexts/AuthContext';
 import { Deck } from './types';
 import { DeckRepositoryError, loadDecksFromManifest } from './data/deckRepository';
 
 type AppScreen = 'auth' | 'start' | 'deckSelect' | 'gameplay' | 'results' | 'settings';
 
 const AppContent: React.FC = () => {
-  const { status: authStatus, user } = useAuth();
   // Start at the Start screen by default; the auth screen is opt-in via
   // a "Sign in" button. Guest mode is the default so the game is
   // immediately playable and pre-auth tests / users are unaffected.
   const [currentScreen, setCurrentScreen] = useState<AppScreen>('start');
 
-  // After signing in or out, snap back to the Start screen so the user
-  // sees their (now-correct) progress instead of stale state.
-  useEffect(() => {
-    if (authStatus === 'loading') return;
-    // Coming back from the auth screen on success is handled by AuthScreen
-    // itself; this effect only kicks in if the user signs out mid-session.
-  }, [authStatus, user]);
   const [availableDecks, setAvailableDecks] = useState<Deck[]>([]);
   const [deckLoadError, setDeckLoadError] = useState<string | null>(null);
   const [isDecksLoading, setIsDecksLoading] = useState(false);
@@ -223,6 +215,7 @@ const AppContent: React.FC = () => {
             onNextRound={handleNextRound}
             onPause={pauseSession}
             onTimeExpired={handleTimeExpired}
+            isPaused={sessionState.isPaused}
           />
           {sessionState.isPaused && (
             <PauseScreen onResume={handleResumeFromPause} onQuit={handleQuitFromPause} />

@@ -18,6 +18,12 @@ interface GameplayScreenProps {
   onNextRound: () => void;
   onPause?: () => void;
   onTimeExpired?: () => void;
+  /**
+   * When true, the round timer is suspended and keyboard shortcuts are
+   * ignored. Wired from the parent so that the PauseScreen overlay
+   * actually freezes gameplay instead of just covering it visually.
+   */
+  isPaused?: boolean;
 }
 
 const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
@@ -33,6 +39,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   onNextRound,
   onPause,
   onTimeExpired,
+  isPaused = false,
 }) => {
   const [selectedAnswerIndex, setSelectedAnswerIndex] = useState<number | null>(null);
   const [answered, setAnswered] = useState(false);
@@ -112,6 +119,46 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
     onNextRound();
   };
 
+  // Keyboard shortcuts: 1-9 select the matching answer (1-indexed). Space
+  // pauses, or advances to the next round if an answer has already been
+  // submitted. Ignored while paused, while typing in a field, or once the
+  // round has been answered (to avoid clobbering the auto-advance).
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (isPaused) return;
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) {
+        return;
+      }
+
+      if (e.key === ' ' || e.code === 'Space') {
+        if (answered || timeoutOccurred) {
+          e.preventDefault();
+          handleContinue();
+        } else if (onPause) {
+          e.preventDefault();
+          onPause();
+        }
+        return;
+      }
+
+      if (e.key >= '1' && e.key <= '9') {
+        const idx = Number(e.key) - 1;
+        if (idx < round.shuffledAnswers.length && !answered && !timeoutOccurred) {
+          e.preventDefault();
+          handleAnswer(idx);
+        }
+      }
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+    // handleAnswer / handleContinue depend on the same state we already
+    // watch, and re-listing them would force the effect to tear down and
+    // re-attach the listener every render. Track state explicitly.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [answered, timeoutOccurred, isPaused, onPause, round.shuffledAnswers.length]);
+
   return (
     <div
       style={{
@@ -128,7 +175,8 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'stretch',
-          gap: '16px',
+          flexWrap: 'wrap',
+          gap: '12px',
           marginBottom: '20px',
         }}
       >
@@ -139,6 +187,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
           timeLimit={round.timeLimit}
           onTimeUp={handleTimeUp}
           streak={streak}
+          isPaused={isPaused}
         />
         {onPause && (
           <Button variant="warning" size="md" onClick={onPause}>
@@ -156,8 +205,8 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
           alignItems: 'center',
         }}
       >
-        <h1 style={{ fontSize: '40px', marginBottom: '8px' }}>What does "{round.targetWord}" mean?</h1>
-        <p style={{ fontSize: '18px', color: COLORS.TEXT_MUTED, marginBottom: '20px' }}>
+        <h1 style={{ fontSize: 'clamp(22px, 5vw, 40px)', marginBottom: '8px', textAlign: 'center' }}>What does "{round.targetWord}" mean?</h1>
+        <p style={{ fontSize: 'clamp(14px, 2.5vw, 18px)', color: COLORS.TEXT_MUTED, marginBottom: '20px', textAlign: 'center' }}>
           Select the correct answer from the images.
         </p>
 
