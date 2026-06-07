@@ -105,13 +105,18 @@ describe('App E2E flow', () => {
 
     // Answer all rounds (numCards default 10, but this deck has 2 cards).
     // Wait for the continue control after each answer to avoid racing React updates.
-    await user.click((await screen.findAllByLabelText(/Answer option:/))[0]);
+    const answerCurrentQuestion = async () => {
+      const [firstAnswer] = await screen.findAllByLabelText(/Answer option:/);
+      await user.click(firstAnswer);
+    };
+
+    await answerCurrentQuestion();
     await user.click(await screen.findByRole('button', { name: /next question/i }));
 
-    await user.click((await screen.findAllByLabelText(/Answer option:/))[0]);
+    await answerCurrentQuestion();
     await user.click(await screen.findByRole('button', { name: /see results/i }));
 
-    expect(await screen.findByText(/Session Complete/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /session complete/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /play again/i }));
     expect(screen.getByRole('button', { name: /start learning/i })).toBeInTheDocument();
   });
