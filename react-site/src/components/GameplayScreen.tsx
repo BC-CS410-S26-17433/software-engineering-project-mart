@@ -4,6 +4,7 @@ import { calculateScore } from '../utils/scoring';
 import { useSettings } from '../contexts/SettingsContext';
 import { COLORS } from '../theme';
 import { Button } from './Button';
+import { IMAGES } from '../lib/constants';
 
 import { HUD } from './HUD';
 
@@ -19,8 +20,6 @@ interface GameplayScreenProps {
   onPause?: () => void;
   onTimeExpired?: () => void;
 }
-
-const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
 
 export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   round,
@@ -199,7 +198,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
                 decoding="async"
                 onError={(event) => {
                   event.currentTarget.onerror = null;
-                  event.currentTarget.src = FALLBACK_IMAGE;
+                  event.currentTarget.src = IMAGES.FALLBACK;
                 }}
                 style={{
                   width: '100%',

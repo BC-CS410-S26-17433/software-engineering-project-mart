@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from './Button';
 import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
 
 interface PauseScreenProps {
   onResume: () => void;
@@ -9,21 +10,7 @@ interface PauseScreenProps {
 
 export const PauseScreen: React.FC<PauseScreenProps> = ({ onResume, onQuit }) => {
   return (
-    <div
-      style={{
-        position: 'fixed',
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.7)',
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        zIndex: 1000,
-      }}
-    >
+    <ScreenContainer overlay>
       <div
         style={{
           backgroundColor: COLORS.WHITE,
@@ -48,6 +35,6 @@ export const PauseScreen: React.FC<PauseScreenProps> = ({ onResume, onQuit }) =>
           </Button>
         </div>
       </div>
-    </div>
+    </ScreenContainer>
   );
 };

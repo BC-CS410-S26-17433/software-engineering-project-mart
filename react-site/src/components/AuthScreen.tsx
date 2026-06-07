@@ -2,12 +2,12 @@ import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthError } from '../auth/userRepository';
 import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
+import type { AuthMode } from '../types';
 
 interface AuthScreenProps {
   onContinue: () => void;
 }
-
-type Mode = 'signIn' | 'signUp';
 
 /**
  * Combined sign-in / sign-up screen with a "continue as guest" escape
@@ -17,7 +17,7 @@ type Mode = 'signIn' | 'signUp';
  */
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
   const { signIn, signUp, continueAsGuest } = useAuth();
-  const [mode, setMode] = useState<Mode>('signIn');
+  const [mode, setMode] = useState<AuthMode>('signIn');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -56,19 +56,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: COLORS.PRIMARY,
-        color: COLORS.WHITE,
-        fontFamily: 'Arial, sans-serif',
-        padding: '24px',
-      }}
-    >
+    <ScreenContainer padding="24px">
       <h1 style={{ fontSize: '40px', marginBottom: '8px' }}>🎓 LinguaPlay</h1>
       <p style={{ marginTop: 0, marginBottom: '24px', opacity: 0.9 }}>
         {mode === 'signIn' ? 'Sign in to keep your progress.' : 'Create an account.'}
@@ -161,7 +149,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
         password reset because there is no server -- choose something you
         will remember.
       </p>
-    </div>
+    </ScreenContainer>
   );
 };
 

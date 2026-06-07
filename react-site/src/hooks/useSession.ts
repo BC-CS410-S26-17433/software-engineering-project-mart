@@ -7,8 +7,7 @@ import {
   pickConfuserWord,
 } from '../utils/imageLibrary';
 import { GameSettings, DEFAULT_SETTINGS } from '../contexts/SettingsContext';
-
-const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
+import { IMAGES } from '../lib/constants';
 
 export function useSession() {
   const [sessionState, setSessionState] = useState<SessionState>({
@@ -32,11 +31,11 @@ export function useSession() {
       const pairs = shuffleArray([
         {
           word: correctWord,
-          imageUrl: getImageForWord(correctWord, imageLibrary) ?? FALLBACK_IMAGE,
+          imageUrl: getImageForWord(correctWord, imageLibrary) ?? IMAGES.FALLBACK,
         },
         {
           word: distractorWord,
-          imageUrl: getImageForWord(distractorWord, imageLibrary) ?? FALLBACK_IMAGE,
+          imageUrl: getImageForWord(distractorWord, imageLibrary) ?? IMAGES.FALLBACK,
         },
       ]);
 
