@@ -1,4 +1,4 @@
-import React, { useCallback, useState, useEffect } from 'react';
+import React, { useCallback, useState, useEffect, useRef } from 'react';
 import { StartScreen } from './components/StartScreen';
 import { DeckSelectScreen } from './components/DeckSelectScreen';
 import { GameplayScreen } from './components/GameplayScreen';
@@ -120,19 +120,21 @@ const AppContent: React.FC = () => {
     setCurrentScreen('results');
   }, [saveDeckProgress, updateHighScore, sessionState.score, sessionState.currentDeck, getDeckStats]);
 
+  // Keep a stable ref so the completion effect below can always call the
+  // latest version of finishSessionAndShowResults without needing to list
+  // it as a dependency (which would re-create the microtask on every
+  // callback identity change and risk the cancellation race that causes
+  // the intermittent "Session Complete not found" CI failure).
+  const finishSessionAndShowResultsRef = useRef(finishSessionAndShowResults);
+  useEffect(() => {
+    finishSessionAndShowResultsRef.current = finishSessionAndShowResults;
+  });
+
   useEffect(() => {
     if (sessionState.completed && currentScreen === 'gameplay') {
-      let isCancelled = false;
-      queueMicrotask(() => {
-        if (!isCancelled) {
-          finishSessionAndShowResults();
-        }
-      });
-      return () => {
-        isCancelled = true;
-      };
+      queueMicrotask(() => finishSessionAndShowResultsRef.current());
     }
-  }, [sessionState.completed, currentScreen, finishSessionAndShowResults]);
+  }, [sessionState.completed, currentScreen]);
 
   const handleNextRound = () => {
     nextRound();
