@@ -103,6 +103,8 @@ describe('App E2E flow', () => {
     await user.click(screen.getByRole('button', { name: /start learning/i }));
     await user.click(await screen.findByRole('button', { name: /Spanish Beginner/i }));
 
+    // Answer all rounds (numCards default 10, but this deck has 2 cards).
+    // Wait for the continue control after each answer to avoid racing React updates.
     const answerCurrentQuestion = async () => {
       const [firstAnswer] = await screen.findAllByLabelText(/Answer option:/);
       await user.click(firstAnswer);
