@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, screen, act } from '@testing-library/react';
+import { render, screen, act, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { App } from '../App';
 
@@ -103,18 +103,30 @@ describe('App E2E flow', () => {
     await user.click(screen.getByRole('button', { name: /start learning/i }));
     await user.click(await screen.findByRole('button', { name: /Spanish Beginner/i }));
 
-    // Answer all rounds (numCards default 10, but this deck has 2 cards).
-    // Wait for the continue control after each answer to avoid racing React updates.
-    const answerCurrentQuestion = async () => {
-      const [firstAnswer] = await screen.findAllByLabelText(/Answer option:/);
-      await user.click(firstAnswer);
-    };
-
-    await answerCurrentQuestion();
-    await user.click(await screen.findByRole('button', { name: /next question/i }));
-
-    await answerCurrentQuestion();
-    await user.click(await screen.findByRole('button', { name: /see results/i }));
+    // Answer all rounds (numCards default 10, but deck only has 2 cards so 2 rounds).
+    // Gameplay auto-advances after an answer, so wait until either results
+    // are shown or the next question is displayed.
+    let safety = 0;
+    while (safety < 20) {
+      const answerBtns = screen.queryAllByLabelText(/Answer option:/);
+      if (answerBtns.length === 0) break;
+      const currentQuestion = screen.queryByRole('heading', { name: /What does "/ })?.textContent ?? '';
+      await user.click(answerBtns[0]);
+      await waitFor(
+        () => {
+          if (screen.queryByText(/Session Complete/i) !== null) {
+            return;
+          }
+          const nextQuestion = screen.queryByRole('heading', { name: /What does "/ })?.textContent ?? '';
+          if (nextQuestion !== '' && nextQuestion !== currentQuestion) {
+            return;
+          }
+          throw new Error('waiting for next round or results');
+        },
+        { timeout: 3000 }
+      );
+      safety++;
+    }
 
     expect(await screen.findByRole('heading', { name: /session complete/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /play again/i }));
