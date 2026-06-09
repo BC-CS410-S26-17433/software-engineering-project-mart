@@ -70,7 +70,6 @@ async function playThroughAllRounds(user: ReturnType<typeof userEvent.setup>) {
       },
       { timeout: 3000 }
     );
-
     if (screen.queryByText(/Session Complete/i)) {
       break;
     }
@@ -122,7 +121,7 @@ describe('App E2E flow', () => {
   });
 
   it('plays through gameplay → results → play again', async () => {
-    // deterministic shuffle so first answer is correct
+    // deterministic shuffle so the answer order is stable across rounds
     vi.spyOn(Math, 'random').mockReturnValue(0);
     vi.stubGlobal('fetch', setupFetch());
     const user = userEvent.setup();
