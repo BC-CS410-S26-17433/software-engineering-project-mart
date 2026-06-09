@@ -37,6 +37,7 @@ function setupFetch({ failManifest = false }: { failManifest?: boolean } = {}) {
       if (failManifest) {
         return Promise.resolve({ ok: false, status: 500, json: async () => ({}) } as Response);
       }
+
       return Promise.resolve({
         ok: true,
         status: 200,
@@ -48,6 +49,32 @@ function setupFetch({ failManifest = false }: { failManifest?: boolean } = {}) {
     }
     return Promise.resolve({ ok: false, status: 404, json: async () => ({}) } as Response);
   });
+}
+
+async function playThroughAllRounds(user: ReturnType<typeof userEvent.setup>) {
+  for (let safety = 0; safety < 30; safety++) {
+    const answerBtns = await screen.findAllByLabelText(/Answer option:/);
+    const currentQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+    await user.click(answerBtns[0]);
+
+    await waitFor(
+      () => {
+        if (screen.queryByText(/Session Complete/i)) {
+          return;
+        }
+        const nextQuestion = screen.getByRole('heading', { name: /What does "/ }).textContent;
+        if (nextQuestion !== currentQuestion) {
+          return;
+        }
+        throw new Error('waiting for next round or results');
+      },
+      { timeout: 3000 }
+    );
+
+    if (screen.queryByText(/Session Complete/i)) {
+      break;
+    }
+  }
 }
 
 describe('App E2E flow', () => {
@@ -103,30 +130,8 @@ describe('App E2E flow', () => {
     await user.click(screen.getByRole('button', { name: /start learning/i }));
     await user.click(await screen.findByRole('button', { name: /Spanish Beginner/i }));
 
-    // Answer all rounds (numCards default 10, but deck only has 2 cards so 2 rounds).
-    // Gameplay auto-advances after an answer, so wait until either results
-    // are shown or the next question is displayed.
-    let safety = 0;
-    while (safety < 20) {
-      const answerBtns = screen.queryAllByLabelText(/Answer option:/);
-      if (answerBtns.length === 0) break;
-      const currentQuestion = screen.queryByRole('heading', { name: /What does "/ })?.textContent ?? '';
-      await user.click(answerBtns[0]);
-      await waitFor(
-        () => {
-          if (screen.queryByText(/Session Complete/i) !== null) {
-            return;
-          }
-          const nextQuestion = screen.queryByRole('heading', { name: /What does "/ })?.textContent ?? '';
-          if (nextQuestion !== '' && nextQuestion !== currentQuestion) {
-            return;
-          }
-          throw new Error('waiting for next round or results');
-        },
-        { timeout: 3000 }
-      );
-      safety++;
-    }
+    // Deck has two cards, so a complete run should deterministically reach results.
+    await playThroughAllRounds(user);
 
     expect(await screen.findByRole('heading', { name: /session complete/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /play again/i }));
