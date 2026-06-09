@@ -2,8 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { ProgressState } from '../types';
 import { readJson, writeJson } from '../utils/storage';
 import { useScopeAware } from './useScopeAware';
-
-const STORAGE_KEY = 'linguaplay_progress';
+import { PROGRESS_KEY as STORAGE_KEY } from '../lib/storageKeys';
 
 interface DeckProgress {
   masteredCards: string[];

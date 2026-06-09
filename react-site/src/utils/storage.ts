@@ -23,6 +23,7 @@
 export const STORAGE_VERSION = 1;
 
 import { scopedKey } from '../auth/scope';
+import { AUDIT_LOG_KEY } from '../lib/storageKeys';
 
 interface VersionedEnvelope<T> {
   v: number;
@@ -65,7 +66,7 @@ export function readJson<T>(key: string, fallback: T, label?: string): T {
       // Audit log, but only for keys other than the audit log itself, to
       // avoid an infinite loop where logging a rejection writes a payload
       // that then gets rejected, etc.
-      if (key !== 'linguaplay_security_audit') {
+      if (key !== AUDIT_LOG_KEY) {
         // Lazy import to avoid a circular dependency at module load.
         void import('./securityAudit').then(({ recordSecurityEvent }) => {
           recordSecurityEvent(
@@ -82,7 +83,7 @@ export function readJson<T>(key: string, fallback: T, label?: string): T {
     }
     return parsed.data as T;
   } catch (error) {
-    if (key !== 'linguaplay_security_audit') {
+    if (key !== AUDIT_LOG_KEY) {
       void import('./securityAudit').then(({ recordSecurityEvent }) => {
         recordSecurityEvent('storage.parse_error', { key });
       });
@@ -109,43 +110,12 @@ export function writeJson<T>(key: string, value: T, label?: string): void {
 }
 
 function mirrorWriteToDb<T>(key: string, value: T): void {
-  // Skip in non-browser contexts (SSR-style imports). The audit log
-  // mirror is handled separately so a failed envelope read for the audit
-  // key doesn't recurse through here.
+  // Skip in non-browser contexts (SSR-style imports).
   if (typeof window === 'undefined' || typeof indexedDB === 'undefined') {
     return;
   }
   void import('../db/repository')
-    .then(({ kvPut, saveAllProgress, saveSettings, appendAuditEntry, AUDIT_LOG_MAX_ENTRIES }) => {
-      switch (key) {
-        case 'linguaplay_progress':
-          // Cast: callers always write the StoredProgressMap shape here.
-          return saveAllProgress(value as Parameters<typeof saveAllProgress>[0]);
-        case 'linguaplay_settings':
-          return saveSettings(value);
-        case 'linguaplay_security_audit': {
-          // The audit log is rewritten in full by the caller as a sliced
-          // array. Translate that into "append the most recent entry and
-          // let the repository enforce the cap." We re-derive the new
-          // entry by appending the tail; if the caller passed an empty
-          // array (clearSecurityAuditLog), do nothing -- a dedicated
-          // clear is exposed elsewhere.
-          const arr = value as Array<{
-            timestamp: string;
-            type: string;
-            detail?: Record<string, string | number | boolean | null>;
-          }>;
-          if (!Array.isArray(arr) || arr.length === 0) return;
-          const sliced = arr.slice(-AUDIT_LOG_MAX_ENTRIES);
-          const newest = sliced[sliced.length - 1];
-          if (!newest) return;
-          return appendAuditEntry(newest);
-        }
-        default:
-          // Unknown / generic keys land in the kv table verbatim.
-          return kvPut(key, value);
-      }
-    })
+    .then(({ mirrorWrite }) => mirrorWrite(key, value))
     .catch(() => {
       // Mirror writes are best-effort; localStorage already succeeded.
     });
@@ -162,18 +132,7 @@ export function removeKey(key: string, label?: string): void {
     return;
   }
   void import('../db/repository')
-    .then(({ kvDelete, clearSettings, clearAuditLog, saveAllProgress }) => {
-      switch (key) {
-        case 'linguaplay_progress':
-          return saveAllProgress({});
-        case 'linguaplay_settings':
-          return clearSettings();
-        case 'linguaplay_security_audit':
-          return clearAuditLog();
-        default:
-          return kvDelete(key);
-      }
-    })
+    .then(({ mirrorRemove }) => mirrorRemove(key))
     .catch(() => {
       // Best-effort.
     });
