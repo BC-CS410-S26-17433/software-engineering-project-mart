@@ -42,7 +42,6 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
     // Log to the audit ring buffer; truncate the stack so a runaway
     // recursive error doesn't push every other audit entry out.
     recordSecurityEvent('app.unhandled_error', {
-      message: error.message,
       name: error.name,
       componentStack: (info.componentStack ?? '').slice(0, 500),
     });
