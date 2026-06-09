@@ -1,9 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { ProgressState } from '../types';
 import { readJson, writeJson } from '../utils/storage';
-import { onScopeChange } from '../auth/scope';
-
-const STORAGE_KEY = 'linguaplay_progress';
+import { useScopeAware } from './useScopeAware';
+import { PROGRESS_KEY as STORAGE_KEY } from '../lib/storageKeys';
 
 interface DeckProgress {
   masteredCards: string[];
@@ -51,12 +50,10 @@ export function useProgress() {
   // When the auth scope changes (sign in / sign out), drop the in-memory
   // progress from the previous scope so a freshly-signed-in user can't
   // see leftover state from a guest or the prior account.
-  useEffect(() => {
-    return onScopeChange(() => {
-      setProgress(emptyProgress());
-      setCurrentDeckId(null);
-    });
-  }, []);
+  useScopeAware(() => {
+    setProgress(emptyProgress());
+    setCurrentDeckId(null);
+  });
 
   const loadDeckProgress = useCallback((deckId: string) => {
     const allProgress = loadAll();

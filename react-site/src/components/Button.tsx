@@ -1,8 +1,10 @@
 import React from 'react';
 import { COLORS } from '../theme';
+import type { ButtonVariant, ButtonSize } from '../types';
 
-export type ButtonVariant = 'primary' | 'success' | 'danger' | 'warning' | 'secondary';
-export type ButtonSize = 'sm' | 'md' | 'lg';
+// Re-export for back-compat with existing imports
+// (`import { ButtonVariant } from './Button'`).
+export type { ButtonVariant, ButtonSize };
 
 interface VariantColors {
   background: string;

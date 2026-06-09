@@ -1,9 +1,11 @@
 import React from 'react';
 import { Deck } from '../types';
 import { useProgress } from '../hooks/useProgress';
-import { useSettings, GameSettings } from '../contexts/SettingsContext';
+import { useSettings } from '../contexts/SettingsContext';
 import { Button } from './Button';
 import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
+import { DIFFICULTY_OPTIONS, getDeckTheme } from '../lib/constants';
 
 interface DeckSelectScreenProps {
   decks: Deck[];
@@ -15,24 +17,11 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
   const { getDeckStats } = useProgress();
   const { settings, updateSettings } = useSettings();
 
-  const difficultyOptions: { value: GameSettings['difficultyMultiplier']; label: string }[] = [
-    { value: 1, label: 'Beginner (1x)' },
-    { value: 1.5, label: 'Normal (1.5x)' },
-    { value: 2, label: 'Advanced (2x)' },
-  ];
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: COLORS.BACKGROUND_LIGHT,
-        fontFamily: 'Arial, sans-serif',
-        padding: '20px',
-      }}
+    <ScreenContainer
+      backgroundColor={COLORS.BACKGROUND_LIGHT}
+      textColor={COLORS.TEXT_DARK}
+      padding="20px"
     >
       <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
         {onOpenSettings && (
@@ -57,7 +46,7 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
         aria-label="Difficulty"
       >
         <span style={{ fontSize: '14px', color: COLORS.TEXT_MUTED, fontWeight: 'bold' }}>🎯 Difficulty:</span>
-        {difficultyOptions.map((opt) => {
+        {DIFFICULTY_OPTIONS.map((opt) => {
           const active = settings.difficultyMultiplier === opt.value;
           return (
             <button
@@ -167,74 +156,6 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
           );
         })}
       </div>
-    </div>
+    </ScreenContainer>
   );
 };
-
-interface DeckTheme {
-  background: string;
-  textColor: string;
-  textShadow?: string;
-  shadow: string;
-  hoverShadow: string;
-  flag: string;
-  levelBadge?: string;
-}
-
-function getDeckTheme(deckId: string): DeckTheme {
-  const id = deckId.toLowerCase();
-  const isSpanish = id.includes('spanish');
-  const isFrench = id.includes('french');
-  const level: 'beginner' | 'intermediate' | 'advanced' | undefined = id.includes('beginner')
-    ? 'beginner'
-    : id.includes('intermediate')
-    ? 'intermediate'
-    : id.includes('advanced')
-    ? 'advanced'
-    : undefined;
-  const levelBadge = level ? level.charAt(0).toUpperCase() + level.slice(1) : undefined;
-
-  if (isSpanish) {
-    // Spanish flag-inspired red → gold gradient. Brighter for beginner, deeper for advanced.
-    const palettes = {
-      beginner: 'linear-gradient(135deg, #FF7A45 0%, #FFC400 100%)',
-      intermediate: 'linear-gradient(135deg, #E63946 0%, #FFB400 100%)',
-      advanced: 'linear-gradient(135deg, #B71C1C 0%, #FF8F00 100%)',
-    };
-    return {
-      background: palettes[level ?? 'intermediate'],
-      textColor: '#FFFFFF',
-      textShadow: '0 1px 2px rgba(0,0,0,0.35)',
-      shadow: '0 6px 14px rgba(198, 11, 30, 0.25)',
-      hoverShadow: '0 10px 22px rgba(198, 11, 30, 0.35)',
-      flag: '🇪🇸',
-      levelBadge,
-    };
-  }
-  if (isFrench) {
-    // French tricolore-inspired blue → red gradient (skip white middle so text stays readable).
-    const palettes = {
-      beginner: 'linear-gradient(135deg, #4A90D9 0%, #F06A6A 100%)',
-      intermediate: 'linear-gradient(135deg, #0055A4 0%, #EF4135 100%)',
-      advanced: 'linear-gradient(135deg, #0A2C6B 0%, #B71C2F 100%)',
-    };
-    return {
-      background: palettes[level ?? 'intermediate'],
-      textColor: '#FFFFFF',
-      textShadow: '0 1px 2px rgba(0,0,0,0.35)',
-      shadow: '0 6px 14px rgba(0, 85, 164, 0.25)',
-      hoverShadow: '0 10px 22px rgba(0, 85, 164, 0.35)',
-      flag: '🇫🇷',
-      levelBadge,
-    };
-  }
-  // Generic fallback (keeps the original blue look)
-  return {
-    background: '#4A90D9',
-    textColor: '#FFFFFF',
-    shadow: '0 4px 10px rgba(0,0,0,0.15)',
-    hoverShadow: '0 8px 18px rgba(0,0,0,0.2)',
-    flag: '🌐',
-    levelBadge,
-  };
-}

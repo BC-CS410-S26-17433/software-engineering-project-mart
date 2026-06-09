@@ -2,6 +2,7 @@ import React from 'react';
 import { RoundResult } from '../types';
 import { Button } from './Button';
 import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
 
 interface ResultsScreenProps {
   finalScore: number;
@@ -31,18 +32,9 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   const incorrectResults = roundResults.filter((r) => !r.isCorrect);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        backgroundColor: COLORS.PRIMARY,
-        color: COLORS.WHITE,
-        fontFamily: 'Arial, sans-serif',
-        padding: '20px',
-      }}
+    <ScreenContainer
+      padding="20px"
+      style={{ height: '100vh' }}
     >
       <h1 style={{ fontSize: '48px', marginBottom: '20px' }}>🎉 Session Complete!</h1>
 
@@ -174,6 +166,6 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           </div>
         </section>
       )}
-    </div>
+    </ScreenContainer>
   );
 };

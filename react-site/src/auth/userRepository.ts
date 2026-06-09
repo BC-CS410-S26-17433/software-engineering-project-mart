@@ -12,11 +12,15 @@
 
 import { getDb, type UserRecord } from '../db/database';
 import { generateUserId, hashPassword, verifyPassword } from './crypto';
+import { USERNAME_RULES, PASSWORD_RULES } from '../lib/validation';
 
-export const MIN_USERNAME_LENGTH = 3;
-export const MAX_USERNAME_LENGTH = 32;
-export const MIN_PASSWORD_LENGTH = 8;
-export const USERNAME_PATTERN = /^[A-Za-z0-9_.-]+$/;
+// Re-exported so tests and any external consumers that imported these
+// from `userRepository` keep working. The canonical definitions now
+// live in `lib/validation.ts`.
+export const MIN_USERNAME_LENGTH = USERNAME_RULES.min;
+export const MAX_USERNAME_LENGTH = USERNAME_RULES.max;
+export const MIN_PASSWORD_LENGTH = PASSWORD_RULES.min;
+export const USERNAME_PATTERN = USERNAME_RULES.pattern;
 
 export class AuthError extends Error {
   constructor(

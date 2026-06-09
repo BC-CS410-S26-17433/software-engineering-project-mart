@@ -133,7 +133,7 @@ describe('App E2E flow', () => {
     // Deck has two cards, so a complete run should deterministically reach results.
     await playThroughAllRounds(user);
 
-    expect(await screen.findByText(/Session Complete/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /session complete/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /play again/i }));
     expect(screen.getByRole('button', { name: /start learning/i })).toBeInTheDocument();
   });
