@@ -1,21 +1,19 @@
 /* eslint-disable react-refresh/only-export-components */
-import React, { createContext, useEffect, useState, useContext } from 'react';
+import React, { createContext, useState, useContext } from 'react';
 import { readJson, writeJson, removeKey } from '../utils/storage';
-import { onScopeChange } from '../auth/scope';
+import { useScopeAware } from '../hooks/useScopeAware';
+import type { GameSettings } from '../types';
+import { SETTINGS_KEY as STORAGE_KEY } from '../lib/storageKeys';
 
-export interface GameSettings {
-  roundTimeSeconds: number; // 15-60 seconds
-  numCards: number; // 5-50 cards per session
-  difficultyMultiplier: 1 | 1.5 | 2; // beginner | normal | advanced
-}
+// Re-exported so existing `import { GameSettings } from '../contexts/SettingsContext'`
+// callers continue to work; the canonical definition lives in `types/`.
+export type { GameSettings };
 
 export const DEFAULT_SETTINGS: GameSettings = {
   roundTimeSeconds: 30,
   numCards: 10,
   difficultyMultiplier: 1,
 };
-
-const STORAGE_KEY = 'linguaplay_settings';
 
 interface SettingsContextType {
   settings: GameSettings;
@@ -41,11 +39,9 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   };
 
   // Re-load on auth scope change so each user gets their own settings.
-  useEffect(() => {
-    return onScopeChange(() => {
-      loadSettings();
-    });
-  }, []);
+  useScopeAware(() => {
+    loadSettings();
+  });
 
   const updateSettings = (newSettings: Partial<GameSettings>) => {
     setSettings((prev) => {

@@ -22,6 +22,7 @@
  */
 
 import { readJson, writeJson } from './storage';
+import { AUDIT_LOG_KEY } from '../lib/storageKeys';
 
 export type SecurityAuditEventType =
   | 'storage.envelope_rejected'
@@ -30,7 +31,8 @@ export type SecurityAuditEventType =
   | 'deck.schema_invalid'
   | 'deck.manifest_invalid'
   | 'deck.id_rejected'
-  | 'asset.url_rejected';
+  | 'asset.url_rejected'
+  | 'app.unhandled_error';
 
 export interface SecurityAuditEntry {
   /** ISO-8601 UTC timestamp. */
@@ -45,7 +47,8 @@ export interface SecurityAuditEntry {
   detail?: Record<string, string | number | boolean | null>;
 }
 
-export const AUDIT_LOG_STORAGE_KEY = 'linguaplay_security_audit';
+// Back-compat re-export so existing imports keep working.
+export const AUDIT_LOG_STORAGE_KEY = AUDIT_LOG_KEY;
 export const AUDIT_LOG_MAX_ENTRIES = 50;
 
 function readLog(): SecurityAuditEntry[] {

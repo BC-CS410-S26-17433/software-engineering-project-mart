@@ -33,11 +33,17 @@ import {
   type AuditEntryInput,
   type StoredProgressMap,
 } from './repository';
+import {
+  PROGRESS_KEY,
+  SETTINGS_KEY,
+  AUDIT_LOG_KEY as AUDIT_KEY,
+} from '../lib/storageKeys';
 
 const MIGRATION_FLAG_KEY = 'mart.migrated_from_localstorage';
-export const PROGRESS_KEY = 'linguaplay_progress';
-export const SETTINGS_KEY = 'linguaplay_settings';
-export const AUDIT_KEY = 'linguaplay_security_audit';
+// Re-exported so existing imports of these names from `db/init` keep working;
+// the canonical definitions live in `lib/storageKeys`.
+export { PROGRESS_KEY, SETTINGS_KEY };
+export { AUDIT_KEY };
 
 interface Envelope<T> {
   v: number;
