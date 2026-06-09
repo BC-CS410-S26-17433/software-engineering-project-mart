@@ -1,7 +1,7 @@
 # LinguaPlay
 
 [![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](react-site/src/__tests__)
-[![Coverage](https://img.shields.io/badge/coverage-99%25%20lines-brightgreen)](react-site/coverage/coverage-summary.json)
+[![Coverage](https://img.shields.io/badge/coverage-86%25%20lines-brightgreen)](react-site/coverage/coverage-summary.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)](react-site/tsconfig.json)
 [![React](https://img.shields.io/badge/React-18-61DAFB)](react-site/package.json)
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF)](react-site/vite.config.ts)
@@ -86,9 +86,9 @@ built with Vite and delivered as plain static assets.
 - **Security-first defaults** &mdash; strict Content Security Policy,
   versioned storage envelope, deck-id and asset-URL allowlists, and a
   ring-buffer security audit log.
-- **High test coverage** &mdash; 25 Vitest suites covering screens,
-  hooks, persistence, scoring, and the security audit, with line
-  coverage at ~99%.
+- **High test coverage** &mdash; 28 Vitest suites (255 tests) covering
+  screens, hooks, persistence, scoring, and the security audit, with
+  line coverage at ~86% and branch coverage at ~78%.
 
 ## Repository Layout
 
