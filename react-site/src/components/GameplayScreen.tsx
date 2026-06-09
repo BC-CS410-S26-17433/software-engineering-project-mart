@@ -4,6 +4,7 @@ import { calculateScore } from '../utils/scoring';
 import { useSettings } from '../contexts/SettingsContext';
 import { COLORS } from '../theme';
 import { Button } from './Button';
+import { IMAGES } from '../lib/constants';
 
 import { HUD } from './HUD';
 
@@ -20,14 +21,13 @@ interface GameplayScreenProps {
   onTimeExpired?: () => void;
 }
 
-const FALLBACK_IMAGE = '/images/answers/unknown.jpg';
-
 export const GameplayScreen: React.FC<GameplayScreenProps> = ({
   round,
   roundNumber,
   totalRounds,
   currentScore,
   streak,
+  isLastRound,
   onAnswerSelected,
   onNextRound,
   onPause,
@@ -198,7 +198,7 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
                 decoding="async"
                 onError={(event) => {
                   event.currentTarget.onerror = null;
-                  event.currentTarget.src = FALLBACK_IMAGE;
+                  event.currentTarget.src = IMAGES.FALLBACK;
                 }}
                 style={{
                   width: '100%',
@@ -221,6 +221,17 @@ export const GameplayScreen: React.FC<GameplayScreenProps> = ({
 
         {timeoutOccurred && (
           <p style={{ color: 'red', fontSize: '18px', marginTop: '20px' }}>⏰ Time's up!</p>
+        )}
+
+        {(answered || timeoutOccurred) && (
+          <Button
+            variant={isLastRound ? 'success' : 'primary'}
+            size="md"
+            onClick={handleContinue}
+            style={{ marginTop: '20px' }}
+          >
+            {isLastRound ? 'See Results' : 'Next Question'}
+          </Button>
         )}
       </div>
     </div>

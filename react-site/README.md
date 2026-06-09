@@ -2,6 +2,20 @@
 
 Interactive prototype for the LinguaPlay Spanish vocabulary learning game built with React + Vite.
 
+## Screenshots
+
+| Start | Deck Select | Gameplay |
+| --- | --- | --- |
+| ![Start screen](docs/screenshots/01-start-screen.png) | ![Deck select](docs/screenshots/03-deck-select.png) | ![Gameplay](docs/screenshots/04-gameplay.png) |
+
+| Results | Settings | Pause |
+| --- | --- | --- |
+| ![Results](docs/screenshots/06-results.png) | ![Settings](docs/screenshots/07-settings.png) | ![Pause](docs/screenshots/05-pause-overlay.png) |
+
+Regenerate with `npm run dev` + `node scripts/captureScreenshots.mjs`
+(requires `npm install --no-save playwright && npx playwright install chromium`
+the first time).
+
 ## Features
 
 - **Start Screen**: Welcome page with launch button

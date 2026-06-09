@@ -104,7 +104,7 @@ describe('App E2E flow', () => {
     await user.click(await screen.findByRole('button', { name: /Spanish Beginner/i }));
 
     // Answer all rounds (numCards default 10, but deck only has 2 cards so 2 rounds).
-    // Gameplay now auto-advances after an answer, so wait until either results
+    // Gameplay auto-advances after an answer, so wait until either results
     // are shown or the next question is displayed.
     let safety = 0;
     while (safety < 20) {
@@ -128,7 +128,7 @@ describe('App E2E flow', () => {
       safety++;
     }
 
-    expect(await screen.findByText(/Session Complete/i)).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /session complete/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /play again/i }));
     expect(screen.getByRole('button', { name: /start learning/i })).toBeInTheDocument();
   });

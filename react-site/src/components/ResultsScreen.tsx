@@ -1,5 +1,8 @@
 import React from 'react';
 import { RoundResult } from '../types';
+import { Button } from './Button';
+import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
 
 interface ResultsScreenProps {
   finalScore: number;
@@ -29,26 +32,17 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
   const incorrectResults = roundResults.filter((r) => !r.isCorrect);
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        height: '100vh',
-        backgroundColor: '#4A90D9',
-        color: 'white',
-        fontFamily: 'Arial, sans-serif',
-        padding: '20px',
-      }}
+    <ScreenContainer
+      padding="20px"
+      style={{ height: '100vh' }}
     >
       <h1 style={{ fontSize: '48px', marginBottom: '20px' }}>🎉 Session Complete!</h1>
 
       {isNewHighScore && (
         <div
           style={{
-            backgroundColor: '#FFD700',
-            color: '#1f2d3d',
+            backgroundColor: COLORS.HIGHLIGHT_GOLD,
+            color: COLORS.TEXT_DARK,
             padding: '8px 24px',
             borderRadius: '20px',
             fontWeight: 'bold',
@@ -96,21 +90,9 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
         )}
       </div>
 
-      <button
-        onClick={onPlayAgain}
-        style={{
-          padding: '15px 40px',
-          fontSize: '20px',
-          backgroundColor: '#2ECC71',
-          color: 'white',
-          border: 'none',
-          borderRadius: '8px',
-          cursor: 'pointer',
-          fontWeight: 'bold',
-        }}
-      >
+      <Button variant="success" size="lg" onClick={onPlayAgain}>
         Play Again
-      </button>
+      </Button>
 
       {roundResults.length > 0 && (
         <section
@@ -184,6 +166,6 @@ export const ResultsScreen: React.FC<ResultsScreenProps> = ({
           </div>
         </section>
       )}
-    </div>
+    </ScreenContainer>
   );
 };

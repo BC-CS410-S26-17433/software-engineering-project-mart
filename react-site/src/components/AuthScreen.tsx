@@ -1,12 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { AuthError } from '../auth/userRepository';
+import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
+import type { AuthMode } from '../types';
 
 interface AuthScreenProps {
   onContinue: () => void;
 }
-
-type Mode = 'signIn' | 'signUp';
 
 /**
  * Combined sign-in / sign-up screen with a "continue as guest" escape
@@ -16,7 +17,7 @@ type Mode = 'signIn' | 'signUp';
  */
 export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
   const { signIn, signUp, continueAsGuest } = useAuth();
-  const [mode, setMode] = useState<Mode>('signIn');
+  const [mode, setMode] = useState<AuthMode>('signIn');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -55,19 +56,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
   };
 
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: '#4A90D9',
-        color: 'white',
-        fontFamily: 'Arial, sans-serif',
-        padding: '24px',
-      }}
-    >
+    <ScreenContainer padding="24px">
       <h1 style={{ fontSize: '40px', marginBottom: '8px' }}>🎓 LinguaPlay</h1>
       <p style={{ marginTop: 0, marginBottom: '24px', opacity: 0.9 }}>
         {mode === 'signIn' ? 'Sign in to keep your progress.' : 'Create an account.'}
@@ -160,7 +149,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onContinue }) => {
         password reset because there is no server -- choose something you
         will remember.
       </p>
-    </div>
+    </ScreenContainer>
   );
 };
 
@@ -177,8 +166,8 @@ const primaryButton: React.CSSProperties = {
   padding: '12px 18px',
   fontSize: '16px',
   fontWeight: 'bold',
-  backgroundColor: '#2ECC71',
-  color: 'white',
+  backgroundColor: COLORS.SUCCESS,
+  color: COLORS.WHITE,
   border: 'none',
   borderRadius: '8px',
   cursor: 'pointer',
@@ -186,7 +175,7 @@ const primaryButton: React.CSSProperties = {
 
 const linkButton: React.CSSProperties = {
   background: 'transparent',
-  color: 'white',
+  color: COLORS.WHITE,
   border: 'none',
   textDecoration: 'underline',
   cursor: 'pointer',
@@ -195,7 +184,7 @@ const linkButton: React.CSSProperties = {
 
 const ghostButton: React.CSSProperties = {
   background: 'transparent',
-  color: 'white',
+  color: COLORS.WHITE,
   border: '1px solid rgba(255,255,255,0.5)',
   borderRadius: '8px',
   padding: '10px 18px',

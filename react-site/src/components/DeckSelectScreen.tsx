@@ -1,7 +1,11 @@
 import React from 'react';
 import { Deck } from '../types';
 import { useProgress } from '../hooks/useProgress';
-import { useSettings, GameSettings } from '../contexts/SettingsContext';
+import { useSettings } from '../contexts/SettingsContext';
+import { Button } from './Button';
+import { COLORS } from '../theme';
+import { ScreenContainer } from './ScreenContainer';
+import { DIFFICULTY_OPTIONS, getDeckTheme } from '../lib/constants';
 
 interface DeckSelectScreenProps {
   decks: Deck[];
@@ -13,44 +17,17 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
   const { getDeckStats } = useProgress();
   const { settings, updateSettings } = useSettings();
 
-  const difficultyOptions: { value: GameSettings['difficultyMultiplier']; label: string }[] = [
-    { value: 1, label: 'Beginner (1x)' },
-    { value: 1.5, label: 'Normal (1.5x)' },
-    { value: 2, label: 'Advanced (2x)' },
-  ];
-
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'center',
-        alignItems: 'center',
-        minHeight: '100vh',
-        backgroundColor: '#f5f5f5',
-        fontFamily: 'Arial, sans-serif',
-        padding: '20px',
-      }}
+    <ScreenContainer
+      backgroundColor={COLORS.BACKGROUND_LIGHT}
+      textColor={COLORS.TEXT_DARK}
+      padding="20px"
     >
       <div style={{ position: 'absolute', top: '20px', right: '20px' }}>
         {onOpenSettings && (
-          <button
-            onClick={onOpenSettings}
-            style={{
-              padding: '10px 20px',
-              fontSize: '16px',
-              backgroundColor: '#95a5a6',
-              color: 'white',
-              border: 'none',
-              borderRadius: '6px',
-              cursor: 'pointer',
-              fontWeight: 'bold',
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#7f8c8d')}
-            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '#95a5a6')}
-          >
+          <Button variant="secondary" size="md" onClick={onOpenSettings}>
             ⚙️ Settings
-          </button>
+          </Button>
         )}
       </div>
       <h1 style={{ fontSize: '36px', marginBottom: '20px' }}>Select a Deck</h1>
@@ -68,8 +45,8 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
         role="radiogroup"
         aria-label="Difficulty"
       >
-        <span style={{ fontSize: '14px', color: '#4a5568', fontWeight: 'bold' }}>🎯 Difficulty:</span>
-        {difficultyOptions.map((opt) => {
+        <span style={{ fontSize: '14px', color: COLORS.TEXT_MUTED, fontWeight: 'bold' }}>🎯 Difficulty:</span>
+        {DIFFICULTY_OPTIONS.map((opt) => {
           const active = settings.difficultyMultiplier === opt.value;
           return (
             <button
@@ -80,9 +57,9 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
               style={{
                 padding: '6px 14px',
                 fontSize: '14px',
-                backgroundColor: active ? '#4A90D9' : '#ffffff',
-                color: active ? '#ffffff' : '#4A90D9',
-                border: '2px solid #4A90D9',
+                backgroundColor: active ? COLORS.PRIMARY : COLORS.WHITE,
+                color: active ? COLORS.WHITE : COLORS.PRIMARY,
+                border: `2px solid ${COLORS.PRIMARY}`,
                 borderRadius: '20px',
                 cursor: 'pointer',
                 fontWeight: 'bold',
@@ -179,74 +156,6 @@ export const DeckSelectScreen: React.FC<DeckSelectScreenProps> = ({ decks, onSel
           );
         })}
       </div>
-    </div>
+    </ScreenContainer>
   );
 };
-
-interface DeckTheme {
-  background: string;
-  textColor: string;
-  textShadow?: string;
-  shadow: string;
-  hoverShadow: string;
-  flag: string;
-  levelBadge?: string;
-}
-
-function getDeckTheme(deckId: string): DeckTheme {
-  const id = deckId.toLowerCase();
-  const isSpanish = id.includes('spanish');
-  const isFrench = id.includes('french');
-  const level: 'beginner' | 'intermediate' | 'advanced' | undefined = id.includes('beginner')
-    ? 'beginner'
-    : id.includes('intermediate')
-    ? 'intermediate'
-    : id.includes('advanced')
-    ? 'advanced'
-    : undefined;
-  const levelBadge = level ? level.charAt(0).toUpperCase() + level.slice(1) : undefined;
-
-  if (isSpanish) {
-    // Spanish flag-inspired red → gold gradient. Brighter for beginner, deeper for advanced.
-    const palettes = {
-      beginner: 'linear-gradient(135deg, #FF7A45 0%, #FFC400 100%)',
-      intermediate: 'linear-gradient(135deg, #E63946 0%, #FFB400 100%)',
-      advanced: 'linear-gradient(135deg, #B71C1C 0%, #FF8F00 100%)',
-    };
-    return {
-      background: palettes[level ?? 'intermediate'],
-      textColor: '#FFFFFF',
-      textShadow: '0 1px 2px rgba(0,0,0,0.35)',
-      shadow: '0 6px 14px rgba(198, 11, 30, 0.25)',
-      hoverShadow: '0 10px 22px rgba(198, 11, 30, 0.35)',
-      flag: '🇪🇸',
-      levelBadge,
-    };
-  }
-  if (isFrench) {
-    // French tricolore-inspired blue → red gradient (skip white middle so text stays readable).
-    const palettes = {
-      beginner: 'linear-gradient(135deg, #4A90D9 0%, #F06A6A 100%)',
-      intermediate: 'linear-gradient(135deg, #0055A4 0%, #EF4135 100%)',
-      advanced: 'linear-gradient(135deg, #0A2C6B 0%, #B71C2F 100%)',
-    };
-    return {
-      background: palettes[level ?? 'intermediate'],
-      textColor: '#FFFFFF',
-      textShadow: '0 1px 2px rgba(0,0,0,0.35)',
-      shadow: '0 6px 14px rgba(0, 85, 164, 0.25)',
-      hoverShadow: '0 10px 22px rgba(0, 85, 164, 0.35)',
-      flag: '🇫🇷',
-      levelBadge,
-    };
-  }
-  // Generic fallback (keeps the original blue look)
-  return {
-    background: '#4A90D9',
-    textColor: '#FFFFFF',
-    shadow: '0 4px 10px rgba(0,0,0,0.15)',
-    hoverShadow: '0 8px 18px rgba(0,0,0,0.2)',
-    flag: '🌐',
-    levelBadge,
-  };
-}

@@ -61,3 +61,49 @@ export interface ScoreResult {
   streakBonus: number;
   totalPoints: number;
 }
+
+// ---------------------------------------------------------------------------
+// Shared UI types
+// ---------------------------------------------------------------------------
+
+/** Visual variants supported by the shared `Button` component. */
+export type ButtonVariant = 'primary' | 'success' | 'danger' | 'warning' | 'secondary';
+
+/** Size presets supported by the shared `Button` component. */
+export type ButtonSize = 'sm' | 'md' | 'lg';
+
+/** Mode the auth screen is currently showing. */
+export type AuthMode = 'signIn' | 'signUp';
+
+/**
+ * Visual theme for a deck card on the deck-select screen. Values are
+ * derived from the deck id (language + difficulty level) by
+ * `getDeckTheme()` in `lib/constants.ts`.
+ */
+export interface DeckTheme {
+  background: string;
+  textColor: string;
+  textShadow?: string;
+  shadow: string;
+  hoverShadow: string;
+  flag: string;
+  levelBadge?: string;
+}
+
+// ---------------------------------------------------------------------------
+// Game settings
+// ---------------------------------------------------------------------------
+
+/**
+ * User-tunable game settings. Lives in `types/` rather than the context
+ * file so non-React code (validators, hooks) can import the shape
+ * without pulling in React.
+ */
+export interface GameSettings {
+  /** Round time in seconds. See `SETTINGS_RANGES.roundTimeSeconds`. */
+  roundTimeSeconds: number;
+  /** Cards per session. See `SETTINGS_RANGES.numCards`. */
+  numCards: number;
+  /** Difficulty multiplier applied to scoring. */
+  difficultyMultiplier: 1 | 1.5 | 2;
+}
