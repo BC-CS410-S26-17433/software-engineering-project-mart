@@ -3,10 +3,11 @@
  *
  * Catches render-phase exceptions anywhere in the tree below it and
  * renders a fallback UI instead of leaving the user with a blank screen.
- * Use as the outermost wrapper inside `App` so that even a thrown
- * exception from a provider's `useEffect` body still produces a usable
- * error surface (with a "Try again" affordance) rather than an unhandled
- * runtime error.
+ * Use as the outermost wrapper inside `App` so that a thrown exception in
+ * render/constructor/lifecycle methods produces a usable error surface (with
+ * a "Try again" affordance) rather than a blank screen.
+ * Note: error boundaries do not catch errors in event handlers or async code
+ * (including `useEffect`).
  *
  * Errors are also logged via the security audit log so an unexpected
  * crash leaves a forensic breadcrumb without requiring a remote logger.
