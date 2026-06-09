@@ -1,16 +1,16 @@
-# LinguaPlay React Prototype
+# LinguaPlay React App
 
-Interactive prototype for the LinguaPlay Spanish vocabulary learning game built with React + Vite.
+Interactive Spanish-vocabulary learning game built with React 19 + Vite + TypeScript. This is the as-built MVP that backs the LinguaPlay Design Document v4.
 
 ## Screenshots
 
-| Start | Deck Select | Gameplay |
-| --- | --- | --- |
-| ![Start screen](docs/screenshots/01-start-screen.png) | ![Deck select](docs/screenshots/03-deck-select.png) | ![Gameplay](docs/screenshots/04-gameplay.png) |
+| Start | Auth | Deck Select | Gameplay |
+| --- | --- | --- | --- |
+| ![Start screen](docs/screenshots/01-start-screen.png) | ![Auth](docs/screenshots/02-auth-screen.png) | ![Deck select](docs/screenshots/03-deck-select.png) | ![Gameplay](docs/screenshots/04-gameplay.png) |
 
-| Results | Settings | Pause |
+| Pause | Results | Settings |
 | --- | --- | --- |
-| ![Results](docs/screenshots/06-results.png) | ![Settings](docs/screenshots/07-settings.png) | ![Pause](docs/screenshots/05-pause-overlay.png) |
+| ![Pause](docs/screenshots/05-pause-overlay.png) | ![Results](docs/screenshots/06-results.png) | ![Settings](docs/screenshots/07-settings.png) |
 
 Regenerate with `npm run dev` + `node scripts/captureScreenshots.mjs`
 (requires `npm install --no-save playwright && npx playwright install chromium`
@@ -18,14 +18,14 @@ the first time).
 
 ## Features
 
-- **Start Screen**: Welcome page with launch button
-- **Deck Selection**: Choose from available Spanish vocabulary decks
-- **Gameplay**: Interactive card-based learning with:
-  - Multiple choice answers
-  - 30-second timer per question
-  - Real-time scoring with speed bonuses
-  - Visual feedback (correct/incorrect)
-- **Results Screen**: Final score with accuracy percentage
+- **Start Screen** – Welcome page with launch button and "How to Play" dialog
+- **Auth Screen** – Local sign-up / sign-in with per-user data scoping (no remote server)
+- **Account Header** – Active user, sign-out, and settings entry point
+- **Deck Selection** – Choose from beginner / intermediate / advanced Spanish decks loaded from `public/decks/`
+- **Gameplay** – Multiple-choice cards with a 30-second timer, real-time scoring, and immediate visual feedback
+- **Pause Overlay** – Resume, restart, or quit mid-session
+- **Results Screen** – Final score, accuracy, and progress persisted per user
+- **Settings Screen** – Audio, theme, and reset-progress controls
 
 ## Quick Start
 
@@ -34,35 +34,42 @@ npm install
 npm run dev
 ```
 
-Visit `http://localhost:5173` to see the prototype in action.
+Visit `http://127.0.0.1:5173` to play.
 
 ## Quality Checks
 
 ```bash
-npm run lint
-npm run test
-npm run build
+npm run lint           # ESLint, max-warnings 0
+npm run test           # Vitest run
+npm run test:coverage  # Vitest + Istanbul coverage report (writes coverage/)
+npm run build          # tsc + vite build (writes dist/)
+npm run audit:decks    # validate every deck JSON against the schema
 ```
 
-Use `npm run test:watch` for local development and `npm run test:coverage` to generate a coverage report.
+Use `npm run test:watch` while developing.
 
 ## Architecture
 
-Based on the LinguaPlay Design Document v2.0:
+Based on the **LinguaPlay Design Document v4** (see [`../linguaplay-design-document-v4.json`](../linguaplay-design-document-v4.json) and [`../linguaplay-design-document.docx`](../linguaplay-design-document.docx)).
 
-- **Components** (5 screens + UI):
-  - StartScreen, DeckSelectScreen, GameplayScreen, ResultsScreen
-  - HUD (heads-up display with timer), AnswerCard
-
-- **Hooks** (state management):
-  - useSession: Manages game session state
-  - useProgress: Tracks mastered/review cards
-
-- **Utilities**:
-  - `scoring.ts`: Scoring algorithm (base points + speed bonus + streak bonus)
-  - `spanishDeck.ts`: Sample 10-card Spanish vocabulary deck
-  - `data/deckSchema.ts`: Local deck payload validation rules
-  - `data/deckRepository.ts`: JSON deck loader with typed errors
+- **Screens** (`src/components/`):
+  - `StartScreen`, `AuthScreen`, `DeckSelectScreen`, `GameplayScreen`,
+    `PauseScreen`, `ResultsScreen`, `SettingsScreen`
+- **Shared UI** (`src/components/`):
+  - `HUD` (timer + score), `Button`, `ScreenContainer`, `AccountHeader`, `ErrorBoundary`
+- **Contexts** (`src/contexts/`):
+  - `AuthContext`, `SettingsContext`
+- **Auth** (`src/auth/`):
+  - `userRepository`, `session`, `scope`, `crypto` – local credentials with per-user scopes
+- **Hooks** (`src/hooks/`):
+  - `useSession` (game session state), `useProgress` (mastered / review cards), `useScopeAware`
+- **Data** (`src/data/`):
+  - `deckSchema.ts` – deck payload validation rules
+  - `deckRepository.ts` – JSON deck loader with typed errors
+- **Persistence** (`src/db/` + `src/utils/storage.ts`):
+  - IndexedDB via Dexie for progress; versioned `localStorage` envelope for settings
+- **Utilities** (`src/utils/`):
+  - `scoring.ts` (base + speed + streak bonus), `securityAudit.ts` (in-memory + mirror), `imageLibrary.ts`, `spanishDeck.ts` (legacy sample seed)
 
 ## Deck JSON Format
 
@@ -105,7 +112,9 @@ Included MVP deck assets:
 
 ## Technologies
 
-- **React 18**: UI framework
-- **Vite**: Build tool (fast HMR)
-- **TypeScript**: Type-safe implementation
-- **CSS-in-JS**: Inline styles for simplicity
+- **React 19**: UI framework
+- **Vite 8**: Build tool (fast HMR)
+- **TypeScript (strict)**: Type-safe implementation, zero-warning lint policy
+- **Dexie / IndexedDB**: Per-user progress persistence
+- **Vitest + Testing Library**: Component, hook, and integration tests (`fake-indexeddb` for the persistence layer)
+- **CSS-in-JS**: Inline style objects driven by `src/theme.ts` color tokens
