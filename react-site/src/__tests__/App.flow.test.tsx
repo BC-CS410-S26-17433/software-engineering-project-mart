@@ -103,26 +103,20 @@ describe('App E2E flow', () => {
     await user.click(screen.getByRole('button', { name: /start learning/i }));
     await user.click(await screen.findByRole('button', { name: /Spanish Beginner/i }));
 
-    // Answer all rounds (numCards default 10, but deck only has 2 cards so 2 rounds)
-    // Loop through rounds using "Next Question"/"See Results" buttons.
-    // Click first answer button with role=button and aria-label starting with "Answer option:"
-    let safety = 0;
-    while (safety < 20) {
-      const answerBtns = screen.queryAllByLabelText(/Answer option:/);
-      if (answerBtns.length === 0) break;
-      await user.click(answerBtns[0]);
-      const next = screen.queryByRole('button', { name: /next question/i });
-      const see = screen.queryByRole('button', { name: /see results/i });
-      if (next) {
-        await user.click(next);
-      } else if (see) {
-        await user.click(see);
-        break;
-      }
-      safety++;
-    }
+    // Answer all rounds (numCards default 10, but this deck has 2 cards).
+    // Wait for the continue control after each answer to avoid racing React updates.
+    const answerCurrentQuestion = async () => {
+      const [firstAnswer] = await screen.findAllByLabelText(/Answer option:/);
+      await user.click(firstAnswer);
+    };
 
-    expect(await screen.findByText(/Session Complete/i)).toBeInTheDocument();
+    await answerCurrentQuestion();
+    await user.click(await screen.findByRole('button', { name: /next question/i }));
+
+    await answerCurrentQuestion();
+    await user.click(await screen.findByRole('button', { name: /see results/i }));
+
+    expect(await screen.findByRole('heading', { name: /session complete/i })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: /play again/i }));
     expect(screen.getByRole('button', { name: /start learning/i })).toBeInTheDocument();
   });
