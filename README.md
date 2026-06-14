@@ -14,7 +14,7 @@ This repository contains the LinguaPlay MVP and its supporting design
 artifacts. The app is a static React + TypeScript single-page application
 built with Vite and delivered as plain static assets.
 
-**Team MART** &mdash; Megan, Andrew, Ryan, Tristan
+**Team MART** &mdash; Megan, Ryan, Tristan
 &middot; Software Engineering, Spring 2026
 
 ---
