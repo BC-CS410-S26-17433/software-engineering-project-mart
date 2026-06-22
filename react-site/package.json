@@ -16,7 +16,7 @@
     "resize:photos": "node scripts/resizeAnswerPhotos.mjs"
   },
   "dependencies": {
-    "dexie": "^4.4.3",
+    "dexie": "^4.4.4",
     "react": "^19.2.7",
     "react-dom": "^19.2.7"
   },
